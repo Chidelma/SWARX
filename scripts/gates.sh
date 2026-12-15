@@ -1,17 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
-
-run_step() {
-  local name="$1"
-  shift
-  local status=0
-  echo "=== ${name} $(date '+%F %T')"
-  "$@" || status=$?
-  echo "=== ${name} rc=${status}"
-  return "${status}"
-}
+source "$(dirname "$0")/lib/steps.sh"
 
 main() {
+  cd "$(repository_root)"
   run_step fmt cargo fmt --all --check
   run_step clippy cargo clippy --workspace --all-targets --locked -- -D warnings
   run_step test cargo nextest run --workspace --locked --no-fail-fast

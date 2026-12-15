@@ -28,8 +28,8 @@ Each layer depends only on the layers below it.
 
 ## Slices
 
-0. Rust workspace with the host reader on all three systems, and the gates. (This slice.)
-1. macOS shell: UniFFI bridge, menu bar item, popup with host information.
+0. Rust workspace with the host reader on all three systems, and the gates. (Done.)
+1. macOS shell: UniFFI bridge, menu bar item, popup with host information. (Done.)
 2. Linux shell: GTK 4 tray item and popup with host information.
 3. Windows shell: WinUI 3 notification area icon and flyout with host information.
 4. CPU from end to end on all three systems.

@@ -18,6 +18,26 @@ pwsh scripts/gates.ps1      # Windows
 
 The gates run `cargo fmt`, `cargo clippy`, `cargo nextest` and `cargo doc`.
 
+## Build and test the macOS app
+
+Needs Xcode and XcodeGen (`brew install xcodegen`).
+
+```sh
+STATS_DERIVED_DATA=/path/to/DerivedData scripts/gates-macos.sh
+```
+
+The script builds the Rust bridge (`crates/stats-ffi`), generates the Swift bindings with UniFFI into `apps/macos/Generated`, generates `apps/macos/Stats.xcodeproj` from `apps/macos/project.yml`, checks the Swift style and runs the Swift tests.
+
+To work in Xcode, run `scripts/macos-bridge.sh` and `xcodegen generate --spec apps/macos/project.yml` first, then open `apps/macos/Stats.xcodeproj`. Run the bridge script again after any Rust change.
+
+The macOS app has three targets:
+
+- `StatsBridge`: the generated UniFFI bindings and the Rust static library.
+- `StatsKit`: app logic with no interface, tested by `StatsKitTests`.
+- `Stats`: the menu bar app (SwiftUI and AppKit).
+
+Builds are arm64 only for now.
+
 ## Branches
 
 - `develop` holds finished work waiting for a release.

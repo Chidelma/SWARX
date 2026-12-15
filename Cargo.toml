@@ -1,22 +1,29 @@
 [workspace]
 resolver = "3"
-members = ["crates/stats-probe", "crates/stats-core"]
+members = [
+    "crates/stats-probe",
+    "crates/stats-core",
+    "crates/stats-ffi",
+    "crates/uniffi-bindgen",
+]
 
 [workspace.package]
 version = "0.1.0"
 edition = "2024"
-rust-version = "1.85"
+rust-version = "1.97"
 publish = false
 
 [workspace.dependencies]
 libc = "0.2"
 thiserror = "2"
+uniffi = "0.33"
 windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
     "Win32_System_Registry",
     "Win32_System_SystemInformation",
     "Win32_System_Threading",
 ] }
+stats-core = { path = "crates/stats-core" }
 stats-probe = { path = "crates/stats-probe" }
 
 [workspace.lints.rust]
