@@ -7,7 +7,7 @@ function Invoke-WindowsGates {
     $env:DOTNET_NOLOGO = '1'
     Invoke-Step 'bridge' { powershell -ExecutionPolicy Bypass -File scripts\windows-bridge.ps1 }
     Invoke-Step 'format' { dotnet format whitespace apps\windows --folder --verify-no-changes --exclude apps\windows\StatsBridge\Generated }
-    Invoke-Step 'test' { dotnet test apps\windows\StatsKit.Tests\StatsKit.Tests.csproj -c Debug }
+    Invoke-Step 'test' { dotnet test --project apps\windows\StatsKit.Tests\StatsKit.Tests.csproj -c Debug }
     Invoke-Step 'build' { dotnet build apps\windows\Stats\Stats.csproj -c Debug -r win-arm64 -p:Platform=ARM64 }
 }
 
