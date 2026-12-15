@@ -55,6 +55,13 @@ public sealed class MeterPresentationTests
     }
 
     [TestMethod]
+    public void GpuDetailsAreMemoryThenPeak()
+    {
+        var presentation = MeterPresentation.FromGpu(new GpuLoad("25%", "--", "50%", 0.25));
+        Assert.AreEqual(new MeterPresentation("25%", "--", "50%", 0.25, string.Empty), presentation);
+    }
+
+    [TestMethod]
     public void BatteryDetailsAreStateThenTime()
     {
         var presentation = MeterPresentation.FromBattery(new BatteryLoad("50%", "Charging", "45 min", 0.5));

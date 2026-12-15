@@ -1,11 +1,11 @@
 #![cfg(target_os = "linux")]
 
 use stats_core::{
-    BatterySummary, CpuSummary, CpuUsage, DiskRates, DiskSummary, MemorySummary, NetworkRates,
-    NetworkSummary,
+    BatterySummary, CpuSummary, CpuUsage, DiskRates, DiskSummary, GpuSummary, MemorySummary,
+    NetworkRates, NetworkSummary,
 };
 use stats_gtk::{MeterReading, ReadingState};
-use stats_probe::{BatteryInfo, BatteryState, DiskSpace, MemoryInfo, ProbeError};
+use stats_probe::{BatteryInfo, BatteryState, DiskSpace, GpuUsage, MemoryInfo, ProbeError};
 
 #[test]
 fn a_reading_shows_its_headline() {
@@ -77,4 +77,11 @@ fn battery_details_are_state_then_time() {
         ["Charging", "45 min"]
     );
     assert_eq!(ReadingState::Loaded(summary).headline_text(), "50%");
+}
+
+#[test]
+fn gpu_details_are_memory_then_peak() {
+    let summary = GpuSummary::from_usage(&GpuUsage::new(0.25, None), 0.5);
+    assert_eq!(MeterReading::detail_values(&summary), ["--", "50%"]);
+    assert_eq!(ReadingState::Loaded(summary).headline_text(), "25%");
 }

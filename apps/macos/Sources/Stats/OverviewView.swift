@@ -14,6 +14,9 @@ struct OverviewView: View {
             Divider()
             MeterSectionView(title: "CPU", detailNames: ["User", "System"], model: meters.cpu)
             Divider()
+            MeterSectionView(
+                title: "GPU", detailNames: ["Memory in use", "Highest this session"], model: meters.gpu)
+            Divider()
             MeterSectionView(title: "Memory", detailNames: ["Used", "Available"], model: meters.memory)
             Divider()
             MeterSectionView(title: "Network", detailNames: ["Download", "Upload"], model: meters.network)

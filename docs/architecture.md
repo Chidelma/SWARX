@@ -23,7 +23,7 @@ Each layer depends only on the layers below it.
 | Disk | `statfs /`; IOKit `IOBlockStorageDriver` "Statistics" (all drivers) | `statvfs /`; `/proc/diskstats` for disks in `/sys/block` that have a `device` folder | `GetDiskFreeSpaceExW` on the Windows drive; `IOCTL_DISK_PERFORMANCE` on `PhysicalDrive0` to `15` |
 | Network | `sysctl NET_RT_IFLIST2` (64-bit byte counters, loopback skipped) | `/proc/net/dev` (`lo` skipped) | `GetIfTable2` (hardware interfaces only) |
 | Battery | IOKit `AppleSmartBattery` (`BatteryInstalled`, capacity, charging flags, `TimeRemaining`) | `/sys/class/power_supply/*` with `type` Battery and no `Device` scope (`capacity`, `status`) | `GetSystemPowerStatus` |
-| GPU | IOKit `IOAccelerator` statistics | `/sys/class/drm` (vendor files) | PDH `GPU Engine` counters |
+| GPU | IOKit `IOAccelerator` `PerformanceStatistics` (`Device Utilization %`, `In use system memory`) | `/sys/class/drm/card*/device/gpu_busy_percent` and `mem_info_vram_used` (AMD drivers) | PDH `\GPU Engine(*engtype_3D)\Utilization Percentage` and `\GPU Adapter Memory(*)\Dedicated Usage` |
 | Bluetooth batteries | I/O Registry `BatteryPercent` | BlueZ `org.bluez.Battery1` over D-Bus | WinRT Bluetooth LE battery service |
 
 ## Slices
@@ -37,7 +37,7 @@ Each layer depends only on the layers below it.
 6. Network: download and upload speed over all interfaces, refreshed every second. (Done. The interface name and addresses come with slice 11.)
 7. Disk: used percent and free space of the main disk, plus read and write speed, refreshed every second. (Done.)
 8. Battery: charge percent, state and time remaining, refreshed every second; a computer without a battery shows "This computer has no battery", and the Mac shows no battery menu bar item. Linux shows no time remaining yet. (Done.)
-9. GPU.
+9. GPU: use percent, memory in use and the highest use this session, refreshed every second; a computer that reports no GPU use says so (the test VMs do). Menu bar items keep a fixed name, so their order stays the same. (Done.)
 10. Bluetooth device batteries.
 11. Display styles, flash on large changes, item order, launch at login.
 12. macOS widgets.

@@ -51,3 +51,13 @@ extension BatteryLoad: MeterReading {
         [stateText, timeText]
     }
 }
+
+extension GpuLoad: MeterReading {
+    public var headlineText: String {
+        percentText
+    }
+
+    public var detailValues: [String] {
+        [memoryText, peakText]
+    }
+}

@@ -5,6 +5,7 @@ import SwiftUI
 @MainActor
 final class StatusItemController: NSObject {
     private static let cpuSymbol = "cpu"
+    private static let gpuSymbol = "display"
     private static let memorySymbol = "memorychip"
     private static let networkSymbol = "network"
     private static let diskSymbol = "internaldrive"
@@ -14,6 +15,7 @@ final class StatusItemController: NSObject {
     private let diskItem: NSStatusItem
     private let networkItem: NSStatusItem
     private let memoryItem: NSStatusItem
+    private let gpuItem: NSStatusItem
     private let cpuItem: NSStatusItem
     private let popover: NSPopover
     private let meters: Meters
@@ -24,12 +26,14 @@ final class StatusItemController: NSObject {
         diskItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         networkItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         memoryItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        gpuItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         cpuItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         popover = NSPopover()
         self.meters = meters
         super.init()
         configurePopover(state: state)
         configure(cpuItem, symbol: Self.cpuSymbol, name: "CPU")
+        configure(gpuItem, symbol: Self.gpuSymbol, name: "GPU")
         configure(memoryItem, symbol: Self.memorySymbol, name: "Memory")
         configure(networkItem, symbol: Self.networkSymbol, name: "Network")
         configure(diskItem, symbol: Self.diskSymbol, name: "Disk")
@@ -44,6 +48,7 @@ final class StatusItemController: NSObject {
     }
 
     private func configure(_ item: NSStatusItem, symbol: String, name: String) {
+        item.autosaveName = "Stats \(name)"
         item.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: name)
         item.button?.imagePosition = .imageLeading
         item.button?.font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
@@ -64,6 +69,7 @@ final class StatusItemController: NSObject {
 
     private func showReadings() {
         show(meters.cpu.menuBarText, in: cpuItem, name: "CPU")
+        show(meters.gpu.menuBarText, in: gpuItem, name: "GPU")
         show(meters.memory.menuBarText, in: memoryItem, name: "Memory")
         show(meters.network.menuBarText, in: networkItem, name: "Network")
         show(meters.disk.menuBarText, in: diskItem, name: "Disk")

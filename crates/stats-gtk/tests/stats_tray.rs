@@ -37,7 +37,7 @@ fn the_tool_tip_waits_for_the_first_reading() {
     let (sender, _receiver) = async_channel::unbounded();
     assert_eq!(
         StatsTray::new(sender).tool_tip().description,
-        "CPU --, Memory --, Network --, Disk --, Battery --"
+        "CPU --, GPU --, Memory --, Network --, Disk --, Battery --"
     );
 }
 

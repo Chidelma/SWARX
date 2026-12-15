@@ -54,6 +54,18 @@ struct ReadingModelTests {
         #expect(model.menuBarText.hasSuffix("%"))
     }
 
+    @Test func readsTheGpuLoadOfThisComputer() {
+        let monitor = GpuMonitor()
+        let model = ReadingModel(read: monitor.readLoad)
+        model.refresh()
+        #expect(model.menuBarText.hasSuffix("%"))
+    }
+
+    @Test func listsGpuDetailsAsMemoryThenPeak() {
+        let load = GpuLoad(percentText: "25%", memoryText: "--", peakText: "50%", fraction: 0.25)
+        #expect(load.detailValues == ["--", "50%"])
+    }
+
     @Test func listsBatteryDetailsAsStateThenTime() {
         let load = BatteryLoad(percentText: "50%", stateText: "Charging", timeText: "45 min", fraction: 0.5)
         #expect(load.detailValues == ["Charging", "45 min"])

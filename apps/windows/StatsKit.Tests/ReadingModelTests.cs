@@ -53,6 +53,16 @@ public sealed class ReadingModelTests
     }
 
     [TestMethod]
+    public void ShowsTheGpuOrSaysItReportsNone()
+    {
+        using var monitor = new GpuMonitor();
+        var model = new ReadingModel(() => MeterPresentation.FromGpu(monitor.ReadLoad()));
+        model.Refresh();
+        var text = model.Presentation.ShowsDetails ? model.Presentation.HeadlineText : model.Presentation.Message;
+        Assert.IsTrue(text.EndsWith('%') || text == "This computer does not report GPU use", text);
+    }
+
+    [TestMethod]
     public void ShowsTheBatteryOrSaysThereIsNone()
     {
         using var monitor = new BatteryMonitor();

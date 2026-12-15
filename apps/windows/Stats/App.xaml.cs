@@ -33,6 +33,7 @@ public partial class App : Application
     private static MeterList CreateMeters()
     {
         var cpuMonitor = new CpuMonitor();
+        var gpuMonitor = new GpuMonitor();
         var memoryMonitor = new MemoryMonitor();
         var networkMonitor = new NetworkMonitor();
         var diskMonitor = new DiskMonitor();
@@ -40,6 +41,7 @@ public partial class App : Application
         return new MeterList(
         [
             new("CPU", "User", "System", new ReadingModel(() => MeterPresentation.FromCpu(cpuMonitor.ReadLoad()))),
+            new("GPU", "Memory in use", "Highest this session", new ReadingModel(() => MeterPresentation.FromGpu(gpuMonitor.ReadLoad()))),
             new("Memory", "Used", "Available", new ReadingModel(() => MeterPresentation.FromMemory(memoryMonitor.ReadLoad()))),
             new("Network", "Download", "Upload", new ReadingModel(() => MeterPresentation.FromNetwork(networkMonitor.ReadLoad()))),
             new("Disk", "Free", "Read / write", new ReadingModel(() => MeterPresentation.FromDisk(diskMonitor.ReadLoad()))),

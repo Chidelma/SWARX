@@ -7,6 +7,9 @@ mod disk_counters;
 mod disk_reader;
 mod disk_space;
 mod disk_stats_parser;
+mod drm_gpu_parser;
+mod gpu_reader;
+mod gpu_usage;
 mod host_info;
 mod host_reader;
 #[cfg(target_os = "linux")]
@@ -15,6 +18,8 @@ mod linux_battery_reader;
 mod linux_cpu_reader;
 #[cfg(target_os = "linux")]
 mod linux_disk_reader;
+#[cfg(target_os = "linux")]
+mod linux_gpu_reader;
 #[cfg(target_os = "linux")]
 mod linux_host_reader;
 #[cfg(target_os = "linux")]
@@ -27,6 +32,8 @@ mod macos_battery_reader;
 mod macos_cpu_reader;
 #[cfg(target_os = "macos")]
 mod macos_disk_reader;
+#[cfg(target_os = "macos")]
+mod macos_gpu_reader;
 #[cfg(target_os = "macos")]
 mod macos_host_reader;
 #[cfg(target_os = "macos")]
@@ -53,6 +60,10 @@ mod windows_cpu_reader;
 #[cfg(target_os = "windows")]
 mod windows_disk_reader;
 #[cfg(target_os = "windows")]
+mod windows_gpu_query;
+#[cfg(target_os = "windows")]
+mod windows_gpu_reader;
+#[cfg(target_os = "windows")]
 mod windows_host_reader;
 #[cfg(target_os = "windows")]
 mod windows_memory_reader;
@@ -70,6 +81,9 @@ pub use disk_counters::DiskCounters;
 pub use disk_reader::DiskReader;
 pub use disk_space::DiskSpace;
 pub use disk_stats_parser::DiskStatsParser;
+pub use drm_gpu_parser::DrmGpuParser;
+pub use gpu_reader::GpuReader;
+pub use gpu_usage::GpuUsage;
 pub use host_info::HostInfo;
 pub use host_reader::HostReader;
 pub use meminfo_parser::MeminfoParser;
