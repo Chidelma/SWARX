@@ -1,3 +1,4 @@
+using System;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Stats.Kit;
@@ -11,12 +12,15 @@ public sealed partial class OverviewWindow : Window
     private const double WidthInPixels = 360;
     private const double BaseHeightInPixels = 130;
     private const double SectionHeightInPixels = 140;
+    private const double DeviceSectionHeightInPixels = 100;
+    private const double ScreenMarginInPixels = 48;
 
-    public OverviewWindow(OverviewPresentation presentation, MeterList meters)
+    public OverviewWindow(OverviewPresentation presentation, MeterList meters, DeviceListModel devices)
     {
         Presentation = presentation;
         InitializeComponent();
         AddSections(meters);
+        DevicesHost.Child = new DeviceListSection(devices);
         AppWindow.Closing += HideInsteadOfClosing;
         ConfigurePresenter();
         ResizeForDisplay(meters.Meters.Count);
@@ -73,7 +77,10 @@ public sealed partial class OverviewWindow : Window
     private void ResizeForDisplay(int sectionCount)
     {
         var scale = WindowDpi.ScaleOf(this);
-        var height = BaseHeightInPixels + (SectionHeightInPixels * sectionCount);
-        AppWindow.Resize(new SizeInt32((int)(WidthInPixels * scale), (int)(height * scale)));
+        var wanted = BaseHeightInPixels + (SectionHeightInPixels * sectionCount) + DeviceSectionHeightInPixels;
+        var workArea = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        var height = Math.Min((int)(wanted * scale), workArea.Height - (int)(ScreenMarginInPixels * scale));
+        var top = workArea.Y + ((workArea.Height - height) / 2);
+        AppWindow.MoveAndResize(new RectInt32(AppWindow.Position.X, top, (int)(WidthInPixels * scale), height));
     }
 }

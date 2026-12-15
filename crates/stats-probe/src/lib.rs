@@ -3,6 +3,9 @@ mod battery_reader;
 mod battery_state;
 mod cpu_reader;
 mod cpu_times;
+mod device_battery;
+mod device_battery_parser;
+mod device_battery_reader;
 mod disk_counters;
 mod disk_reader;
 mod disk_space;
@@ -17,6 +20,8 @@ mod linux_battery_reader;
 #[cfg(target_os = "linux")]
 mod linux_cpu_reader;
 #[cfg(target_os = "linux")]
+mod linux_device_battery_reader;
+#[cfg(target_os = "linux")]
 mod linux_disk_reader;
 #[cfg(target_os = "linux")]
 mod linux_gpu_reader;
@@ -30,6 +35,8 @@ mod linux_network_reader;
 mod macos_battery_reader;
 #[cfg(target_os = "macos")]
 mod macos_cpu_reader;
+#[cfg(target_os = "macos")]
+mod macos_device_battery_reader;
 #[cfg(target_os = "macos")]
 mod macos_disk_reader;
 #[cfg(target_os = "macos")]
@@ -58,6 +65,8 @@ mod windows_battery_reader;
 #[cfg(target_os = "windows")]
 mod windows_cpu_reader;
 #[cfg(target_os = "windows")]
+mod windows_device_battery_reader;
+#[cfg(target_os = "windows")]
 mod windows_disk_reader;
 #[cfg(target_os = "windows")]
 mod windows_gpu_query;
@@ -77,6 +86,9 @@ pub use battery_reader::BatteryReader;
 pub use battery_state::BatteryState;
 pub use cpu_reader::CpuReader;
 pub use cpu_times::CpuTimes;
+pub use device_battery::DeviceBattery;
+pub use device_battery_parser::DeviceBatteryParser;
+pub use device_battery_reader::DeviceBatteryReader;
 pub use disk_counters::DiskCounters;
 pub use disk_reader::DiskReader;
 pub use disk_space::DiskSpace;

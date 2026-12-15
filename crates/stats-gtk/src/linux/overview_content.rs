@@ -36,6 +36,8 @@ impl OverviewContent {
             content.append(meter.widget());
             content.append(&Separator::new(Orientation::Horizontal));
         }
+        content.append(meters.devices().widget());
+        content.append(&Separator::new(Orientation::Horizontal));
     }
 
     fn state_view(state: &OverviewState) -> Widget {

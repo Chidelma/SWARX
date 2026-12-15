@@ -24,7 +24,7 @@ Each layer depends only on the layers below it.
 | Network | `sysctl NET_RT_IFLIST2` (64-bit byte counters, loopback skipped) | `/proc/net/dev` (`lo` skipped) | `GetIfTable2` (hardware interfaces only) |
 | Battery | IOKit `AppleSmartBattery` (`BatteryInstalled`, capacity, charging flags, `TimeRemaining`) | `/sys/class/power_supply/*` with `type` Battery and no `Device` scope (`capacity`, `status`) | `GetSystemPowerStatus` |
 | GPU | IOKit `IOAccelerator` `PerformanceStatistics` (`Device Utilization %`, `In use system memory`) | `/sys/class/drm/card*/device/gpu_busy_percent` and `mem_info_vram_used` (AMD drivers) | PDH `\GPU Engine(*engtype_3D)\Utilization Percentage` and `\GPU Adapter Memory(*)\Dedicated Usage` |
-| Bluetooth batteries | I/O Registry `BatteryPercent` | BlueZ `org.bluez.Battery1` over D-Bus | WinRT Bluetooth LE battery service |
+| Device batteries | I/O Registry `AppleDeviceManagementHIDEventService` `BatteryPercent` and `Product` | `/sys/class/power_supply/*` with `scope` Device (`capacity`, `model_name`) | SetupAPI over present devices, property `{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2` (Bluetooth battery) and `DEVPKEY_Device_FriendlyName` |
 
 ## Slices
 
@@ -38,12 +38,15 @@ Each layer depends only on the layers below it.
 7. Disk: used percent and free space of the main disk, plus read and write speed, refreshed every second. (Done.)
 8. Battery: charge percent, state and time remaining, refreshed every second; a computer without a battery shows "This computer has no battery", and the Mac shows no battery menu bar item. Linux shows no time remaining yet. (Done.)
 9. GPU: use percent, memory in use and the highest use this session, refreshed every second; a computer that reports no GPU use says so (the test VMs do). Menu bar items keep a fixed name, so their order stays the same. (Done.)
-10. Bluetooth device batteries.
+10. Device batteries: a list of connected devices that report a battery, read every 30 seconds. The Windows window now scrolls and never grows past the screen. (Done.)
 11. Display styles, flash on large changes, item order, launch at login.
 12. macOS widgets.
 13. Accessibility, localization, energy checks, signing and packaging.
 
 ## Known platform limits
+
+- Device batteries on macOS come only from devices that publish `BatteryPercent` (mostly Apple keyboards, mice and trackpads). Other Bluetooth LE devices, such as a Satechi mouse, would need CoreBluetooth and a Bluetooth permission prompt; Stats does not do that.
+- On Linux, device batteries come from the kernel's power supply list (HID devices with `scope` Device). BlueZ battery levels over D-Bus are not read.
 
 - GNOME shows no tray icons unless the user installs the AppIndicator extension.
 - Wayland does not let an app place its own window, so the Linux window opens where the compositor puts it, not under the tray icon.

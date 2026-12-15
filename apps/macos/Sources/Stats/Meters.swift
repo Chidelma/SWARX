@@ -9,6 +9,7 @@ struct Meters {
     let network: ReadingModel<NetworkLoad>
     let disk: ReadingModel<DiskLoad>
     let battery: ReadingModel<BatteryLoad>
+    let devices: ReadingModel<DeviceBatteryList>
     let hasBattery: Bool
 
     static func start() -> Meters {
@@ -18,6 +19,7 @@ struct Meters {
         let networkMonitor = NetworkMonitor()
         let diskMonitor = DiskMonitor()
         let batteryMonitor = BatteryMonitor()
+        let deviceMonitor = DeviceBatteryMonitor()
         return Meters(
             cpu: ReadingModel(read: cpuMonitor.readLoad),
             gpu: ReadingModel(read: gpuMonitor.readLoad),
@@ -25,6 +27,7 @@ struct Meters {
             network: ReadingModel(read: networkMonitor.readLoad),
             disk: ReadingModel(read: diskMonitor.readLoad),
             battery: ReadingModel(read: batteryMonitor.readLoad),
+            devices: ReadingModel(read: deviceMonitor.readList),
             hasBattery: (try? batteryMonitor.readLoad()) != nil
         )
     }
@@ -36,5 +39,6 @@ struct Meters {
         network.refresh()
         disk.refresh()
         battery.refresh()
+        devices.refresh()
     }
 }

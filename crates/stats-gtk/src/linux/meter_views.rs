@@ -1,4 +1,4 @@
-use crate::linux::{MeterReadings, MeterView};
+use crate::linux::{DeviceListView, MeterReadings, MeterView};
 
 #[derive(Clone, Debug)]
 pub struct MeterViews {
@@ -8,6 +8,7 @@ pub struct MeterViews {
     network: MeterView,
     disk: MeterView,
     battery: MeterView,
+    devices: DeviceListView,
 }
 
 impl MeterViews {
@@ -33,6 +34,7 @@ impl MeterViews {
             network: MeterView::new(Self::NETWORK_TITLE, Self::NETWORK_DETAILS),
             disk: MeterView::new(Self::DISK_TITLE, Self::DISK_DETAILS),
             battery: MeterView::new(Self::BATTERY_TITLE, Self::BATTERY_DETAILS),
+            devices: DeviceListView::new(),
         }
     }
 
@@ -48,6 +50,11 @@ impl MeterViews {
         ]
     }
 
+    #[must_use]
+    pub fn devices(&self) -> &DeviceListView {
+        &self.devices
+    }
+
     pub fn update(&self, readings: &MeterReadings) {
         self.cpu.update(&readings.cpu);
         self.gpu.update(&readings.gpu);
@@ -55,6 +62,7 @@ impl MeterViews {
         self.network.update(&readings.network);
         self.disk.update(&readings.disk);
         self.battery.update(&readings.battery);
+        self.devices.update(&readings.devices);
     }
 }
 

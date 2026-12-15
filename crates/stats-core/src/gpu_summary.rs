@@ -20,7 +20,7 @@ impl GpuSummary {
             percent_text: PercentFormatter::percent(fraction),
             memory_text: usage
                 .memory_bytes()
-                .map_or_else(|| Self::UNKNOWN_TEXT.to_owned(), ByteFormatter::gigabytes),
+                .map_or_else(|| Self::UNKNOWN_TEXT.to_owned(), ByteFormatter::size),
             peak_text: PercentFormatter::percent(PercentFormatter::clamp(peak_fraction)),
             fraction,
         }

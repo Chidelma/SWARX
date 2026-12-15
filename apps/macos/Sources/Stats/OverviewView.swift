@@ -25,6 +25,8 @@ struct OverviewView: View {
             Divider()
             MeterSectionView(title: "Battery", detailNames: ["State", "Time remaining"], model: meters.battery)
             Divider()
+            DeviceListSectionView(model: meters.devices)
+            Divider()
             Button("Quit Stats") {
                 NSApplication.shared.terminate(nil)
             }

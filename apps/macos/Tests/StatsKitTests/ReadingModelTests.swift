@@ -66,6 +66,20 @@ struct ReadingModelTests {
         #expect(load.detailValues == ["--", "50%"])
     }
 
+    @Test func listsTheDeviceBatteriesOfThisComputer() {
+        let monitor = DeviceBatteryMonitor()
+        let model = ReadingModel(read: monitor.readList)
+        model.refresh()
+        #expect(model.menuBarText != "--")
+    }
+
+    @Test func listsEachDeviceWithItsPercent() {
+        let item = DeviceBatteryItem(name: "Keyboard", percentText: "81%", fraction: 0.81)
+        let list = DeviceBatteryList(headlineText: "1 device", items: [item], messageText: "")
+        #expect(list.detailValues == ["Keyboard 81%"])
+        #expect(list.headlineText == "1 device")
+    }
+
     @Test func listsBatteryDetailsAsStateThenTime() {
         let load = BatteryLoad(percentText: "50%", stateText: "Charging", timeText: "45 min", fraction: 0.5)
         #expect(load.detailValues == ["Charging", "45 min"])

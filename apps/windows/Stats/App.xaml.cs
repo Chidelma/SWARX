@@ -23,9 +23,11 @@ public partial class App : Application
     {
         using var service = new HostService();
         var meters = CreateMeters();
-        window = new OverviewWindow(new OverviewLoader(service).Load(), meters);
+        var deviceMonitor = new DeviceBatteryMonitor();
+        var devices = new DeviceListModel(() => DeviceListPresentation.FromList(deviceMonitor.ReadList()));
+        window = new OverviewWindow(new OverviewLoader(service).Load(), meters, devices);
         Tray = StartTray(window, meters);
-        Timer = new MeterRefreshTimer(() => Refresh(meters));
+        Timer = new MeterRefreshTimer(() => Refresh(meters, devices));
         Timer.Start();
         window.ShowOverview();
     }
@@ -49,9 +51,10 @@ public partial class App : Application
         ]);
     }
 
-    private void Refresh(MeterList meters)
+    private void Refresh(MeterList meters, DeviceListModel devices)
     {
         meters.Refresh();
+        devices.Refresh();
         Tray?.ShowStatus(meters);
     }
 

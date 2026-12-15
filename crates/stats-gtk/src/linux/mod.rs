@@ -1,3 +1,4 @@
+mod device_list_view;
 mod failure_view;
 mod host_details_view;
 mod live_meters;
@@ -15,6 +16,7 @@ mod stats_tray;
 mod tray_event;
 mod tray_event_loop;
 
+pub use device_list_view::DeviceListView;
 pub use failure_view::FailureView;
 pub use host_details_view::HostDetailsView;
 pub use live_meters::LiveMeters;

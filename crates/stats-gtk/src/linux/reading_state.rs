@@ -9,7 +9,7 @@ pub enum ReadingState<T> {
     Failed(String),
 }
 
-impl<T: MeterReading> ReadingState<T> {
+impl<T> ReadingState<T> {
     const WAITING_TEXT: &'static str = "--";
     const FAILED_TEXT: &'static str = "unavailable";
 
@@ -19,8 +19,12 @@ impl<T: MeterReading> ReadingState<T> {
     }
 
     #[must_use]
-    pub fn headline_text(&self) -> String {
-        self.describe_headline()
+    pub fn describe(&self, loaded_text: impl FnOnce(&T) -> String) -> String {
+        match self {
+            Self::Waiting => Self::WAITING_TEXT.to_owned(),
+            Self::Loaded(reading) => loaded_text(reading),
+            Self::Failed(_) => Self::FAILED_TEXT.to_owned(),
+        }
     }
 
     fn classify(result: Result<T, ProbeError>) -> Self {
@@ -29,12 +33,11 @@ impl<T: MeterReading> ReadingState<T> {
             Err(error) => Self::Failed(error.to_string()),
         }
     }
+}
 
-    fn describe_headline(&self) -> String {
-        match self {
-            Self::Waiting => Self::WAITING_TEXT.to_owned(),
-            Self::Loaded(reading) => reading.headline_text().to_owned(),
-            Self::Failed(_) => Self::FAILED_TEXT.to_owned(),
-        }
+impl<T: MeterReading> ReadingState<T> {
+    #[must_use]
+    pub fn headline_text(&self) -> String {
+        self.describe(|reading| reading.headline_text().to_owned())
     }
 }

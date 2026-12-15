@@ -61,3 +61,13 @@ extension GpuLoad: MeterReading {
         [memoryText, peakText]
     }
 }
+
+extension DeviceBatteryList: MeterReading {
+    public var fraction: Double {
+        0
+    }
+
+    public var detailValues: [String] {
+        items.map { "\($0.name) \($0.percentText)" }
+    }
+}
