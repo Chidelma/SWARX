@@ -1,5 +1,6 @@
 using System.Linq;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
@@ -21,6 +22,7 @@ public sealed class HistoryGraph : UserControl
         this.model = model;
         area.Fill = (Brush)Application.Current.Resources[FillBrushName];
         Content = area;
+        AutomationProperties.SetAccessibilityView(this, AccessibilityView.Raw);
         model.PropertyChanged += (_, _) => Draw();
         SizeChanged += (_, _) => Draw();
     }

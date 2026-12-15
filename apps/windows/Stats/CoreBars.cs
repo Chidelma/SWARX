@@ -1,4 +1,6 @@
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Automation;
+using Microsoft.UI.Xaml.Automation.Peers;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
 using Microsoft.UI.Xaml.Shapes;
@@ -12,6 +14,7 @@ public sealed class CoreBars : UserControl
     private const double Gap = 2;
     private const string BarBrushName = "AccentFillColorDefaultBrush";
     private const string TrackBrushName = "SubtleFillColorSecondaryBrush";
+    private const string AccessibleName = "Use per core";
     private readonly ReadingModel model;
     private readonly Grid grid = new() { Height = BarHeight, ColumnSpacing = Gap };
 
@@ -19,8 +22,11 @@ public sealed class CoreBars : UserControl
     {
         this.model = model;
         Content = grid;
+        AutomationProperties.SetName(this, AccessibleName);
         model.PropertyChanged += (_, _) => Draw();
     }
+
+    protected override AutomationPeer OnCreateAutomationPeer() => new FrameworkElementAutomationPeer(this);
 
     private static Brush BrushNamed(string name) => (Brush)Application.Current.Resources[name];
 
@@ -29,6 +35,7 @@ public sealed class CoreBars : UserControl
         grid.Children.Clear();
         grid.ColumnDefinitions.Clear();
         var fractions = model.Presentation.CoreFractions;
+        AutomationProperties.SetItemStatus(this, PercentList.Describe(fractions));
         for (var index = 0; index < fractions.Count; index++)
         {
             AddBar(index, fractions[index]);

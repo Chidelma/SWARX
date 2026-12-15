@@ -17,7 +17,7 @@ publish = false
 
 [workspace.dependencies]
 async-channel = "2"
-gtk = { package = "gtk4", version = "0.11" }
+gtk = { package = "gtk4", version = "0.11", features = ["v4_10"] }
 ksni = { version = "0.3", default-features = false, features = ["async-io", "blocking"] }
 core-foundation-sys = "0.8"
 libc = "0.2"

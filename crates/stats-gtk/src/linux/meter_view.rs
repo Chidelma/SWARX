@@ -1,9 +1,10 @@
 use std::cell::RefCell;
 use std::rc::Rc;
 
+use gtk::accessible::Property;
 use gtk::prelude::*;
-use gtk::{Align, DrawingArea, Grid, Label, LevelBar, Orientation, cairo};
-use stats_core::{FractionHistory, GraphPoint};
+use gtk::{AccessibleRole, Align, DrawingArea, Grid, Label, LevelBar, Orientation, cairo};
+use stats_core::{FractionHistory, GraphPoint, PercentList};
 
 use crate::linux::{MeterReading, ReadingState};
 
@@ -32,11 +33,13 @@ impl MeterView {
     const BAR_COLOR: (f64, f64, f64, f64) = (0.21, 0.52, 0.89, 1.0);
     const TRACK_COLOR: (f64, f64, f64, f64) = (0.5, 0.5, 0.5, 0.15);
     const BAR_GAP: f64 = 2.0;
+    const CORES_LABEL: &'static str = "Use per core";
 
     #[must_use]
     pub fn new(title: &str, detail_names: [&str; 2]) -> Self {
         let view = Self::create();
         view.assemble(title, detail_names);
+        view.label_for_screen_readers(title);
         view.connect_graph();
         view.connect_cores();
         view.show_message("");
@@ -91,12 +94,14 @@ impl MeterView {
             graph: DrawingArea::builder()
                 .content_height(Self::GRAPH_HEIGHT)
                 .hexpand(true)
+                .accessible_role(AccessibleRole::Presentation)
                 .build(),
             history: Rc::new(RefCell::new(FractionHistory::new())),
             cores: DrawingArea::builder()
                 .content_height(Self::GRAPH_HEIGHT)
                 .hexpand(true)
                 .visible(false)
+                .accessible_role(AccessibleRole::Img)
                 .build(),
             core_fractions: Rc::new(RefCell::new(Vec::new())),
             details: [Self::value_label(), Self::value_label()],
@@ -113,8 +118,17 @@ impl MeterView {
         self.root.append(&self.message);
     }
 
+    fn label_for_screen_readers(&self, title: &str) {
+        self.bar
+            .update_property(&[Property::Label(&format!("{title} use"))]);
+        self.cores
+            .update_property(&[Property::Label(Self::CORES_LABEL)]);
+    }
+
     fn show_cores(&self, fractions: &[f64]) {
         fractions.clone_into(&mut self.core_fractions.borrow_mut());
+        self.cores
+            .update_property(&[Property::Description(&PercentList::describe(fractions))]);
         self.cores.set_visible(!fractions.is_empty());
         self.cores.queue_draw();
     }
