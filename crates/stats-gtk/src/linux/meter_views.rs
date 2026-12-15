@@ -6,6 +6,7 @@ pub struct MeterViews {
     memory: MeterView,
     network: MeterView,
     disk: MeterView,
+    battery: MeterView,
 }
 
 impl MeterViews {
@@ -17,6 +18,8 @@ impl MeterViews {
     const NETWORK_DETAILS: [&'static str; 2] = ["Download", "Upload"];
     const DISK_TITLE: &'static str = "Disk";
     const DISK_DETAILS: [&'static str; 2] = ["Free", "Read / write"];
+    const BATTERY_TITLE: &'static str = "Battery";
+    const BATTERY_DETAILS: [&'static str; 2] = ["State", "Time remaining"];
 
     #[must_use]
     pub fn new() -> Self {
@@ -25,12 +28,19 @@ impl MeterViews {
             memory: MeterView::new(Self::MEMORY_TITLE, Self::MEMORY_DETAILS),
             network: MeterView::new(Self::NETWORK_TITLE, Self::NETWORK_DETAILS),
             disk: MeterView::new(Self::DISK_TITLE, Self::DISK_DETAILS),
+            battery: MeterView::new(Self::BATTERY_TITLE, Self::BATTERY_DETAILS),
         }
     }
 
     #[must_use]
-    pub fn all(&self) -> [&MeterView; 4] {
-        [&self.cpu, &self.memory, &self.network, &self.disk]
+    pub fn all(&self) -> [&MeterView; 5] {
+        [
+            &self.cpu,
+            &self.memory,
+            &self.network,
+            &self.disk,
+            &self.battery,
+        ]
     }
 
     pub fn update(&self, readings: &MeterReadings) {
@@ -38,6 +48,7 @@ impl MeterViews {
         self.memory.update(&readings.memory);
         self.network.update(&readings.network);
         self.disk.update(&readings.disk);
+        self.battery.update(&readings.battery);
     }
 }
 

@@ -54,6 +54,12 @@ struct ReadingModelTests {
         #expect(model.menuBarText.hasSuffix("%"))
     }
 
+    @Test func listsBatteryDetailsAsStateThenTime() {
+        let load = BatteryLoad(percentText: "50%", stateText: "Charging", timeText: "45 min", fraction: 0.5)
+        #expect(load.detailValues == ["Charging", "45 min"])
+        #expect(load.headlineText == "50%")
+    }
+
     @Test func listsDiskDetailsAsFreeSpaceThenActivity() {
         let load = DiskLoad(percentText: "75%", freeText: "1 GB", activityText: "0 B/s / 2.0 KB/s", fraction: 0.75)
         #expect(load.detailValues == ["1 GB", "0 B/s / 2.0 KB/s"])

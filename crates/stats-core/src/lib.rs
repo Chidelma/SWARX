@@ -1,3 +1,5 @@
+mod battery_meter;
+mod battery_summary;
 mod cpu_meter;
 mod cpu_sampler;
 mod cpu_summary;
@@ -14,6 +16,8 @@ mod network_sampler;
 mod network_summary;
 mod utils;
 
+pub use battery_meter::BatteryMeter;
+pub use battery_summary::BatterySummary;
 pub use cpu_meter::CpuMeter;
 pub use cpu_sampler::CpuSampler;
 pub use cpu_summary::CpuSummary;
@@ -29,6 +33,7 @@ pub use network_rates::NetworkRates;
 pub use network_sampler::NetworkSampler;
 pub use network_summary::NetworkSummary;
 pub use utils::byte_formatter::ByteFormatter;
+pub use utils::duration_formatter::DurationFormatter;
 pub use utils::percent_formatter::PercentFormatter;
 pub use utils::rate_calculator::RateCalculator;
 pub use utils::rate_formatter::RateFormatter;

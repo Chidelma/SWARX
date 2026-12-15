@@ -55,6 +55,13 @@ public sealed class MeterPresentationTests
     }
 
     [TestMethod]
+    public void BatteryDetailsAreStateThenTime()
+    {
+        var presentation = MeterPresentation.FromBattery(new BatteryLoad("50%", "Charging", "45 min", 0.5));
+        Assert.AreEqual(new MeterPresentation("50%", "Charging", "45 min", 0.5, string.Empty), presentation);
+    }
+
+    [TestMethod]
     public void DiskDetailsAreFreeSpaceThenActivity()
     {
         var presentation = MeterPresentation.FromDisk(new DiskLoad("75%", "1 GB", "0 B/s / 2.0 KB/s", 0.75));

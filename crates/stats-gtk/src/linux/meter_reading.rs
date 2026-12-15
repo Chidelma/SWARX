@@ -1,4 +1,4 @@
-use stats_core::{CpuSummary, DiskSummary, MemorySummary, NetworkSummary};
+use stats_core::{BatterySummary, CpuSummary, DiskSummary, MemorySummary, NetworkSummary};
 
 pub trait MeterReading {
     fn headline_text(&self) -> &str;
@@ -61,5 +61,19 @@ impl MeterReading for DiskSummary {
 
     fn detail_values(&self) -> [&str; 2] {
         [self.free_text(), self.activity_text()]
+    }
+}
+
+impl MeterReading for BatterySummary {
+    fn headline_text(&self) -> &str {
+        self.percent_text()
+    }
+
+    fn fraction(&self) -> f64 {
+        self.fraction()
+    }
+
+    fn detail_values(&self) -> [&str; 2] {
+        [self.state_text(), self.time_text()]
     }
 }

@@ -1,10 +1,11 @@
 #![cfg(target_os = "linux")]
 
 use stats_core::{
-    CpuSummary, CpuUsage, DiskRates, DiskSummary, MemorySummary, NetworkRates, NetworkSummary,
+    BatterySummary, CpuSummary, CpuUsage, DiskRates, DiskSummary, MemorySummary, NetworkRates,
+    NetworkSummary,
 };
 use stats_gtk::{MeterReading, ReadingState};
-use stats_probe::{DiskSpace, MemoryInfo, ProbeError};
+use stats_probe::{BatteryInfo, BatteryState, DiskSpace, MemoryInfo, ProbeError};
 
 #[test]
 fn a_reading_shows_its_headline() {
@@ -65,4 +66,15 @@ fn disk_details_are_free_space_then_activity() {
         ["1 GB", "0 B/s / 2.0 KB/s"]
     );
     assert_eq!(ReadingState::Loaded(summary).headline_text(), "75%");
+}
+
+#[test]
+fn battery_details_are_state_then_time() {
+    let summary =
+        BatterySummary::from_info(&BatteryInfo::new(0.5, BatteryState::Charging, Some(45)));
+    assert_eq!(
+        MeterReading::detail_values(&summary),
+        ["Charging", "45 min"]
+    );
+    assert_eq!(ReadingState::Loaded(summary).headline_text(), "50%");
 }

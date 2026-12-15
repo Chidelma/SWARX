@@ -1,3 +1,6 @@
+mod battery_info;
+mod battery_reader;
+mod battery_state;
 mod cpu_reader;
 mod cpu_times;
 mod disk_counters;
@@ -6,6 +9,8 @@ mod disk_space;
 mod disk_stats_parser;
 mod host_info;
 mod host_reader;
+#[cfg(target_os = "linux")]
+mod linux_battery_reader;
 #[cfg(target_os = "linux")]
 mod linux_cpu_reader;
 #[cfg(target_os = "linux")]
@@ -17,11 +22,15 @@ mod linux_memory_reader;
 #[cfg(target_os = "linux")]
 mod linux_network_reader;
 #[cfg(target_os = "macos")]
+mod macos_battery_reader;
+#[cfg(target_os = "macos")]
 mod macos_cpu_reader;
 #[cfg(target_os = "macos")]
 mod macos_disk_reader;
 #[cfg(target_os = "macos")]
 mod macos_host_reader;
+#[cfg(target_os = "macos")]
+mod macos_io_registry;
 #[cfg(target_os = "macos")]
 mod macos_memory_reader;
 #[cfg(target_os = "macos")]
@@ -34,8 +43,11 @@ mod memory_reader;
 mod net_dev_parser;
 mod network_counters;
 mod network_reader;
+mod power_supply_parser;
 mod probe_error;
 mod proc_stat_parser;
+#[cfg(target_os = "windows")]
+mod windows_battery_reader;
 #[cfg(target_os = "windows")]
 mod windows_cpu_reader;
 #[cfg(target_os = "windows")]
@@ -49,6 +61,9 @@ mod windows_memory_status;
 #[cfg(target_os = "windows")]
 mod windows_network_reader;
 
+pub use battery_info::BatteryInfo;
+pub use battery_reader::BatteryReader;
+pub use battery_state::BatteryState;
 pub use cpu_reader::CpuReader;
 pub use cpu_times::CpuTimes;
 pub use disk_counters::DiskCounters;
@@ -63,5 +78,6 @@ pub use memory_reader::MemoryReader;
 pub use net_dev_parser::NetDevParser;
 pub use network_counters::NetworkCounters;
 pub use network_reader::NetworkReader;
+pub use power_supply_parser::PowerSupplyParser;
 pub use probe_error::ProbeError;
 pub use proc_stat_parser::ProcStatParser;

@@ -53,6 +53,16 @@ public sealed class ReadingModelTests
     }
 
     [TestMethod]
+    public void ShowsTheBatteryOrSaysThereIsNone()
+    {
+        using var monitor = new BatteryMonitor();
+        var model = new ReadingModel(() => MeterPresentation.FromBattery(monitor.ReadLoad()));
+        model.Refresh();
+        var text = model.Presentation.ShowsDetails ? model.Presentation.HeadlineText : model.Presentation.Message;
+        Assert.IsTrue(text.EndsWith('%') || text == "This computer has no battery", text);
+    }
+
+    [TestMethod]
     public void ReadsTheDiskLoadOfThisComputer()
     {
         using var monitor = new DiskMonitor();

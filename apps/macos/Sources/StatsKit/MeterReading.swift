@@ -41,3 +41,13 @@ extension DiskLoad: MeterReading {
         [freeText, activityText]
     }
 }
+
+extension BatteryLoad: MeterReading {
+    public var headlineText: String {
+        percentText
+    }
+
+    public var detailValues: [String] {
+        [stateText, timeText]
+    }
+}

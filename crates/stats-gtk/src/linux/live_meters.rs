@@ -1,4 +1,4 @@
-use stats_core::{CpuMeter, DiskMeter, MemorySummary, NetworkMeter};
+use stats_core::{BatteryMeter, CpuMeter, DiskMeter, MemorySummary, NetworkMeter};
 use stats_probe::{MemoryReader, ProbeError};
 
 use crate::linux::{MeterReadings, ReadingState};
@@ -26,6 +26,7 @@ impl LiveMeters {
             memory: ReadingState::from_result(Self::read_memory()),
             network: ReadingState::from_result(self.network.read()),
             disk: ReadingState::from_result(self.disk.read()),
+            battery: ReadingState::from_result(BatteryMeter.read()),
         }
     }
 

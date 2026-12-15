@@ -7,7 +7,7 @@ use stats_gtk::{MeterReadings, ReadingState};
 fn waiting_readings_show_dashes_for_every_meter() {
     assert_eq!(
         MeterReadings::waiting().status_text(),
-        "CPU --, Memory --, Network --, Disk --"
+        "CPU --, Memory --, Network --, Disk --, Battery --"
     );
 }
 
@@ -20,6 +20,6 @@ fn the_status_text_names_each_meter() {
     };
     assert_eq!(
         readings.status_text(),
-        "CPU 37%, Memory unavailable, Network --, Disk --"
+        "CPU 37%, Memory unavailable, Network --, Disk --, Battery --"
     );
 }

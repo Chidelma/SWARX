@@ -8,7 +8,9 @@ final class StatusItemController: NSObject {
     private static let memorySymbol = "memorychip"
     private static let networkSymbol = "network"
     private static let diskSymbol = "internaldrive"
+    private static let batterySymbol = "battery.75percent"
     private static let refreshInterval = Duration.seconds(1)
+    private let batteryItem: NSStatusItem?
     private let diskItem: NSStatusItem
     private let networkItem: NSStatusItem
     private let memoryItem: NSStatusItem
@@ -18,6 +20,7 @@ final class StatusItemController: NSObject {
     private var refreshTask: Task<Void, Never>?
 
     init(state: OverviewState, meters: Meters) {
+        batteryItem = Self.makeBatteryItem(hasBattery: meters.hasBattery)
         diskItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         networkItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         memoryItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -30,6 +33,7 @@ final class StatusItemController: NSObject {
         configure(memoryItem, symbol: Self.memorySymbol, name: "Memory")
         configure(networkItem, symbol: Self.networkSymbol, name: "Network")
         configure(diskItem, symbol: Self.diskSymbol, name: "Disk")
+        configureBattery()
         showReadings()
         startRefreshing()
     }
@@ -63,6 +67,22 @@ final class StatusItemController: NSObject {
         show(meters.memory.menuBarText, in: memoryItem, name: "Memory")
         show(meters.network.menuBarText, in: networkItem, name: "Network")
         show(meters.disk.menuBarText, in: diskItem, name: "Disk")
+        showBattery()
+    }
+
+    private static func makeBatteryItem(hasBattery: Bool) -> NSStatusItem? {
+        guard hasBattery else { return nil }
+        return NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    }
+
+    private func configureBattery() {
+        guard let batteryItem else { return }
+        configure(batteryItem, symbol: Self.batterySymbol, name: "Battery")
+    }
+
+    private func showBattery() {
+        guard let batteryItem else { return }
+        show(meters.battery.menuBarText, in: batteryItem, name: "Battery")
     }
 
     private func show(_ text: String, in item: NSStatusItem, name: String) {

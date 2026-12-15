@@ -22,7 +22,7 @@ Each layer depends only on the layers below it.
 | Memory | `host_statistics64` (used = app + wired + compressed pages); pressure later | `/proc/meminfo` (`MemAvailable`); pressure later: `/proc/pressure/memory` | `GlobalMemoryStatusEx` (`ullAvailPhys`) |
 | Disk | `statfs /`; IOKit `IOBlockStorageDriver` "Statistics" (all drivers) | `statvfs /`; `/proc/diskstats` for disks in `/sys/block` that have a `device` folder | `GetDiskFreeSpaceExW` on the Windows drive; `IOCTL_DISK_PERFORMANCE` on `PhysicalDrive0` to `15` |
 | Network | `sysctl NET_RT_IFLIST2` (64-bit byte counters, loopback skipped) | `/proc/net/dev` (`lo` skipped) | `GetIfTable2` (hardware interfaces only) |
-| Battery | IOKit power sources, `AppleSmartBattery` | `/sys/class/power_supply` | `GetSystemPowerStatus`, battery IOCTLs |
+| Battery | IOKit `AppleSmartBattery` (`BatteryInstalled`, capacity, charging flags, `TimeRemaining`) | `/sys/class/power_supply/*` with `type` Battery and no `Device` scope (`capacity`, `status`) | `GetSystemPowerStatus` |
 | GPU | IOKit `IOAccelerator` statistics | `/sys/class/drm` (vendor files) | PDH `GPU Engine` counters |
 | Bluetooth batteries | I/O Registry `BatteryPercent` | BlueZ `org.bluez.Battery1` over D-Bus | WinRT Bluetooth LE battery service |
 
@@ -36,7 +36,7 @@ Each layer depends only on the layers below it.
 5. Memory: percent used, used and available memory, refreshed every second. (Done. Memory pressure comes with slice 11.)
 6. Network: download and upload speed over all interfaces, refreshed every second. (Done. The interface name and addresses come with slice 11.)
 7. Disk: used percent and free space of the main disk, plus read and write speed, refreshed every second. (Done.)
-8. Battery.
+8. Battery: charge percent, state and time remaining, refreshed every second; a computer without a battery shows "This computer has no battery", and the Mac shows no battery menu bar item. Linux shows no time remaining yet. (Done.)
 9. GPU.
 10. Bluetooth device batteries.
 11. Display styles, flash on large changes, item order, launch at login.

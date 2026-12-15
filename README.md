@@ -16,10 +16,11 @@ See [docs/architecture.md](docs/architecture.md) for the layers and the plan.
 - Memory use, refreshed every second: the percent used, used memory and available memory.
 - Network speed, refreshed every second: download and upload, over all interfaces except loopback. The bar compares the current speed with the highest speed seen since the app started.
 - Disk, refreshed every second: the percent of the main disk that is used, the free space, and the read and write speed over all physical disks.
+- Battery: the charge percent, whether it is charging, and the time remaining. Computers without a battery say so.
 - Where the numbers appear:
-  - macOS: one menu bar item each for CPU, memory, network and disk.
-  - Windows: the CPU number inside the notification area icon; CPU, memory, network and disk in its tooltip.
-  - Linux: CPU, memory, network and disk in the tray icon's tooltip.
+  - macOS: one menu bar item each for CPU, memory, network and disk, plus battery on computers that have one.
+  - Windows: the CPU number inside the notification area icon; all meters in its tooltip.
+  - Linux: all meters in the tray icon's tooltip.
   - Every window has a section with a bar for each meter.
 
 ## Build and test the Rust layer

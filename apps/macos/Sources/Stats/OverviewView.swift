@@ -20,6 +20,8 @@ struct OverviewView: View {
             Divider()
             MeterSectionView(title: "Disk", detailNames: ["Free", "Read / write"], model: meters.disk)
             Divider()
+            MeterSectionView(title: "Battery", detailNames: ["State", "Time remaining"], model: meters.battery)
+            Divider()
             Button("Quit Stats") {
                 NSApplication.shared.terminate(nil)
             }

@@ -27,6 +27,9 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
     public static MeterPresentation FromDisk(DiskLoad load) =>
         new(load.PercentText, load.FreeText, load.ActivityText, load.Fraction, string.Empty);
 
+    public static MeterPresentation FromBattery(BatteryLoad load) =>
+        new(load.PercentText, load.StateText, load.TimeText, load.Fraction, string.Empty);
+
     public static MeterPresentation FromFailure(string message) =>
         new(EmptyText, EmptyText, EmptyText, 0, message);
 }

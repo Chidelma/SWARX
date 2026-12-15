@@ -1,3 +1,5 @@
+mod battery_load;
+mod battery_monitor;
 mod bridge_error;
 mod cpu_load;
 mod cpu_monitor;
@@ -10,6 +12,8 @@ mod memory_monitor;
 mod network_load;
 mod network_monitor;
 
+pub use battery_load::BatteryLoad;
+pub use battery_monitor::BatteryMonitor;
 pub use bridge_error::BridgeError;
 pub use cpu_load::CpuLoad;
 pub use cpu_monitor::CpuMonitor;
