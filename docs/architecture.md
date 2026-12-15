@@ -46,7 +46,8 @@ Each layer depends only on the layers below it.
     c2. Flash on big jumps: when CPU, GPU or Memory rises by 25 points or more in one second, the macOS menu bar item turns orange, the Windows tray icon turns orange, and the Linux tray icon asks for attention. A setting turns it off. (Done.)
 12. macOS widgets: the StatsWidgets extension (WidgetKit, sandboxed) shows CPU, Memory, Disk, Battery and GPU use in a small (four meters) or medium (two columns) widget. It reads the values itself through StatsKit's `SnapshotReader` and the Rust bridge, so it needs no App Group and no signing team, and asks for a new reading every 15 minutes. A meter that cannot be read in the sandbox is left out. (Done.)
 13. a. Accessibility: every bar, core chart and switch has a name a screen reader can read (VoiceOver, Narrator, Orca). The per-core chart also gives each core's use as text (`PercentList`), and the history graphs are hidden from screen readers because the headline already gives the value. (Done.)
-    b. Localization, energy checks, signing and packaging.
+    b. Energy: the Mac refresh sleeps with a 100 ms tolerance and the Linux refresh uses a whole-second GLib timer, so the system can group wake-ups. The macOS widget asks for a reading every 15 minutes, and device batteries are read at most every 30 seconds. The Linux lane prints the app's steady CPU use per second. (Done.)
+    c. Localization, signing and packaging.
 
 ## Known platform limits
 

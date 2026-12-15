@@ -12,6 +12,7 @@ final class StatusItemController: NSObject {
     private static let diskSymbol = "internaldrive"
     private static let batterySymbol = "battery.75percent"
     private static let refreshInterval = Duration.seconds(1)
+    private static let refreshTolerance = Duration.milliseconds(100)
     private static let flashColor = NSColor.systemOrange
     private let batteryItem: NSStatusItem?
     private let diskItem: NSStatusItem
@@ -63,7 +64,7 @@ final class StatusItemController: NSObject {
     private func startRefreshing() {
         refreshTask = Task { [weak self] in
             while !Task.isCancelled {
-                try? await Task.sleep(for: Self.refreshInterval)
+                try? await Task.sleep(for: Self.refreshInterval, tolerance: Self.refreshTolerance)
                 guard let self else { return }
                 self.meters.refresh()
                 self.showReadings()
