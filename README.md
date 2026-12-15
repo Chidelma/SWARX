@@ -9,6 +9,15 @@ A system monitor that lives in the menu bar (macOS), the notification area (Wind
 
 See [docs/architecture.md](docs/architecture.md) for the layers and the plan.
 
+## What it shows
+
+- The computer's model, processor cores and memory.
+- CPU use, refreshed every second: the total, and the user and system shares.
+  - macOS: the percent next to the menu bar icon.
+  - Windows: the number inside the notification area icon, and the percent in its tooltip.
+  - Linux: the percent in the tray icon's tooltip.
+  - Every window has a CPU section with a bar.
+
 ## Build and test the Rust layer
 
 ```sh

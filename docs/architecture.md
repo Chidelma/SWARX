@@ -18,7 +18,7 @@ Each layer depends only on the layers below it.
 | Value | macOS | Linux | Windows |
 |---|---|---|---|
 | Host | `sysctl` (`hw.model`, `hw.logicalcpu`, `hw.memsize`) | DMI or device tree, `sysconf`, `sysinfo` | Registry BIOS key, `GetActiveProcessorCount`, `GlobalMemoryStatusEx` |
-| CPU | `host_processor_info` | `/proc/stat` | `GetSystemTimes`, `NtQuerySystemInformation` per core |
+| CPU | `host_statistics` (`HOST_CPU_LOAD_INFO`); per core later: `host_processor_info` | `/proc/stat` | `GetSystemTimes`; per core later: `NtQuerySystemInformation` |
 | Memory | `host_statistics64`, memory pressure level | `/proc/meminfo`, `/proc/pressure/memory` | `GlobalMemoryStatusEx`, `GetPerformanceInfo` |
 | Disk | `statfs`, IOKit block storage statistics | `statvfs`, `/proc/diskstats` | `GetDiskFreeSpaceExW`, `IOCTL_DISK_PERFORMANCE` |
 | Network | `sysctl NET_RT_IFLIST2`, SystemConfiguration | `/proc/net/dev`, netlink | `GetIfTable2` |
@@ -32,7 +32,7 @@ Each layer depends only on the layers below it.
 1. macOS shell: UniFFI bridge, menu bar item, popup with host information. (Done.)
 2. Linux shell: GTK 4 tray item and popup with host information. (Done.)
 3. Windows shell: WinUI 3 notification area icon and window with host information. (Done.)
-4. CPU from end to end on all three systems.
+4. CPU from end to end on all three systems: total use with user and system shares, refreshed every second. (Done. Per-core use and a history graph come with slice 11.)
 5. Memory.
 6. Network.
 7. Disk.
@@ -52,3 +52,5 @@ Each layer depends only on the layers below it.
 - Windows hides new notification area icons in the overflow panel until the user pins them.
 - The C# generator (uniffi-bindgen-cs) follows UniFFI a few versions behind, so UniFFI stays pinned to the version it supports.
 - macOS widgets refresh every few minutes, not every second.
+- A StatusNotifierItem tray shows only an icon, so the Linux app shows the CPU percent in the icon's tooltip and in its window, not next to the icon.
+- On macOS the kernel's total CPU tick counters are 32-bit. When one wraps, that one-second reading shows 0%.
