@@ -36,18 +36,19 @@ fn cpu_details_are_user_then_system() {
 }
 
 #[test]
-fn memory_details_are_used_then_available() {
+fn memory_details_are_used_then_pressure() {
     let summary = MemorySummary::from_info(&MemoryInfo::new(4_294_967_296, 1_073_741_824));
-    assert_eq!(MeterReading::detail_values(&summary), ["3 GB", "1 GB"]);
+    assert_eq!(MeterReading::detail_values(&summary), ["3 GB", "Normal"]);
     assert!((MeterReading::fraction(&summary) - 0.75).abs() < f64::EPSILON);
 }
 
 #[test]
-fn network_details_are_download_then_upload() {
-    let summary = NetworkSummary::from_rates(NetworkRates::new(2048.0, 512.0, 2560.0));
+fn network_details_are_interface_then_activity() {
+    let summary = NetworkSummary::from_rates(NetworkRates::new(2048.0, 512.0, 2560.0))
+        .with_interface(Some("eth0"));
     assert_eq!(
         MeterReading::detail_values(&summary),
-        ["2.0 KB/s", "512 B/s"]
+        ["eth0", "2.0 KB/s / 512 B/s"]
     );
     assert_eq!(
         ReadingState::Loaded(summary).headline_text(),
