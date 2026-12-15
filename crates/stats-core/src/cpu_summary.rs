@@ -2,27 +2,27 @@ use crate::{CpuUsage, PercentFormatter};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct CpuSummary {
-    total_text: String,
+    percent_text: String,
     user_text: String,
     system_text: String,
-    total_fraction: f64,
+    fraction: f64,
 }
 
 impl CpuSummary {
     #[must_use]
     pub fn from_usage(usage: CpuUsage) -> Self {
-        let total_fraction = PercentFormatter::clamp(usage.total_fraction());
+        let fraction = PercentFormatter::clamp(usage.total_fraction());
         Self {
-            total_text: PercentFormatter::percent(total_fraction),
+            percent_text: PercentFormatter::percent(fraction),
             user_text: PercentFormatter::percent(usage.user_fraction()),
             system_text: PercentFormatter::percent(usage.system_fraction()),
-            total_fraction,
+            fraction,
         }
     }
 
     #[must_use]
-    pub fn total_text(&self) -> &str {
-        &self.total_text
+    pub fn percent_text(&self) -> &str {
+        &self.percent_text
     }
 
     #[must_use]
@@ -36,7 +36,7 @@ impl CpuSummary {
     }
 
     #[must_use]
-    pub const fn total_fraction(&self) -> f64 {
-        self.total_fraction
+    pub const fn fraction(&self) -> f64 {
+        self.fraction
     }
 }

@@ -1,0 +1,40 @@
+#![cfg(target_os = "linux")]
+
+use stats_core::{CpuSummary, CpuUsage, MemorySummary};
+use stats_gtk::{MeterReading, ReadingState};
+use stats_probe::{MemoryInfo, ProbeError};
+
+#[test]
+fn a_reading_shows_its_percent() {
+    let state = ReadingState::from_result(Ok(CpuSummary::from_usage(CpuUsage::new(0.25, 0.12))));
+    assert_eq!(state.percent_text(), "37%");
+}
+
+#[test]
+fn waiting_shows_dashes() {
+    assert_eq!(ReadingState::<CpuSummary>::Waiting.percent_text(), "--");
+}
+
+#[test]
+fn a_failure_keeps_its_message() {
+    let state: ReadingState<MemorySummary> =
+        ReadingState::from_result(Err(ProbeError::invalid_value("/proc/meminfo", "empty")));
+    assert_eq!(
+        state,
+        ReadingState::Failed("the system value /proc/meminfo is not valid: empty".to_owned())
+    );
+    assert_eq!(state.percent_text(), "unavailable");
+}
+
+#[test]
+fn cpu_details_are_user_then_system() {
+    let summary = CpuSummary::from_usage(CpuUsage::new(0.25, 0.12));
+    assert_eq!(summary.detail_values(), ["25%", "12%"]);
+}
+
+#[test]
+fn memory_details_are_used_then_available() {
+    let summary = MemorySummary::from_info(&MemoryInfo::new(4_294_967_296, 1_073_741_824));
+    assert_eq!(MeterReading::detail_values(&summary), ["3 GB", "1 GB"]);
+    assert!((MeterReading::fraction(&summary) - 0.75).abs() < f64::EPSILON);
+}

@@ -1,0 +1,52 @@
+import StatsBridge
+import StatsKit
+import Testing
+
+@MainActor
+struct ReadingModelTests {
+    private static let load = CpuLoad(percentText: "42%", userText: "30%", systemText: "12%", fraction: 0.42)
+
+    @Test func waitsForTheFirstReading() {
+        let model = ReadingModel { Self.load }
+        #expect(model.state == .waiting)
+        #expect(model.menuBarText == "--")
+    }
+
+    @Test func showsTheLatestReading() {
+        let model = ReadingModel { Self.load }
+        model.refresh()
+        #expect(model.state == .loaded(Self.load))
+        #expect(model.menuBarText == "42%")
+    }
+
+    @Test func showsWhyAReadingFailed() {
+        let model = ReadingModel<CpuLoad> { throw BridgeError.Probe(message: "no access") }
+        model.refresh()
+        #expect(model.state == .failed("no access"))
+        #expect(model.menuBarText == "--")
+    }
+
+    @Test func readsTheCpuLoadOfThisComputer() {
+        let monitor = CpuMonitor()
+        let model = ReadingModel(read: monitor.readLoad)
+        model.refresh()
+        #expect(model.menuBarText.hasSuffix("%"))
+    }
+
+    @Test func readsTheMemoryLoadOfThisComputer() {
+        let monitor = MemoryMonitor()
+        let model = ReadingModel(read: monitor.readLoad)
+        model.refresh()
+        #expect(model.menuBarText.hasSuffix("%"))
+    }
+
+    @Test func listsCpuDetailsAsUserThenSystem() {
+        #expect(Self.load.detailValues == ["30%", "12%"])
+    }
+
+    @Test func listsMemoryDetailsAsUsedThenAvailable() {
+        let load = MemoryLoad(
+            percentText: "75%", usedText: "12 GB", availableText: "4 GB", totalText: "16 GB", fraction: 0.75)
+        #expect(load.detailValues == ["12 GB", "4 GB"])
+    }
+}

@@ -1,0 +1,64 @@
+using System.Collections.Generic;
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Stats.Bridge;
+
+namespace Stats.Kit.Tests;
+
+[TestClass]
+public sealed class ReadingModelTests
+{
+    private static readonly MeterPresentation Reading = new("42%", "30%", "12%", 0.42, string.Empty);
+
+    [TestMethod]
+    public void WaitsForTheFirstReading()
+    {
+        var model = new ReadingModel(() => Reading);
+        Assert.AreEqual(MeterPresentation.Waiting, model.Presentation);
+    }
+
+    [TestMethod]
+    public void ShowsTheLatestReading()
+    {
+        var model = new ReadingModel(() => Reading);
+        model.Refresh();
+        Assert.AreEqual(Reading, model.Presentation);
+    }
+
+    [TestMethod]
+    public void TellsTheWindowThatThePresentationChanged()
+    {
+        var model = new ReadingModel(() => Reading);
+        var changed = new List<string?>();
+        model.PropertyChanged += (_, args) => changed.Add(args.PropertyName);
+        model.Refresh();
+        CollectionAssert.AreEqual(new[] { nameof(ReadingModel.Presentation) }, changed);
+    }
+
+    [TestMethod]
+    public void ShowsWhyAReadingFailed()
+    {
+        var model = new ReadingModel(() => throw new BridgeException.Probe("no access"));
+        model.Refresh();
+        Assert.AreEqual(MeterPresentation.FromFailure("no access"), model.Presentation);
+    }
+
+    [TestMethod]
+    public void ReadsTheCpuLoadOfThisComputer()
+    {
+        using var monitor = new CpuMonitor();
+        var model = new ReadingModel(() => MeterPresentation.FromCpu(monitor.ReadLoad()));
+        model.Refresh();
+        Assert.IsTrue(model.Presentation.ShowsDetails);
+        Assert.IsTrue(model.Presentation.Fraction is >= 0 and <= 1);
+    }
+
+    [TestMethod]
+    public void ReadsTheMemoryLoadOfThisComputer()
+    {
+        using var monitor = new MemoryMonitor();
+        var model = new ReadingModel(() => MeterPresentation.FromMemory(monitor.ReadLoad()));
+        model.Refresh();
+        Assert.IsTrue(model.Presentation.ShowsDetails);
+        Assert.IsTrue(model.Presentation.Fraction is > 0 and <= 1);
+    }
+}

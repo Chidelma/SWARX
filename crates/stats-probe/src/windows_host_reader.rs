@@ -2,10 +2,10 @@ use std::ptr;
 
 use windows_sys::Win32::Foundation::ERROR_SUCCESS;
 use windows_sys::Win32::System::Registry::{HKEY_LOCAL_MACHINE, RRF_RT_REG_SZ, RegGetValueW};
-use windows_sys::Win32::System::SystemInformation::{GlobalMemoryStatusEx, MEMORYSTATUSEX};
 use windows_sys::Win32::System::Threading::{ALL_PROCESSOR_GROUPS, GetActiveProcessorCount};
 use windows_sys::w;
 
+use crate::windows_memory_status::WindowsMemoryStatus;
 use crate::{HostInfo, ProbeError};
 
 pub(crate) struct WindowsHostReader;
@@ -15,14 +15,12 @@ impl WindowsHostReader {
     const MODEL_CAPACITY: usize = 256;
     const MODEL_CAPACITY_BYTES: u32 = 512;
     const PROCESSOR_COUNT_NAME: &'static str = "GetActiveProcessorCount";
-    const MEMORY_NAME: &'static str = "GlobalMemoryStatusEx";
-    const FAILURE: i32 = 0;
     const NO_PROCESSORS: u32 = 0;
 
     pub(crate) fn read() -> Result<HostInfo, ProbeError> {
         let model = Self::read_model();
         let processor_count = Self::read_processor_count()?;
-        let memory_bytes = Self::read_memory_bytes()?;
+        let memory_bytes = WindowsMemoryStatus::read()?.ullTotalPhys;
         Ok(HostInfo::new(model, processor_count, memory_bytes))
     }
 
@@ -67,21 +65,5 @@ impl WindowsHostReader {
             return Err(ProbeError::last_system_error(Self::PROCESSOR_COUNT_NAME));
         }
         Ok(count)
-    }
-
-    fn read_memory_bytes() -> Result<u64, ProbeError> {
-        let mut status: MEMORYSTATUSEX = unsafe { std::mem::zeroed() };
-        status.dwLength = u32::try_from(size_of::<MEMORYSTATUSEX>())
-            .map_err(|error| ProbeError::invalid_value(Self::MEMORY_NAME, &error.to_string()))?;
-        let result = unsafe { GlobalMemoryStatusEx(&raw mut status) };
-        Self::check_memory_result(result)?;
-        Ok(status.ullTotalPhys)
-    }
-
-    fn check_memory_result(result: i32) -> Result<(), ProbeError> {
-        if result == Self::FAILURE {
-            return Err(ProbeError::last_system_error(Self::MEMORY_NAME));
-        }
-        Ok(())
     }
 }

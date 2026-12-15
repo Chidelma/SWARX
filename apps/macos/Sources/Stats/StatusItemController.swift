@@ -4,39 +4,39 @@ import SwiftUI
 
 @MainActor
 final class StatusItemController: NSObject {
-    private static let symbolName = "chart.bar.xaxis"
-    private static let accessibilityName = "Stats"
+    private static let cpuSymbol = "cpu"
+    private static let memorySymbol = "memorychip"
     private static let refreshInterval = Duration.seconds(1)
-    private let statusItem: NSStatusItem
+    private let memoryItem: NSStatusItem
+    private let cpuItem: NSStatusItem
     private let popover: NSPopover
-    private let cpu: CpuLoadModel
+    private let meters: Meters
     private var refreshTask: Task<Void, Never>?
 
-    init(state: OverviewState, cpu: CpuLoadModel) {
-        statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+    init(state: OverviewState, meters: Meters) {
+        memoryItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
+        cpuItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         popover = NSPopover()
-        self.cpu = cpu
+        self.meters = meters
         super.init()
         configurePopover(state: state)
-        configureButton()
+        configure(cpuItem, symbol: Self.cpuSymbol, name: "CPU")
+        configure(memoryItem, symbol: Self.memorySymbol, name: "Memory")
+        showReadings()
         startRefreshing()
     }
 
     private func configurePopover(state: OverviewState) {
         popover.behavior = .transient
-        popover.contentViewController = NSHostingController(rootView: OverviewView(state: state, cpu: cpu))
+        popover.contentViewController = NSHostingController(rootView: OverviewView(state: state, meters: meters))
     }
 
-    private func configureButton() {
-        statusItem.button?.image = NSImage(
-            systemSymbolName: Self.symbolName,
-            accessibilityDescription: Self.accessibilityName
-        )
-        statusItem.button?.imagePosition = .imageLeading
-        statusItem.button?.font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
-        statusItem.button?.title = cpu.menuBarText
-        statusItem.button?.target = self
-        statusItem.button?.action = #selector(togglePopover(_:))
+    private func configure(_ item: NSStatusItem, symbol: String, name: String) {
+        item.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: name)
+        item.button?.imagePosition = .imageLeading
+        item.button?.font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
+        item.button?.target = self
+        item.button?.action = #selector(togglePopover(_:))
     }
 
     private func startRefreshing() {
@@ -44,15 +44,20 @@ final class StatusItemController: NSObject {
             while !Task.isCancelled {
                 try? await Task.sleep(for: Self.refreshInterval)
                 guard let self else { return }
-                self.refresh()
+                self.meters.refresh()
+                self.showReadings()
             }
         }
     }
 
-    private func refresh() {
-        cpu.refresh()
-        statusItem.button?.title = cpu.menuBarText
-        statusItem.button?.setAccessibilityValue("CPU \(cpu.menuBarText)")
+    private func showReadings() {
+        show(meters.cpu.menuBarText, in: cpuItem, name: "CPU")
+        show(meters.memory.menuBarText, in: memoryItem, name: "Memory")
+    }
+
+    private func show(_ text: String, in item: NSStatusItem, name: String) {
+        item.button?.title = text
+        item.button?.setAccessibilityValue("\(name) \(text)")
     }
 
     @objc private func togglePopover(_ sender: NSStatusBarButton) {

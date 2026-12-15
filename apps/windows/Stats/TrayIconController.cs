@@ -14,7 +14,7 @@ public sealed class TrayIconController : IDisposable
     private const string QuitLabel = "Quit Stats";
 
     private readonly TaskbarIcon icon;
-    private string iconText = CpuPresentation.Waiting.IconText;
+    private string iconText = MeterPresentation.Waiting.IconText;
 
     private TrayIconController(TaskbarIcon icon)
     {
@@ -25,8 +25,8 @@ public sealed class TrayIconController : IDisposable
     {
         var icon = new TaskbarIcon
         {
-            ToolTipText = CpuPresentation.Waiting.ToolTipText,
-            IconSource = CreateIconSource(CpuPresentation.Waiting.IconText),
+            ToolTipText = StatusText.ToolTip(MeterPresentation.Waiting, MeterPresentation.Waiting),
+            IconSource = CreateIconSource(MeterPresentation.Waiting.IconText),
             ContextMenuMode = ContextMenuMode.PopupMenu,
             NoLeftClickDelay = true,
             LeftClickCommand = new ActionCommand(window.Toggle),
@@ -36,10 +36,10 @@ public sealed class TrayIconController : IDisposable
         return new TrayIconController(icon);
     }
 
-    public void ShowCpu(CpuPresentation presentation)
+    public void ShowStatus(MeterPresentation cpu, MeterPresentation memory)
     {
-        icon.ToolTipText = presentation.ToolTipText;
-        ReplaceIconText(presentation.IconText);
+        icon.ToolTipText = StatusText.ToolTip(cpu, memory);
+        ReplaceIconText(cpu.IconText);
     }
 
     public void Dispose() => icon.Dispose();

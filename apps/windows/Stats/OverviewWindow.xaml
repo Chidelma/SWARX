@@ -25,37 +25,9 @@
             Message="{x:Bind Presentation.FailureMessage}"
             Severity="Warning" />
         <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
-        <Grid ColumnSpacing="24">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="CPU" />
-            <TextBlock Grid.Column="1" HorizontalAlignment="Right" Text="{x:Bind Cpu.Presentation.TotalText, Mode=OneWay}" />
-        </Grid>
-        <ProgressBar
-            AutomationProperties.Name="CPU use"
-            Maximum="1"
-            Value="{x:Bind Cpu.Presentation.Fraction, Mode=OneWay}" />
-        <Grid ColumnSpacing="24" RowSpacing="8" Visibility="{x:Bind Cpu.Presentation.ShowsDetails, Mode=OneWay}">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
-            </Grid.ColumnDefinitions>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="Auto" />
-                <RowDefinition Height="Auto" />
-            </Grid.RowDefinitions>
-            <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="User" />
-            <TextBlock Grid.Column="1" HorizontalAlignment="Right" Text="{x:Bind Cpu.Presentation.UserText, Mode=OneWay}" />
-            <TextBlock Grid.Row="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="System" />
-            <TextBlock Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" Text="{x:Bind Cpu.Presentation.SystemText, Mode=OneWay}" />
-        </Grid>
-        <TextBlock
-            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
-            Text="{x:Bind Cpu.Presentation.Message, Mode=OneWay}"
-            TextWrapping="Wrap"
-            Visibility="{x:Bind Cpu.Presentation.ShowsMessage, Mode=OneWay}" />
+        <Border x:Name="CpuHost" />
+        <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+        <Border x:Name="MemoryHost" />
         <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
         <Button HorizontalAlignment="Right" Click="OnQuitClicked" Content="Quit Stats" />
     </StackPanel>

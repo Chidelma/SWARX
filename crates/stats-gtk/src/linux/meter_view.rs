@@ -1,35 +1,30 @@
 use gtk::prelude::*;
 use gtk::{Align, Grid, Label, LevelBar, Orientation};
-use stats_core::CpuSummary;
 
-use crate::linux::CpuState;
+use crate::linux::{MeterReading, ReadingState};
 
 #[derive(Clone, Debug)]
-pub struct CpuView {
+pub struct MeterView {
     root: gtk::Box,
-    total: Label,
+    percent: Label,
     bar: LevelBar,
-    user: Label,
-    system: Label,
+    details: [Label; 2],
     message: Label,
 }
 
-impl CpuView {
+impl MeterView {
     const SPACING: i32 = 8;
     const COLUMN_SPACING: i32 = 24;
-    const TITLE: &'static str = "CPU";
-    const USER_LABEL: &'static str = "User";
-    const SYSTEM_LABEL: &'static str = "System";
     const EMPTY_VALUE: &'static str = "--";
     const NAME_STYLE: &'static str = "dim-label";
     const TITLE_STYLE: &'static str = "heading";
     const NUMBER_STYLE: &'static str = "numeric";
 
     #[must_use]
-    pub fn new() -> Self {
+    pub fn new(title: &str, detail_names: [&str; 2]) -> Self {
         let view = Self::create();
-        view.assemble();
-        view.update(&CpuState::Waiting);
+        view.assemble(title, detail_names);
+        view.show_message("");
         view
     }
 
@@ -38,30 +33,31 @@ impl CpuView {
         &self.root
     }
 
-    pub fn update(&self, state: &CpuState) {
-        self.total.set_label(&state.total_text());
+    pub fn update<T: MeterReading>(&self, state: &ReadingState<T>) {
+        self.percent.set_label(&state.percent_text());
         self.show(state);
     }
 
-    fn show(&self, state: &CpuState) {
+    fn show<T: MeterReading>(&self, state: &ReadingState<T>) {
         match state {
-            CpuState::Loaded(summary) => self.show_summary(summary),
-            CpuState::Failed(message) => self.show_message(message),
-            CpuState::Waiting => self.show_message(""),
+            ReadingState::Loaded(reading) => self.show_reading(reading),
+            ReadingState::Failed(message) => self.show_message(message),
+            ReadingState::Waiting => self.show_message(""),
         }
     }
 
-    fn show_summary(&self, summary: &CpuSummary) {
-        self.bar.set_value(summary.total_fraction());
-        self.user.set_label(summary.user_text());
-        self.system.set_label(summary.system_text());
+    fn show_reading<T: MeterReading>(&self, reading: &T) {
+        self.bar.set_value(reading.fraction());
+        let [first, second] = reading.detail_values();
+        self.details[0].set_label(first);
+        self.details[1].set_label(second);
         self.message.set_visible(false);
     }
 
     fn show_message(&self, message: &str) {
         self.bar.set_value(0.0);
-        self.user.set_label(Self::EMPTY_VALUE);
-        self.system.set_label(Self::EMPTY_VALUE);
+        self.details[0].set_label(Self::EMPTY_VALUE);
+        self.details[1].set_label(Self::EMPTY_VALUE);
         self.message.set_label(message);
         self.message.set_visible(!message.is_empty());
     }
@@ -69,41 +65,40 @@ impl CpuView {
     fn create() -> Self {
         Self {
             root: gtk::Box::new(Orientation::Vertical, Self::SPACING),
-            total: Self::value_label(),
+            percent: Self::value_label(),
             bar: LevelBar::builder().min_value(0.0).max_value(1.0).build(),
-            user: Self::value_label(),
-            system: Self::value_label(),
+            details: [Self::value_label(), Self::value_label()],
             message: Label::builder().halign(Align::Start).wrap(true).build(),
         }
     }
 
-    fn assemble(&self) {
-        self.root.append(&self.title_row());
+    fn assemble(&self, title: &str, detail_names: [&str; 2]) {
+        self.root.append(&self.title_row(title));
         self.root.append(&self.bar);
-        self.root.append(&self.details_grid());
+        self.root.append(&self.details_grid(detail_names));
         self.root.append(&self.message);
     }
 
-    fn title_row(&self) -> gtk::Box {
+    fn title_row(&self, title: &str) -> gtk::Box {
         let row = gtk::Box::new(Orientation::Horizontal, Self::SPACING);
         let title = Label::builder()
-            .label(Self::TITLE)
+            .label(title)
             .halign(Align::Start)
             .hexpand(true)
             .build();
         title.add_css_class(Self::TITLE_STYLE);
         row.append(&title);
-        row.append(&self.total);
+        row.append(&self.percent);
         row
     }
 
-    fn details_grid(&self) -> Grid {
+    fn details_grid(&self, detail_names: [&str; 2]) -> Grid {
         let grid = Grid::builder()
             .row_spacing(Self::SPACING)
             .column_spacing(Self::COLUMN_SPACING)
             .build();
-        Self::add_row(&grid, 0, Self::USER_LABEL, &self.user);
-        Self::add_row(&grid, 1, Self::SYSTEM_LABEL, &self.system);
+        Self::add_row(&grid, 0, detail_names[0], &self.details[0]);
+        Self::add_row(&grid, 1, detail_names[1], &self.details[1]);
         grid
     }
 
@@ -118,11 +113,5 @@ impl CpuView {
         let label = Label::builder().halign(Align::End).hexpand(true).build();
         label.add_css_class(Self::NUMBER_STYLE);
         label
-    }
-}
-
-impl Default for CpuView {
-    fn default() -> Self {
-        Self::new()
     }
 }

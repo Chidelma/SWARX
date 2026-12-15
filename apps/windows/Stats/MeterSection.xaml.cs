@@ -1,0 +1,26 @@
+using Microsoft.UI.Xaml.Controls;
+using Stats.Kit;
+
+namespace Stats;
+
+public sealed partial class MeterSection : UserControl
+{
+    public MeterSection(string title, string firstName, string secondName, ReadingModel model)
+    {
+        Title = title;
+        FirstName = firstName;
+        SecondName = secondName;
+        Model = model;
+        InitializeComponent();
+    }
+
+    public string Title { get; }
+
+    public string BarName => $"{Title} use";
+
+    public string FirstName { get; }
+
+    public string SecondName { get; }
+
+    public ReadingModel Model { get; }
+}

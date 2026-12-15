@@ -1,0 +1,26 @@
+using Stats.Bridge;
+
+namespace Stats.Kit;
+
+public sealed record MeterPresentation(string PercentText, string FirstDetail, string SecondDetail, double Fraction, string Message)
+{
+    private const string EmptyText = "--";
+    private const char PercentSign = '%';
+
+    public static MeterPresentation Waiting { get; } = new(EmptyText, EmptyText, EmptyText, 0, string.Empty);
+
+    public bool ShowsDetails => Message.Length == 0;
+
+    public bool ShowsMessage => Message.Length > 0;
+
+    public string IconText => PercentText.TrimEnd(PercentSign);
+
+    public static MeterPresentation FromCpu(CpuLoad load) =>
+        new(load.PercentText, load.UserText, load.SystemText, load.Fraction, string.Empty);
+
+    public static MeterPresentation FromMemory(MemoryLoad load) =>
+        new(load.PercentText, load.UsedText, load.AvailableText, load.Fraction, string.Empty);
+
+    public static MeterPresentation FromFailure(string message) =>
+        new(EmptyText, EmptyText, EmptyText, 0, message);
+}

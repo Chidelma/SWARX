@@ -9,13 +9,14 @@ namespace Stats;
 public sealed partial class OverviewWindow : Window
 {
     private const double WidthInPixels = 360;
-    private const double HeightInPixels = 370;
+    private const double HeightInPixels = 520;
 
-    public OverviewWindow(OverviewPresentation presentation, CpuLoadModel cpu)
+    public OverviewWindow(OverviewPresentation presentation, ReadingModel cpu, ReadingModel memory)
     {
         Presentation = presentation;
-        Cpu = cpu;
         InitializeComponent();
+        CpuHost.Child = new MeterSection("CPU", "User", "System", cpu);
+        MemoryHost.Child = new MeterSection("Memory", "Used", "Available", memory);
         AppWindow.Closing += HideInsteadOfClosing;
         ConfigurePresenter();
         ResizeForDisplay();
@@ -23,7 +24,6 @@ public sealed partial class OverviewWindow : Window
 
     public OverviewPresentation Presentation { get; }
 
-    public CpuLoadModel Cpu { get; }
 
     public void Toggle() => ToggleVisibility();
 

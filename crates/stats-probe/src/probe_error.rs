@@ -16,6 +16,8 @@ pub enum ProbeError {
     },
     #[error("the system value {name} is not valid: {detail}")]
     InvalidValue { name: String, detail: String },
+    #[error("{message}")]
+    Unavailable { message: String },
 }
 
 impl ProbeError {
@@ -32,6 +34,13 @@ impl ProbeError {
         Self::File {
             path: path.to_owned(),
             source,
+        }
+    }
+
+    #[must_use]
+    pub fn unavailable(message: &str) -> Self {
+        Self::Unavailable {
+            message: message.to_owned(),
         }
     }
 

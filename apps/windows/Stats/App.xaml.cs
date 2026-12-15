@@ -12,7 +12,7 @@ public partial class App : Application
 
     public TrayIconController? Tray { get; private set; }
 
-    public CpuRefreshTimer? CpuTimer { get; private set; }
+    public MeterRefreshTimer? Timer { get; private set; }
 
     public App()
     {
@@ -22,15 +22,23 @@ public partial class App : Application
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         using var service = new HostService();
-        var cpu = new CpuLoadModel(() => new CpuMonitor());
-        window = new OverviewWindow(new OverviewLoader(service).Load(), cpu);
+        var cpuMonitor = new CpuMonitor();
+        var memoryMonitor = new MemoryMonitor();
+        var cpu = new ReadingModel(() => MeterPresentation.FromCpu(cpuMonitor.ReadLoad()));
+        var memory = new ReadingModel(() => MeterPresentation.FromMemory(memoryMonitor.ReadLoad()));
+        window = new OverviewWindow(new OverviewLoader(service).Load(), cpu, memory);
         Tray = StartTray(window);
-        CpuTimer = new CpuRefreshTimer(cpu, ShowInTray);
-        CpuTimer.Start();
+        Timer = new MeterRefreshTimer(() => Refresh(cpu, memory));
+        Timer.Start();
         window.ShowOverview();
     }
 
-    private void ShowInTray(CpuPresentation presentation) => Tray?.ShowCpu(presentation);
+    private void Refresh(ReadingModel cpu, ReadingModel memory)
+    {
+        cpu.Refresh();
+        memory.Refresh();
+        Tray?.ShowStatus(cpu.Presentation, memory.Presentation);
+    }
 
     private static TrayIconController? StartTray(OverviewWindow window)
     {

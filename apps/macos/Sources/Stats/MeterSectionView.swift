@@ -1,0 +1,47 @@
+import StatsKit
+import SwiftUI
+
+struct MeterSectionView<Value: MeterReading>: View {
+    private static var spacing: CGFloat { 8 }
+    let title: String
+    let detailNames: [String]
+    let model: ReadingModel<Value>
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: Self.spacing) {
+            LabeledContent {
+                Text(model.menuBarText)
+                    .monospacedDigit()
+            } label: {
+                Text(title)
+                    .font(.headline)
+            }
+            details
+        }
+    }
+
+    @ViewBuilder
+    private var details: some View {
+        switch model.state {
+        case .loaded(let value):
+            readingDetails(value)
+        case .failed(let message):
+            Text(message)
+                .foregroundStyle(.secondary)
+        case .waiting:
+            ProgressView(value: 0)
+        }
+    }
+
+    private func readingDetails(_ value: Value) -> some View {
+        VStack(alignment: .leading, spacing: Self.spacing) {
+            ProgressView(value: value.fraction)
+                .accessibilityLabel("\(title) use")
+                .accessibilityValue(value.percentText)
+            ForEach(Array(zip(detailNames, value.detailValues)), id: \.0) { name, detail in
+                LabeledContent(name, value: detail)
+                    .monospacedDigit()
+            }
+        }
+    }
+}

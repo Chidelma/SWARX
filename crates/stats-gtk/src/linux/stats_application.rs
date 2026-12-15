@@ -6,7 +6,7 @@ use gtk::prelude::*;
 use ksni::blocking::{Handle, TrayMethods};
 
 use crate::linux::{
-    CpuMeter, CpuRefreshLoop, CpuView, OverviewState, OverviewWindow, StatsTray, TrayEvent,
+    MeterRefreshLoop, MeterViews, OverviewState, OverviewWindow, StatsTray, TrayEvent,
     TrayEventLoop,
 };
 
@@ -26,11 +26,11 @@ impl StatsApplication {
     }
 
     fn start(application: &gtk::Application) {
-        let cpu_view = CpuView::new();
-        let window = OverviewWindow::new(application, &OverviewState::read(), &cpu_view);
+        let meters = MeterViews::new();
+        let window = OverviewWindow::new(application, &OverviewState::read(), &meters);
         let (sender, receiver) = async_channel::unbounded();
         let tray = StatsTray::new(sender).spawn().map(Rc::new);
-        CpuRefreshLoop::spawn(CpuMeter::start(), cpu_view, tray.as_ref().ok().cloned());
+        MeterRefreshLoop::spawn(meters, tray.as_ref().ok().cloned());
         Self::connect_tray(window, receiver, tray);
     }
 
