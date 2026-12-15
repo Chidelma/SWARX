@@ -2,7 +2,15 @@
 set -euo pipefail
 source "$(dirname "$0")/lib/steps.sh"
 
+rust_profile() {
+  echo "${STATS_RUST_PROFILE:-debug}"
+}
+
 build_library() {
+  if [[ "$(rust_profile)" == release ]]; then
+    cargo build -p stats-ffi --locked --release
+    return
+  fi
   cargo build -p stats-ffi --locked
 }
 
@@ -22,7 +30,7 @@ main() {
   root="$(repository_root)"
   cd "${root}"
   build_library
-  generate_bindings "${CARGO_TARGET_DIR:-${root}/target}/debug" "${root}/apps/macos/Generated"
+  generate_bindings "${CARGO_TARGET_DIR:-${root}/target}/$(rust_profile)" "${root}/apps/macos/Generated"
 }
 
 main "$@"

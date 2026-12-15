@@ -47,7 +47,8 @@ Each layer depends only on the layers below it.
 12. macOS widgets: the StatsWidgets extension (WidgetKit, sandboxed) shows CPU, Memory, Disk, Battery and GPU use in a small (four meters) or medium (two columns) widget. It reads the values itself through StatsKit's `SnapshotReader` and the Rust bridge, so it needs no App Group and no signing team, and asks for a new reading every 15 minutes. A meter that cannot be read in the sandbox is left out. (Done.)
 13. a. Accessibility: every bar, core chart and switch has a name a screen reader can read (VoiceOver, Narrator, Orca). The per-core chart also gives each core's use as text (`PercentList`), and the history graphs are hidden from screen readers because the headline already gives the value. (Done.)
     b. Energy: the Mac refresh sleeps with a 100 ms tolerance and the Linux refresh uses a whole-second GLib timer, so the system can group wake-ups. The macOS widget asks for a reading every 15 minutes, and device batteries are read at most every 30 seconds. The Linux lane prints the app's steady CPU use per second. (Done.)
-    c. Localization, signing and packaging.
+    c. Packaging: `scripts/package-macos.sh` builds a Release `Stats.app` (with the widget) and zips it, `scripts/package-linux.sh` builds a `.deb` (binary and desktop file, needs GTK 4.10 or newer), and `scripts/package-windows.ps1` publishes the self-contained Windows App SDK build for ARM64 and zips it. Output goes to `dist/`. The Mac build is signed ad hoc until a Developer ID certificate is added. (Done.)
+    d. Localization and signing.
 
 ## Known platform limits
 

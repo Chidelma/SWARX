@@ -89,6 +89,14 @@ The app shows its window at start. A click on the "S" icon in the notification a
 
 UniFFI is pinned to 0.32.2, the version uniffi-bindgen-cs v0.12.1 supports.
 
+## Build packages
+
+Each script writes its package to `dist/`:
+
+- macOS: `STATS_DERIVED_DATA=<folder> scripts/package-macos.sh` makes `Stats-<version>-macos-arm64.zip`, a Release `Stats.app` with the widget, signed ad hoc.
+- Linux (Debian or Ubuntu with GTK 4.10 or newer): `scripts/package-linux.sh` makes `stats_<version>_<architecture>.deb`. Install it with `sudo apt install ./dist/stats_<version>_<architecture>.deb`.
+- Windows: `powershell -ExecutionPolicy Bypass -File scripts\package-windows.ps1` makes `Stats-<version>-windows-arm64.zip`, a self-contained build that needs no other install. Unzip it and run `Stats.exe`.
+
 ## Branches
 
 - `develop` holds finished work waiting for a release.
