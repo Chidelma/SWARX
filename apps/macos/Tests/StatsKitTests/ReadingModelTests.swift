@@ -66,6 +66,19 @@ struct ReadingModelTests {
         #expect(load.detailValues == ["--", "50%"])
     }
 
+    @Test func recordsTheHistoryOfLoadedReadings() {
+        let list = DeviceBatteryList(headlineText: "None", items: [], messageText: "")
+        let model = ReadingModel(read: { list })
+        model.refresh()
+        #expect(model.graphPoints.count == 3)
+    }
+
+    @Test func keepsNoHistoryForFailedReadings() {
+        let model = ReadingModel<DeviceBatteryList>(read: { throw BridgeError.Probe(message: "no access") })
+        model.refresh()
+        #expect(model.graphPoints.isEmpty)
+    }
+
     @Test func listsTheDeviceBatteriesOfThisComputer() {
         let monitor = DeviceBatteryMonitor()
         let model = ReadingModel(read: monitor.readList)

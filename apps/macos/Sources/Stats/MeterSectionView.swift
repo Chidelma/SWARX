@@ -3,6 +3,8 @@ import SwiftUI
 
 struct MeterSectionView<Value: MeterReading>: View {
     private static var spacing: CGFloat { 8 }
+    private static var graphHeight: CGFloat { 28 }
+    private static var graphOpacity: Double { 0.45 }
     let title: String
     let detailNames: [String]
     let model: ReadingModel<Value>
@@ -38,6 +40,10 @@ struct MeterSectionView<Value: MeterReading>: View {
             ProgressView(value: value.fraction)
                 .accessibilityLabel("\(title) use")
                 .accessibilityValue(value.headlineText)
+            HistoryGraphShape(points: model.graphPoints)
+                .fill(Color.accentColor.opacity(Self.graphOpacity))
+                .frame(height: Self.graphHeight)
+                .accessibilityHidden(true)
             ForEach(Array(zip(detailNames, value.detailValues)), id: \.0) { name, detail in
                 LabeledContent(name, value: detail)
                     .monospacedDigit()

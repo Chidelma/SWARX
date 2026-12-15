@@ -101,4 +101,13 @@ public sealed class ReadingModelTests
         Assert.IsTrue(model.Presentation.ShowsDetails);
         Assert.IsTrue(model.Presentation.Fraction is > 0 and <= 1);
     }
+
+    [TestMethod]
+    public void RecordsTheHistoryOfEachReading()
+    {
+        var model = new ReadingModel(() => Reading);
+        model.Refresh();
+        Assert.AreEqual(3, model.GraphPoints.Count);
+        Assert.AreEqual(1.0, model.GraphPoints[1].X);
+    }
 }

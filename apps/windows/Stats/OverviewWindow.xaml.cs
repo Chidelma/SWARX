@@ -11,7 +11,7 @@ public sealed partial class OverviewWindow : Window
 {
     private const double WidthInPixels = 360;
     private const double BaseHeightInPixels = 130;
-    private const double SectionHeightInPixels = 140;
+    private const double SectionHeightInPixels = 180;
     private const double DeviceSectionHeightInPixels = 100;
     private const double ScreenMarginInPixels = 48;
 

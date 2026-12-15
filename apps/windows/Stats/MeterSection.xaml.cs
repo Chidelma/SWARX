@@ -12,6 +12,7 @@ public sealed partial class MeterSection : UserControl
         SecondName = secondName;
         Model = model;
         InitializeComponent();
+        GraphHost.Child = new HistoryGraph(model);
     }
 
     public string Title { get; }

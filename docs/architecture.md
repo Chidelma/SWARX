@@ -39,7 +39,9 @@ Each layer depends only on the layers below it.
 8. Battery: charge percent, state and time remaining, refreshed every second; a computer without a battery shows "This computer has no battery", and the Mac shows no battery menu bar item. Linux shows no time remaining yet. (Done.)
 9. GPU: use percent, memory in use and the highest use this session, refreshed every second; a computer that reports no GPU use says so (the test VMs do). Menu bar items keep a fixed name, so their order stays the same. (Done.)
 10. Device batteries: a list of connected devices that report a battery, read every 30 seconds. The Windows window now scrolls and never grows past the screen. (Done.)
-11. Display styles, flash on large changes, item order, launch at login.
+11. a. History graphs: each meter keeps its last 60 readings (one minute) in `FractionHistory` and draws them as a filled area under its bar. (Done.)
+    b. Per-core CPU, memory pressure and the network interface name.
+    c. Settings: launch at login, menu bar display style, item order, flash on large changes.
 12. macOS widgets.
 13. Accessibility, localization, energy checks, signing and packaging.
 

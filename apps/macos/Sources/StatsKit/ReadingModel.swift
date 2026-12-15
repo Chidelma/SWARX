@@ -1,10 +1,13 @@
 import Observation
+import StatsBridge
 
 @MainActor
 @Observable
 public final class ReadingModel<Value: MeterReading> {
     public private(set) var state: ReadingState<Value> = .waiting
+    public private(set) var graphPoints: [GraphCoordinate] = []
     @ObservationIgnored private let read: () throws -> Value
+    @ObservationIgnored private let history = HistoryRecorder()
 
     public init(read: @escaping () throws -> Value) {
         self.read = read
@@ -16,6 +19,15 @@ public final class ReadingModel<Value: MeterReading> {
 
     public func refresh() {
         state = readState()
+        recordHistory()
+    }
+
+    private func recordHistory() {
+        guard case .loaded(let value) = state else {
+            return
+        }
+        history.push(fraction: value.fraction)
+        graphPoints = history.areaPoints(width: 1, height: 1)
     }
 
     private func readState() -> ReadingState<Value> {

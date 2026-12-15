@@ -17,6 +17,7 @@ See [docs/architecture.md](docs/architecture.md) for the layers and the plan.
 - Memory use, refreshed every second: the percent used, used memory and available memory.
 - Network speed, refreshed every second: download and upload, over all interfaces except loopback. The bar compares the current speed with the highest speed seen since the app started.
 - Disk, refreshed every second: the percent of the main disk that is used, the free space, and the read and write speed over all physical disks.
+- History: each meter draws its last minute as a small graph.
 - Devices: the battery level of connected devices that report one (for example keyboards and mice).
 - Battery: the charge percent, whether it is charging, and the time remaining. Computers without a battery say so.
 - Where the numbers appear:

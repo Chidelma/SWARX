@@ -14,7 +14,12 @@ public class ObservableReading<T>(Func<T> read, Func<string, T> failure, T waiti
     public void Refresh()
     {
         Presentation = ReadPresentation();
+        Record(Presentation);
         Notify(nameof(Presentation));
+    }
+
+    protected virtual void Record(T presentation)
+    {
     }
 
     private T ReadPresentation()
