@@ -4,17 +4,17 @@ using Microsoft.UI;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
+using Stats.Kit;
 
 namespace Stats;
 
 public sealed class TrayIconController : IDisposable
 {
-    private const string ToolTip = "Stats";
-    private const string IconText = "S";
     private const string ToggleLabel = "Show or Hide Details";
     private const string QuitLabel = "Quit Stats";
 
     private readonly TaskbarIcon icon;
+    private string iconText = CpuPresentation.Waiting.IconText;
 
     private TrayIconController(TaskbarIcon icon)
     {
@@ -25,8 +25,8 @@ public sealed class TrayIconController : IDisposable
     {
         var icon = new TaskbarIcon
         {
-            ToolTipText = ToolTip,
-            IconSource = CreateIconSource(),
+            ToolTipText = CpuPresentation.Waiting.ToolTipText,
+            IconSource = CreateIconSource(CpuPresentation.Waiting.IconText),
             ContextMenuMode = ContextMenuMode.PopupMenu,
             NoLeftClickDelay = true,
             LeftClickCommand = new ActionCommand(window.Toggle),
@@ -36,12 +36,28 @@ public sealed class TrayIconController : IDisposable
         return new TrayIconController(icon);
     }
 
+    public void ShowCpu(CpuPresentation presentation)
+    {
+        icon.ToolTipText = presentation.ToolTipText;
+        ReplaceIconText(presentation.IconText);
+    }
+
     public void Dispose() => icon.Dispose();
 
-    private static GeneratedIconSource CreateIconSource() =>
+    private void ReplaceIconText(string text)
+    {
+        if (text == iconText)
+        {
+            return;
+        }
+        iconText = text;
+        icon.IconSource = CreateIconSource(text);
+    }
+
+    private static GeneratedIconSource CreateIconSource(string text) =>
         new()
         {
-            Text = IconText,
+            Text = text,
             Foreground = new SolidColorBrush(Colors.White),
             Background = new SolidColorBrush(Colors.SteelBlue),
             FontWeight = Microsoft.UI.Text.FontWeights.Bold,

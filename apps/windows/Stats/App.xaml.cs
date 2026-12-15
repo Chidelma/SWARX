@@ -12,6 +12,8 @@ public partial class App : Application
 
     public TrayIconController? Tray { get; private set; }
 
+    public CpuRefreshTimer? CpuTimer { get; private set; }
+
     public App()
     {
         InitializeComponent();
@@ -20,10 +22,15 @@ public partial class App : Application
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         using var service = new HostService();
-        window = new OverviewWindow(new OverviewLoader(service).Load());
+        var cpu = new CpuLoadModel(() => new CpuMonitor());
+        window = new OverviewWindow(new OverviewLoader(service).Load(), cpu);
         Tray = StartTray(window);
+        CpuTimer = new CpuRefreshTimer(cpu, ShowInTray);
+        CpuTimer.Start();
         window.ShowOverview();
     }
+
+    private void ShowInTray(CpuPresentation presentation) => Tray?.ShowCpu(presentation);
 
     private static TrayIconController? StartTray(OverviewWindow window)
     {

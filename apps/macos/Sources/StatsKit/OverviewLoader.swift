@@ -16,10 +16,8 @@ public final class OverviewLoader {
     private func readState() -> OverviewState {
         do {
             return .loaded(try service.readOverview())
-        } catch BridgeError.Probe(let message) {
-            return failed(message)
         } catch {
-            return failed(String(describing: error))
+            return failed(BridgeErrorText.message(for: error))
         }
     }
 

@@ -8,6 +8,12 @@ pub enum ProbeError {
         #[source]
         source: io::Error,
     },
+    #[error("could not read {path}: {source}")]
+    File {
+        path: String,
+        #[source]
+        source: io::Error,
+    },
     #[error("the system value {name} is not valid: {detail}")]
     InvalidValue { name: String, detail: String },
 }
@@ -18,6 +24,14 @@ impl ProbeError {
         Self::SystemCall {
             name: name.to_owned(),
             source: io::Error::last_os_error(),
+        }
+    }
+
+    #[must_use]
+    pub fn file(path: &str, source: io::Error) -> Self {
+        Self::File {
+            path: path.to_owned(),
+            source,
         }
     }
 

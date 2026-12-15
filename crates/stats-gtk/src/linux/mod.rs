@@ -1,3 +1,7 @@
+mod cpu_meter;
+mod cpu_refresh_loop;
+mod cpu_state;
+mod cpu_view;
 mod failure_view;
 mod host_details_view;
 mod overview_content;
@@ -8,6 +12,10 @@ mod stats_tray;
 mod tray_event;
 mod tray_event_loop;
 
+pub use cpu_meter::CpuMeter;
+pub use cpu_refresh_loop::CpuRefreshLoop;
+pub use cpu_state::CpuState;
+pub use cpu_view::CpuView;
 pub use failure_view::FailureView;
 pub use host_details_view::HostDetailsView;
 pub use overview_content::OverviewContent;

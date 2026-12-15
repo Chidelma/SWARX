@@ -1,5 +1,6 @@
 using System.Diagnostics;
 using Stats.Bridge;
+using Stats.Kit.Utils;
 
 namespace Stats.Kit;
 
@@ -13,13 +14,9 @@ public sealed class OverviewLoader(IHostService service)
         {
             return OverviewPresentation.FromOverview(service.ReadOverview());
         }
-        catch (BridgeException.Probe error)
-        {
-            return Failed(error.message);
-        }
         catch (UniffiException error)
         {
-            return Failed(error.Message);
+            return Failed(BridgeErrorText.MessageOf(error));
         }
     }
 

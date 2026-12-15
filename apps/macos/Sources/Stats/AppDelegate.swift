@@ -8,6 +8,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         let loader = OverviewLoader(service: HostService())
-        statusItemController = StatusItemController(state: loader.load())
+        let cpu = CpuLoadModel { try CpuMonitor() }
+        statusItemController = StatusItemController(state: loader.load(), cpu: cpu)
     }
 }

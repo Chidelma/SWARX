@@ -1,7 +1,7 @@
 use gtk::prelude::*;
 use gtk::{ApplicationWindow, gio};
 
-use crate::linux::{OverviewContent, OverviewState, TrayEvent};
+use crate::linux::{CpuView, OverviewContent, OverviewState, TrayEvent};
 
 pub struct OverviewWindow {
     application: gtk::Application,
@@ -15,14 +15,14 @@ impl OverviewWindow {
     const QUIT_ACTION: &'static str = "quit";
 
     #[must_use]
-    pub fn new(application: &gtk::Application, state: &OverviewState) -> Self {
+    pub fn new(application: &gtk::Application, state: &OverviewState, cpu_view: &CpuView) -> Self {
         let window = ApplicationWindow::builder()
             .application(application)
             .title(Self::TITLE)
             .default_width(Self::WIDTH)
             .resizable(false)
             .hide_on_close(true)
-            .child(&OverviewContent::build(state, application))
+            .child(&OverviewContent::build(state, cpu_view, application))
             .build();
         Self::add_quit_shortcut(application);
         Self {

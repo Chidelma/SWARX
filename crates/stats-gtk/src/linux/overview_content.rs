@@ -1,7 +1,7 @@
 use gtk::prelude::*;
 use gtk::{Align, Button, Orientation, Separator, Widget};
 
-use crate::linux::{FailureView, HostDetailsView, OverviewState};
+use crate::linux::{CpuView, FailureView, HostDetailsView, OverviewState};
 
 pub struct OverviewContent;
 
@@ -11,7 +11,11 @@ impl OverviewContent {
     const QUIT_LABEL: &'static str = "Quit Stats";
 
     #[must_use]
-    pub fn build(state: &OverviewState, application: &gtk::Application) -> gtk::Box {
+    pub fn build(
+        state: &OverviewState,
+        cpu_view: &CpuView,
+        application: &gtk::Application,
+    ) -> gtk::Box {
         let content = gtk::Box::builder()
             .orientation(Orientation::Vertical)
             .spacing(Self::SPACING)
@@ -21,6 +25,8 @@ impl OverviewContent {
             .margin_end(Self::MARGIN)
             .build();
         content.append(&Self::state_view(state));
+        content.append(&Separator::new(Orientation::Horizontal));
+        content.append(cpu_view.widget());
         content.append(&Separator::new(Orientation::Horizontal));
         content.append(&Self::quit_button(application));
         content

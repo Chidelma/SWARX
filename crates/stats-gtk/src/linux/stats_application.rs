@@ -1,9 +1,14 @@
+use std::rc::Rc;
+
 use async_channel::Receiver;
 use gtk::glib;
 use gtk::prelude::*;
 use ksni::blocking::{Handle, TrayMethods};
 
-use crate::linux::{OverviewState, OverviewWindow, StatsTray, TrayEvent, TrayEventLoop};
+use crate::linux::{
+    CpuMeter, CpuRefreshLoop, CpuView, OverviewState, OverviewWindow, StatsTray, TrayEvent,
+    TrayEventLoop,
+};
 
 pub struct StatsApplication;
 
@@ -21,16 +26,18 @@ impl StatsApplication {
     }
 
     fn start(application: &gtk::Application) {
-        let window = OverviewWindow::new(application, &OverviewState::read());
+        let cpu_view = CpuView::new();
+        let window = OverviewWindow::new(application, &OverviewState::read(), &cpu_view);
         let (sender, receiver) = async_channel::unbounded();
-        let tray = StatsTray::new(sender).spawn();
+        let tray = StatsTray::new(sender).spawn().map(Rc::new);
+        CpuRefreshLoop::spawn(CpuMeter::start(), cpu_view, tray.as_ref().ok().cloned());
         Self::connect_tray(window, receiver, tray);
     }
 
     fn connect_tray(
         window: OverviewWindow,
         receiver: Receiver<TrayEvent>,
-        tray: Result<Handle<StatsTray>, ksni::Error>,
+        tray: Result<Rc<Handle<StatsTray>>, ksni::Error>,
     ) {
         match tray {
             Ok(handle) => TrayEventLoop::spawn(window, receiver, handle),

@@ -6,10 +6,13 @@ struct OverviewView: View {
     private static let spacing: CGFloat = 12
     private static let warningSymbol = "exclamationmark.triangle"
     let state: OverviewState
+    let cpu: CpuLoadModel
 
     var body: some View {
         VStack(alignment: .leading, spacing: Self.spacing) {
             content
+            Divider()
+            CpuSectionView(model: cpu)
             Divider()
             Button("Quit Stats") {
                 NSApplication.shared.terminate(nil)

@@ -7,6 +7,7 @@ use crate::linux::TrayEvent;
 #[derive(Debug)]
 pub struct StatsTray {
     sender: Sender<TrayEvent>,
+    cpu_text: String,
 }
 
 impl StatsTray {
@@ -15,10 +16,18 @@ impl StatsTray {
     const ICON_NAME: &'static str = "utilities-system-monitor";
     const TOGGLE_LABEL: &'static str = "Show or Hide Details";
     const QUIT_LABEL: &'static str = "Quit Stats";
+    const WAITING_CPU_TEXT: &'static str = "CPU --";
 
     #[must_use]
     pub fn new(sender: Sender<TrayEvent>) -> Self {
-        Self { sender }
+        Self {
+            sender,
+            cpu_text: Self::WAITING_CPU_TEXT.to_owned(),
+        }
+    }
+
+    pub fn set_cpu_text(&mut self, text: String) {
+        self.cpu_text = text;
     }
 
     fn send(&self, event: TrayEvent) {
@@ -57,6 +66,7 @@ impl Tray for StatsTray {
     fn tool_tip(&self) -> ToolTip {
         ToolTip {
             title: Self::TITLE.to_owned(),
+            description: self.cpu_text.clone(),
             ..ToolTip::default()
         }
     }

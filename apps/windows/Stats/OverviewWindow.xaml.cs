@@ -9,11 +9,12 @@ namespace Stats;
 public sealed partial class OverviewWindow : Window
 {
     private const double WidthInPixels = 360;
-    private const double HeightInPixels = 250;
+    private const double HeightInPixels = 440;
 
-    public OverviewWindow(OverviewPresentation presentation)
+    public OverviewWindow(OverviewPresentation presentation, CpuLoadModel cpu)
     {
         Presentation = presentation;
+        Cpu = cpu;
         InitializeComponent();
         AppWindow.Closing += HideInsteadOfClosing;
         ConfigurePresenter();
@@ -21,6 +22,8 @@ public sealed partial class OverviewWindow : Window
     }
 
     public OverviewPresentation Presentation { get; }
+
+    public CpuLoadModel Cpu { get; }
 
     public void Toggle() => ToggleVisibility();
 
