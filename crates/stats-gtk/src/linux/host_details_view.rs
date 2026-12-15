@@ -26,7 +26,6 @@ impl HostDetailsView {
             glib::markup_escape_text(model)
         ));
         label.set_halign(Align::Start);
-        label.set_selectable(true);
         label
     }
 
@@ -52,7 +51,6 @@ impl HostDetailsView {
             .label(value)
             .halign(Align::End)
             .hexpand(true)
-            .selectable(true)
             .build();
         grid.attach(&name_label, 0, row, 1, 1);
         grid.attach(&value_label, 1, row, 1, 1);
