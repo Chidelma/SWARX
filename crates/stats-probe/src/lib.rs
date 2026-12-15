@@ -1,9 +1,15 @@
 mod cpu_reader;
 mod cpu_times;
+mod disk_counters;
+mod disk_reader;
+mod disk_space;
+mod disk_stats_parser;
 mod host_info;
 mod host_reader;
 #[cfg(target_os = "linux")]
 mod linux_cpu_reader;
+#[cfg(target_os = "linux")]
+mod linux_disk_reader;
 #[cfg(target_os = "linux")]
 mod linux_host_reader;
 #[cfg(target_os = "linux")]
@@ -12,6 +18,8 @@ mod linux_memory_reader;
 mod linux_network_reader;
 #[cfg(target_os = "macos")]
 mod macos_cpu_reader;
+#[cfg(target_os = "macos")]
+mod macos_disk_reader;
 #[cfg(target_os = "macos")]
 mod macos_host_reader;
 #[cfg(target_os = "macos")]
@@ -31,6 +39,8 @@ mod proc_stat_parser;
 #[cfg(target_os = "windows")]
 mod windows_cpu_reader;
 #[cfg(target_os = "windows")]
+mod windows_disk_reader;
+#[cfg(target_os = "windows")]
 mod windows_host_reader;
 #[cfg(target_os = "windows")]
 mod windows_memory_reader;
@@ -41,6 +51,10 @@ mod windows_network_reader;
 
 pub use cpu_reader::CpuReader;
 pub use cpu_times::CpuTimes;
+pub use disk_counters::DiskCounters;
+pub use disk_reader::DiskReader;
+pub use disk_space::DiskSpace;
+pub use disk_stats_parser::DiskStatsParser;
 pub use host_info::HostInfo;
 pub use host_reader::HostReader;
 pub use meminfo_parser::MeminfoParser;

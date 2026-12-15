@@ -3,5 +3,6 @@ mod linux;
 
 #[cfg(target_os = "linux")]
 pub use linux::{
-    MeterReading, OverviewState, ReadingState, StatsApplication, StatsTray, TrayEvent,
+    MeterReading, MeterReadings, OverviewState, ReadingState, StatsApplication, StatsTray,
+    TrayEvent,
 };

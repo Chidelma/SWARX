@@ -26,14 +26,16 @@ impl OverviewContent {
             .build();
         content.append(&Self::state_view(state));
         content.append(&Separator::new(Orientation::Horizontal));
-        content.append(meters.cpu().widget());
-        content.append(&Separator::new(Orientation::Horizontal));
-        content.append(meters.memory().widget());
-        content.append(&Separator::new(Orientation::Horizontal));
-        content.append(meters.network().widget());
-        content.append(&Separator::new(Orientation::Horizontal));
+        Self::append_meters(&content, meters);
         content.append(&Self::quit_button(application));
         content
+    }
+
+    fn append_meters(content: &gtk::Box, meters: &MeterViews) {
+        for meter in meters.all() {
+            content.append(meter.widget());
+            content.append(&Separator::new(Orientation::Horizontal));
+        }
     }
 
     fn state_view(state: &OverviewState) -> Widget {

@@ -6,7 +6,7 @@ impl ByteFormatter {
     const GIGABYTE_UNIT: &'static str = "GB";
 
     #[must_use]
-    pub fn memory(bytes: u64) -> String {
+    pub fn gigabytes(bytes: u64) -> String {
         let tenths = Self::gigabyte_tenths(bytes);
         format!("{} {}", Self::tenths_text(tenths), Self::GIGABYTE_UNIT)
     }

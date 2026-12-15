@@ -17,9 +17,9 @@ impl MemorySummary {
         let fraction = PercentFormatter::clamp(Self::used_fraction(info));
         Self {
             percent_text: PercentFormatter::percent(fraction),
-            used_text: ByteFormatter::memory(info.used_bytes()),
-            available_text: ByteFormatter::memory(info.available_bytes()),
-            total_text: ByteFormatter::memory(info.total_bytes()),
+            used_text: ByteFormatter::gigabytes(info.used_bytes()),
+            available_text: ByteFormatter::gigabytes(info.available_bytes()),
+            total_text: ByteFormatter::gigabytes(info.total_bytes()),
             fraction,
         }
     }

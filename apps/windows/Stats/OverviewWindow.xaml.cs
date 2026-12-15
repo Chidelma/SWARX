@@ -9,18 +9,17 @@ namespace Stats;
 public sealed partial class OverviewWindow : Window
 {
     private const double WidthInPixels = 360;
-    private const double HeightInPixels = 610;
+    private const double BaseHeightInPixels = 190;
+    private const double SectionHeightInPixels = 140;
 
-    public OverviewWindow(OverviewPresentation presentation, ReadingModel cpu, ReadingModel memory, ReadingModel network)
+    public OverviewWindow(OverviewPresentation presentation, MeterList meters)
     {
         Presentation = presentation;
         InitializeComponent();
-        CpuHost.Child = new MeterSection("CPU", "User", "System", cpu);
-        MemoryHost.Child = new MeterSection("Memory", "Used", "Available", memory);
-        NetworkHost.Child = new MeterSection("Network", "Download", "Upload", network);
+        AddSections(meters);
         AppWindow.Closing += HideInsteadOfClosing;
         ConfigurePresenter();
-        ResizeForDisplay();
+        ResizeForDisplay(meters.Meters.Count);
     }
 
     public OverviewPresentation Presentation { get; }
@@ -63,9 +62,18 @@ public sealed partial class OverviewWindow : Window
         AppWindow.SetPresenter(presenter);
     }
 
-    private void ResizeForDisplay()
+    private void AddSections(MeterList meters)
+    {
+        foreach (var meter in meters.Meters)
+        {
+            MetersHost.Children.Add(new MeterSection(meter.Title, meter.FirstDetailName, meter.SecondDetailName, meter.Model));
+        }
+    }
+
+    private void ResizeForDisplay(int sectionCount)
     {
         var scale = WindowDpi.ScaleOf(this);
-        AppWindow.Resize(new SizeInt32((int)(WidthInPixels * scale), (int)(HeightInPixels * scale)));
+        var height = BaseHeightInPixels + (SectionHeightInPixels * sectionCount);
+        AppWindow.Resize(new SizeInt32((int)(WidthInPixels * scale), (int)(height * scale)));
     }
 }

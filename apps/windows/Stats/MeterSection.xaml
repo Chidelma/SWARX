@@ -34,5 +34,6 @@
             Text="{x:Bind Model.Presentation.Message, Mode=OneWay}"
             TextWrapping="Wrap"
             Visibility="{x:Bind Model.Presentation.ShowsMessage, Mode=OneWay}" />
+        <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
     </StackPanel>
 </UserControl>

@@ -53,6 +53,16 @@ public sealed class ReadingModelTests
     }
 
     [TestMethod]
+    public void ReadsTheDiskLoadOfThisComputer()
+    {
+        using var monitor = new DiskMonitor();
+        var model = new ReadingModel(() => MeterPresentation.FromDisk(monitor.ReadLoad()));
+        model.Refresh();
+        Assert.IsTrue(model.Presentation.ShowsDetails, model.Presentation.Message);
+        StringAssert.EndsWith(model.Presentation.FirstDetail, "GB");
+    }
+
+    [TestMethod]
     public void ReadsTheNetworkLoadOfThisComputer()
     {
         using var monitor = new NetworkMonitor();

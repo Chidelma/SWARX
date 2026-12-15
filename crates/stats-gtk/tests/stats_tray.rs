@@ -1,8 +1,7 @@
 #![cfg(target_os = "linux")]
 
 use ksni::Tray;
-use stats_core::{CpuSummary, CpuUsage, MemorySummary, NetworkSummary};
-use stats_gtk::{ReadingState, StatsTray, TrayEvent};
+use stats_gtk::{StatsTray, TrayEvent};
 
 #[test]
 fn uses_the_application_id() {
@@ -38,7 +37,7 @@ fn the_tool_tip_waits_for_the_first_reading() {
     let (sender, _receiver) = async_channel::unbounded();
     assert_eq!(
         StatsTray::new(sender).tool_tip().description,
-        "CPU --, Memory --, Network --"
+        "CPU --, Memory --, Network --, Disk --"
     );
 }
 
@@ -48,15 +47,4 @@ fn the_tool_tip_shows_the_latest_status_text() {
     let mut tray = StatsTray::new(sender);
     tray.set_status_text("CPU 37%, Memory 48%".to_owned());
     assert_eq!(tray.tool_tip().description, "CPU 37%, Memory 48%");
-}
-
-#[test]
-fn the_status_text_names_each_meter() {
-    let cpu = ReadingState::Loaded(CpuSummary::from_usage(CpuUsage::new(0.25, 0.12)));
-    let memory: ReadingState<MemorySummary> = ReadingState::Failed("no access".to_owned());
-    let network: ReadingState<NetworkSummary> = ReadingState::Waiting;
-    assert_eq!(
-        StatsTray::status_text(&cpu, &memory, &network),
-        "CPU 37%, Memory unavailable, Network --"
-    );
 }

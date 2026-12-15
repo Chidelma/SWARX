@@ -39,10 +39,26 @@ public sealed class MeterPresentationTests
     [TestMethod]
     public void TheToolTipNamesEachMeter()
     {
-        var cpu = MeterPresentation.FromCpu(new CpuLoad("37%", "25%", "12%", 0.37));
-        Assert.AreEqual(
-            "Stats - CPU 37% - Memory -- - Network --",
-            StatusText.ToolTip(cpu, MeterPresentation.Waiting, MeterPresentation.Waiting));
+        var cpu = new ReadingModel(() => MeterPresentation.FromCpu(new CpuLoad("37%", "25%", "12%", 0.37)));
+        var memory = new ReadingModel(() => MeterPresentation.Waiting);
+        var meters = new MeterList([new("CPU", "User", "System", cpu), new("Memory", "Used", "Available", memory)]);
+        meters.Refresh();
+        Assert.AreEqual("Stats - CPU 37% - Memory --", meters.ToolTip);
+        Assert.AreEqual("37", meters.IconText);
+    }
+
+    [TestMethod]
+    public void TheToolTipWaitsBeforeTheFirstReading()
+    {
+        var meters = new MeterList([new("Disk", "Free", "Read / write", new ReadingModel(() => MeterPresentation.Waiting))]);
+        Assert.AreEqual("Stats - Disk --", meters.ToolTip);
+    }
+
+    [TestMethod]
+    public void DiskDetailsAreFreeSpaceThenActivity()
+    {
+        var presentation = MeterPresentation.FromDisk(new DiskLoad("75%", "1 GB", "0 B/s / 2.0 KB/s", 0.75));
+        Assert.AreEqual(new MeterPresentation("75%", "1 GB", "0 B/s / 2.0 KB/s", 0.75, string.Empty), presentation);
     }
 
     [TestMethod]

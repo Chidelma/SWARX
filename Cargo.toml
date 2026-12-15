@@ -19,6 +19,7 @@ publish = false
 async-channel = "2"
 gtk = { package = "gtk4", version = "0.11" }
 ksni = { version = "0.3", default-features = false, features = ["async-io", "blocking"] }
+core-foundation-sys = "0.8"
 libc = "0.2"
 mach2 = "0.8"
 thiserror = "2"
@@ -27,6 +28,10 @@ windows-sys = { version = "0.61", features = [
     "Win32_Foundation",
     "Win32_NetworkManagement_IpHelper",
     "Win32_NetworkManagement_Ndis",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Ioctl",
     "Win32_System_Registry",
     "Win32_System_SystemInformation",
     "Win32_System_Threading",

@@ -7,7 +7,9 @@ final class StatusItemController: NSObject {
     private static let cpuSymbol = "cpu"
     private static let memorySymbol = "memorychip"
     private static let networkSymbol = "network"
+    private static let diskSymbol = "internaldrive"
     private static let refreshInterval = Duration.seconds(1)
+    private let diskItem: NSStatusItem
     private let networkItem: NSStatusItem
     private let memoryItem: NSStatusItem
     private let cpuItem: NSStatusItem
@@ -16,6 +18,7 @@ final class StatusItemController: NSObject {
     private var refreshTask: Task<Void, Never>?
 
     init(state: OverviewState, meters: Meters) {
+        diskItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         networkItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         memoryItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         cpuItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -26,6 +29,7 @@ final class StatusItemController: NSObject {
         configure(cpuItem, symbol: Self.cpuSymbol, name: "CPU")
         configure(memoryItem, symbol: Self.memorySymbol, name: "Memory")
         configure(networkItem, symbol: Self.networkSymbol, name: "Network")
+        configure(diskItem, symbol: Self.diskSymbol, name: "Disk")
         showReadings()
         startRefreshing()
     }
@@ -58,6 +62,7 @@ final class StatusItemController: NSObject {
         show(meters.cpu.menuBarText, in: cpuItem, name: "CPU")
         show(meters.memory.menuBarText, in: memoryItem, name: "Memory")
         show(meters.network.menuBarText, in: networkItem, name: "Network")
+        show(meters.disk.menuBarText, in: diskItem, name: "Disk")
     }
 
     private func show(_ text: String, in item: NSStatusItem, name: String) {

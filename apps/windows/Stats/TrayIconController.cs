@@ -21,11 +21,11 @@ public sealed class TrayIconController : IDisposable
         this.icon = icon;
     }
 
-    public static TrayIconController Create(OverviewWindow window)
+    public static TrayIconController Create(OverviewWindow window, MeterList meters)
     {
         var icon = new TaskbarIcon
         {
-            ToolTipText = StatusText.ToolTip(MeterPresentation.Waiting, MeterPresentation.Waiting, MeterPresentation.Waiting),
+            ToolTipText = meters.ToolTip,
             IconSource = CreateIconSource(MeterPresentation.Waiting.IconText),
             ContextMenuMode = ContextMenuMode.PopupMenu,
             NoLeftClickDelay = true,
@@ -36,10 +36,10 @@ public sealed class TrayIconController : IDisposable
         return new TrayIconController(icon);
     }
 
-    public void ShowStatus(MeterPresentation cpu, MeterPresentation memory, MeterPresentation network)
+    public void ShowStatus(MeterList meters)
     {
-        icon.ToolTipText = StatusText.ToolTip(cpu, memory, network);
-        ReplaceIconText(cpu.IconText);
+        icon.ToolTipText = meters.ToolTip;
+        ReplaceIconText(meters.IconText);
     }
 
     public void Dispose() => icon.Dispose();

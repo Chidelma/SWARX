@@ -1,7 +1,15 @@
+using System.Collections.Generic;
+using System.Linq;
+
 namespace Stats.Kit;
 
 public static class StatusText
 {
-    public static string ToolTip(MeterPresentation cpu, MeterPresentation memory, MeterPresentation network) =>
-        $"Stats - CPU {cpu.HeadlineText} - Memory {memory.HeadlineText} - Network {network.HeadlineText}";
+    private const string Prefix = "Stats - ";
+    private const string Separator = " - ";
+
+    public static string ToolTip(IReadOnlyList<MeterDefinition> meters) =>
+        Prefix + string.Join(Separator, meters.Select(PartOf));
+
+    private static string PartOf(MeterDefinition meter) => $"{meter.Title} {meter.Model.Presentation.HeadlineText}";
 }

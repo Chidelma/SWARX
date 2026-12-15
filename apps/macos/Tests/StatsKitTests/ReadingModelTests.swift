@@ -47,6 +47,19 @@ struct ReadingModelTests {
         #expect(model.menuBarText.contains("B/s"))
     }
 
+    @Test func readsTheDiskLoadOfThisComputer() {
+        let monitor = DiskMonitor()
+        let model = ReadingModel(read: monitor.readLoad)
+        model.refresh()
+        #expect(model.menuBarText.hasSuffix("%"))
+    }
+
+    @Test func listsDiskDetailsAsFreeSpaceThenActivity() {
+        let load = DiskLoad(percentText: "75%", freeText: "1 GB", activityText: "0 B/s / 2.0 KB/s", fraction: 0.75)
+        #expect(load.detailValues == ["1 GB", "0 B/s / 2.0 KB/s"])
+        #expect(load.headlineText == "75%")
+    }
+
     @Test func listsNetworkDetailsAsDownloadThenUpload() {
         let load = NetworkLoad(headlineText: "in out", downloadText: "2.0 KB/s", uploadText: "512 B/s", fraction: 0.5)
         #expect(load.detailValues == ["2.0 KB/s", "512 B/s"])

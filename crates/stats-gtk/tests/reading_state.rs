@@ -1,8 +1,10 @@
 #![cfg(target_os = "linux")]
 
-use stats_core::{CpuSummary, CpuUsage, MemorySummary, NetworkRates, NetworkSummary};
+use stats_core::{
+    CpuSummary, CpuUsage, DiskRates, DiskSummary, MemorySummary, NetworkRates, NetworkSummary,
+};
 use stats_gtk::{MeterReading, ReadingState};
-use stats_probe::{MemoryInfo, ProbeError};
+use stats_probe::{DiskSpace, MemoryInfo, ProbeError};
 
 #[test]
 fn a_reading_shows_its_headline() {
@@ -50,4 +52,17 @@ fn network_details_are_download_then_upload() {
         ReadingState::Loaded(summary).headline_text(),
         "\u{2193}2.0 KB/s \u{2191}512 B/s"
     );
+}
+
+#[test]
+fn disk_details_are_free_space_then_activity() {
+    let summary = DiskSummary::from_reading(
+        &DiskSpace::new(4_294_967_296, 1_073_741_824),
+        DiskRates::new(0.0, 2048.0),
+    );
+    assert_eq!(
+        MeterReading::detail_values(&summary),
+        ["1 GB", "0 B/s / 2.0 KB/s"]
+    );
+    assert_eq!(ReadingState::Loaded(summary).headline_text(), "75%");
 }

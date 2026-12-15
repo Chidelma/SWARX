@@ -1,6 +1,8 @@
 mod failure_view;
 mod host_details_view;
+mod live_meters;
 mod meter_reading;
+mod meter_readings;
 mod meter_refresh_loop;
 mod meter_view;
 mod meter_views;
@@ -15,7 +17,9 @@ mod tray_event_loop;
 
 pub use failure_view::FailureView;
 pub use host_details_view::HostDetailsView;
+pub use live_meters::LiveMeters;
 pub use meter_reading::MeterReading;
+pub use meter_readings::MeterReadings;
 pub use meter_refresh_loop::MeterRefreshLoop;
 pub use meter_view::MeterView;
 pub use meter_views::MeterViews;

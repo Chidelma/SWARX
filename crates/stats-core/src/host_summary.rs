@@ -15,7 +15,7 @@ impl HostSummary {
         Self {
             model: info.model().to_owned(),
             processor_count_text: info.processor_count().to_string(),
-            memory_text: ByteFormatter::memory(info.memory_bytes()),
+            memory_text: ByteFormatter::gigabytes(info.memory_bytes()),
         }
     }
 

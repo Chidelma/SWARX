@@ -31,3 +31,13 @@ extension NetworkLoad: MeterReading {
         [downloadText, uploadText]
     }
 }
+
+extension DiskLoad: MeterReading {
+    public var headlineText: String {
+        percentText
+    }
+
+    public var detailValues: [String] {
+        [freeText, activityText]
+    }
+}

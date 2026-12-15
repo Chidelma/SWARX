@@ -22,32 +22,40 @@ public partial class App : Application
     protected override void OnLaunched(LaunchActivatedEventArgs args)
     {
         using var service = new HostService();
-        var cpuMonitor = new CpuMonitor();
-        var memoryMonitor = new MemoryMonitor();
-        var networkMonitor = new NetworkMonitor();
-        var cpu = new ReadingModel(() => MeterPresentation.FromCpu(cpuMonitor.ReadLoad()));
-        var memory = new ReadingModel(() => MeterPresentation.FromMemory(memoryMonitor.ReadLoad()));
-        var network = new ReadingModel(() => MeterPresentation.FromNetwork(networkMonitor.ReadLoad()));
-        window = new OverviewWindow(new OverviewLoader(service).Load(), cpu, memory, network);
-        Tray = StartTray(window);
-        Timer = new MeterRefreshTimer(() => Refresh(cpu, memory, network));
+        var meters = CreateMeters();
+        window = new OverviewWindow(new OverviewLoader(service).Load(), meters);
+        Tray = StartTray(window, meters);
+        Timer = new MeterRefreshTimer(() => Refresh(meters));
         Timer.Start();
         window.ShowOverview();
     }
 
-    private void Refresh(ReadingModel cpu, ReadingModel memory, ReadingModel network)
+    private static MeterList CreateMeters()
     {
-        cpu.Refresh();
-        memory.Refresh();
-        network.Refresh();
-        Tray?.ShowStatus(cpu.Presentation, memory.Presentation, network.Presentation);
+        var cpuMonitor = new CpuMonitor();
+        var memoryMonitor = new MemoryMonitor();
+        var networkMonitor = new NetworkMonitor();
+        var diskMonitor = new DiskMonitor();
+        return new MeterList(
+        [
+            new("CPU", "User", "System", new ReadingModel(() => MeterPresentation.FromCpu(cpuMonitor.ReadLoad()))),
+            new("Memory", "Used", "Available", new ReadingModel(() => MeterPresentation.FromMemory(memoryMonitor.ReadLoad()))),
+            new("Network", "Download", "Upload", new ReadingModel(() => MeterPresentation.FromNetwork(networkMonitor.ReadLoad()))),
+            new("Disk", "Free", "Read / write", new ReadingModel(() => MeterPresentation.FromDisk(diskMonitor.ReadLoad()))),
+        ]);
     }
 
-    private static TrayIconController? StartTray(OverviewWindow window)
+    private void Refresh(MeterList meters)
+    {
+        meters.Refresh();
+        Tray?.ShowStatus(meters);
+    }
+
+    private static TrayIconController? StartTray(OverviewWindow window, MeterList meters)
     {
         try
         {
-            return TrayIconController.Create(window);
+            return TrayIconController.Create(window, meters);
         }
         catch (Exception error) when (error is InvalidOperationException or System.Runtime.InteropServices.COMException)
         {
