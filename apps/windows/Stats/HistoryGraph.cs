@@ -28,12 +28,12 @@ public sealed class HistoryGraph : UserControl
     private void Draw()
     {
         var points = new PointCollection();
-        foreach (var point in model.GraphPoints.Select(Scale))
+        foreach (var point in model.GraphPoints.Select(ToScreenPoint))
         {
             points.Add(point);
         }
         area.Points = points;
     }
 
-    private Point Scale(GraphCoordinate coordinate) => new(coordinate.X * ActualWidth, coordinate.Y * ActualHeight);
+    private Point ToScreenPoint(GraphCoordinate coordinate) => new(coordinate.X * ActualWidth, coordinate.Y * ActualHeight);
 }

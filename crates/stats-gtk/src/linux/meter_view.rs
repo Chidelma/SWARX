@@ -58,6 +58,7 @@ impl MeterView {
     fn show_reading<T: MeterReading>(&self, reading: &T) {
         self.bar.set_value(reading.fraction());
         self.history.borrow_mut().push(reading.fraction());
+        self.graph.set_visible(true);
         self.graph.queue_draw();
         let [first, second] = reading.detail_values();
         self.details[0].set_label(first);
@@ -67,6 +68,7 @@ impl MeterView {
 
     fn show_message(&self, message: &str) {
         self.bar.set_value(0.0);
+        self.graph.set_visible(false);
         self.details[0].set_label(Self::EMPTY_VALUE);
         self.details[1].set_label(Self::EMPTY_VALUE);
         self.message.set_label(message);
