@@ -50,6 +50,26 @@ The macOS app has three targets:
 
 Builds are arm64 only for now.
 
+## Build and test the Windows app
+
+Needs the .NET 10 SDK and Rust with the MSVC toolchain.
+
+```powershell
+powershell -ExecutionPolicy Bypass -File scripts\gates-windows.ps1
+```
+
+The script builds the Rust bridge (`crates/stats-ffi`) as `stats_ffi.dll`, generates the C# bindings with uniffi-bindgen-cs (`tools/uniffi-bindgen-cs`, its own Cargo workspace) into `apps/windows/StatsBridge/Generated`, checks the C# whitespace, runs the C# tests and builds the app for ARM64. Run `scripts\windows-bridge.ps1` again after any Rust change.
+
+The Windows app has four projects in `apps/windows`:
+
+- `StatsBridge`: the generated bindings and `stats_ffi.dll`.
+- `StatsKit`: app logic with no interface, tested by `StatsKit.Tests` (MSTest).
+- `Stats`: the WinUI 3 app (Windows App SDK, self-contained, not packaged). Its notification area icon comes from H.NotifyIcon.
+
+The app shows its window at start. A click on the "S" icon in the notification area shows or hides the window; its menu has "Show or Hide Details" and "Quit Stats". Closing the window hides it. If the icon cannot be added, closing the window quits the app.
+
+UniFFI is pinned to 0.32.2, the version uniffi-bindgen-cs v0.12.1 supports.
+
 ## Branches
 
 - `develop` holds finished work waiting for a release.
