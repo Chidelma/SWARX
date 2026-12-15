@@ -15,9 +15,9 @@
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
             <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Processor cores" />
-            <TextBlock Grid.Column="1" Text="{x:Bind Presentation.ProcessorCountText}" />
+            <TextBlock Grid.Column="1" HorizontalAlignment="Right" Text="{x:Bind Presentation.ProcessorCountText}" />
             <TextBlock Grid.Row="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Memory" />
-            <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Bind Presentation.MemoryText}" />
+            <TextBlock Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" Text="{x:Bind Presentation.MemoryText}" />
         </Grid>
         <InfoBar
             IsClosable="False"
