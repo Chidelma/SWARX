@@ -1,0 +1,51 @@
+# Architecture
+
+## Layers
+
+Each layer depends only on the layers below it.
+
+| Layer | Where | Language | Job |
+|---|---|---|---|
+| Probe | `crates/stats-probe` | Rust | Reads raw values from the operating system. One reader per value, with one file per platform. |
+| Core | `crates/stats-core` | Rust | Sampling, history, change detection, settings and display text. No platform code. |
+| Bridge | `crates/stats-ffi` | Rust (UniFFI) | Exposes the core to Swift and C#. |
+| macOS app | `apps/macos` | SwiftUI, AppKit for `NSStatusItem` and `NSPopover` | Menu bar items, popups, settings, widgets. Project made by XcodeGen. |
+| Windows app | `apps/windows` | C#, WinUI 3 (Windows App SDK) | Notification area icons and flyouts, settings. |
+| Linux app | `crates/stats-gtk` | Rust, gtk4-rs | Tray icons (StatusNotifierItem) and popup windows, settings. |
+
+## Platform sources
+
+| Value | macOS | Linux | Windows |
+|---|---|---|---|
+| Host | `sysctl` (`hw.model`, `hw.logicalcpu`, `hw.memsize`) | DMI or device tree, `sysconf`, `sysinfo` | Registry BIOS key, `GetActiveProcessorCount`, `GlobalMemoryStatusEx` |
+| CPU | `host_processor_info` | `/proc/stat` | `GetSystemTimes`, `NtQuerySystemInformation` per core |
+| Memory | `host_statistics64`, memory pressure level | `/proc/meminfo`, `/proc/pressure/memory` | `GlobalMemoryStatusEx`, `GetPerformanceInfo` |
+| Disk | `statfs`, IOKit block storage statistics | `statvfs`, `/proc/diskstats` | `GetDiskFreeSpaceExW`, `IOCTL_DISK_PERFORMANCE` |
+| Network | `sysctl NET_RT_IFLIST2`, SystemConfiguration | `/proc/net/dev`, netlink | `GetIfTable2` |
+| Battery | IOKit power sources, `AppleSmartBattery` | `/sys/class/power_supply` | `GetSystemPowerStatus`, battery IOCTLs |
+| GPU | IOKit `IOAccelerator` statistics | `/sys/class/drm` (vendor files) | PDH `GPU Engine` counters |
+| Bluetooth batteries | I/O Registry `BatteryPercent` | BlueZ `org.bluez.Battery1` over D-Bus | WinRT Bluetooth LE battery service |
+
+## Slices
+
+0. Rust workspace with the host reader on all three systems, and the gates. (This slice.)
+1. macOS shell: UniFFI bridge, menu bar item, popup with host information.
+2. Linux shell: GTK 4 tray item and popup with host information.
+3. Windows shell: WinUI 3 notification area icon and flyout with host information.
+4. CPU from end to end on all three systems.
+5. Memory.
+6. Network.
+7. Disk.
+8. Battery.
+9. GPU.
+10. Bluetooth device batteries.
+11. Display styles, flash on large changes, item order, launch at login.
+12. macOS widgets.
+13. Accessibility, localization, energy checks, signing and packaging.
+
+## Known platform limits
+
+- GNOME shows no tray icons unless the user installs the AppIndicator extension.
+- Wayland does not let an app place its own window, so the Linux popup opens where the compositor puts it.
+- WinUI 3 has no notification area API; the Windows app uses `Shell_NotifyIcon` through Win32.
+- macOS widgets refresh every few minutes, not every second.

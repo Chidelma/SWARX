@@ -1,17 +1,22 @@
 # Stats
 
-A macOS menu bar app that shows system activity: CPU, GPU, memory, disk, network, battery and Bluetooth device batteries.
+A system monitor that lives in the menu bar (macOS), the notification area (Windows) and the system tray (Linux). It shows CPU, GPU, memory, disk, network, battery and Bluetooth device batteries.
 
-- macOS 15 or later
-- SwiftUI for the interface, Objective-C for the system readers
-- Built from `project.yml` with XcodeGen
+- **Rust** reads the system values and holds the shared logic.
+- **SwiftUI** draws the macOS app (macOS 15 or later).
+- **WinUI 3** draws the Windows app.
+- **GTK 4** draws the Linux app.
 
-## Build and test
+See [docs/architecture.md](docs/architecture.md) for the layers and the plan.
+
+## Build and test the Rust layer
 
 ```sh
-brew install xcodegen
-STATS_DERIVED_DATA=/path/to/DerivedData scripts/gates.sh
+scripts/gates.sh            # macOS and Linux
+pwsh scripts/gates.ps1      # Windows
 ```
+
+The gates run `cargo fmt`, `cargo clippy`, `cargo nextest` and `cargo doc`.
 
 ## Branches
 
