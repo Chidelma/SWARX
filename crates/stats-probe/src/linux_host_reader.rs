@@ -40,6 +40,7 @@ impl LinuxHostReader {
         u32::try_from(count).map_err(|_| ProbeError::last_system_error(Self::PROCESSOR_COUNT_NAME))
     }
 
+    #[allow(clippy::useless_conversion)]
     fn read_memory_bytes() -> Result<u64, ProbeError> {
         let mut info: libc::sysinfo = unsafe { std::mem::zeroed() };
         let status = unsafe { libc::sysinfo(&raw mut info) };
