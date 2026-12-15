@@ -18,6 +18,18 @@ pwsh scripts/gates.ps1      # Windows
 
 The gates run `cargo fmt`, `cargo clippy`, `cargo nextest` and `cargo doc`.
 
+## Run the Linux app
+
+Needs the GTK 4 development files (`libgtk-4-dev` on Debian and Ubuntu).
+
+```sh
+cargo run --bin stats
+```
+
+The app adds a tray icon through the StatusNotifierItem protocol (KDE Plasma, Xfce, Cinnamon, and GNOME with the AppIndicator extension). A click on the icon shows or hides the window; its menu has "Show or Hide Details" and "Quit Stats". Without a tray host, the app shows its window, and closing it quits the app.
+
+`ci/linux/Dockerfile` is the Linux CI image: Ubuntu 24.04 with GTK 4, Xvfb, D-Bus and Rust.
+
 ## Build and test the macOS app
 
 Needs Xcode and XcodeGen (`brew install xcodegen`).

@@ -30,7 +30,7 @@ Each layer depends only on the layers below it.
 
 0. Rust workspace with the host reader on all three systems, and the gates. (Done.)
 1. macOS shell: UniFFI bridge, menu bar item, popup with host information. (Done.)
-2. Linux shell: GTK 4 tray item and popup with host information.
+2. Linux shell: GTK 4 tray item and popup with host information. (Done.)
 3. Windows shell: WinUI 3 notification area icon and flyout with host information.
 4. CPU from end to end on all three systems.
 5. Memory.
@@ -46,6 +46,7 @@ Each layer depends only on the layers below it.
 ## Known platform limits
 
 - GNOME shows no tray icons unless the user installs the AppIndicator extension.
-- Wayland does not let an app place its own window, so the Linux popup opens where the compositor puts it.
+- Wayland does not let an app place its own window, so the Linux window opens where the compositor puts it, not under the tray icon.
+- Without a tray host the Linux app shows its window instead of an icon.
 - WinUI 3 has no notification area API; the Windows app uses `Shell_NotifyIcon` through Win32.
 - macOS widgets refresh every few minutes, not every second.

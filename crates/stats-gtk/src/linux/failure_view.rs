@@ -21,7 +21,6 @@ impl FailureView {
             .label(message)
             .wrap(true)
             .xalign(0.0)
-            .selectable(true)
             .build();
         label.add_css_class(Self::MESSAGE_STYLE);
         label
