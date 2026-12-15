@@ -4,6 +4,7 @@ members = [
     "crates/stats-probe",
     "crates/stats-core",
     "crates/stats-ffi",
+    "crates/stats-gtk",
     "crates/uniffi-bindgen",
 ]
 
@@ -14,6 +15,9 @@ rust-version = "1.97"
 publish = false
 
 [workspace.dependencies]
+async-channel = "2"
+gtk = { package = "gtk4", version = "0.11" }
+ksni = { version = "0.3", default-features = false, features = ["async-io", "blocking"] }
 libc = "0.2"
 thiserror = "2"
 uniffi = "0.33"
