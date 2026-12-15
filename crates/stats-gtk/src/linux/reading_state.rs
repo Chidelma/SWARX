@@ -40,4 +40,12 @@ impl<T: MeterReading> ReadingState<T> {
     pub fn headline_text(&self) -> String {
         self.describe(|reading| reading.headline_text().to_owned())
     }
+
+    #[must_use]
+    pub fn fraction(&self) -> f64 {
+        match self {
+            Self::Loaded(reading) => reading.fraction(),
+            Self::Waiting | Self::Failed(_) => 0.0,
+        }
+    }
 }

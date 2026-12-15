@@ -1,6 +1,6 @@
 use async_channel::Sender;
 use ksni::menu::StandardItem;
-use ksni::{Category, MenuItem, ToolTip, Tray};
+use ksni::{Category, MenuItem, Status, ToolTip, Tray};
 
 use crate::linux::{MeterReadings, TrayEvent};
 
@@ -8,6 +8,7 @@ use crate::linux::{MeterReadings, TrayEvent};
 pub struct StatsTray {
     sender: Sender<TrayEvent>,
     status_text: String,
+    attention: bool,
 }
 
 impl StatsTray {
@@ -22,11 +23,23 @@ impl StatsTray {
         Self {
             sender,
             status_text: MeterReadings::waiting().status_text(),
+            attention: false,
         }
     }
 
     pub fn set_status_text(&mut self, text: String) {
         self.status_text = text;
+    }
+
+    pub fn set_attention(&mut self, attention: bool) {
+        self.attention = attention;
+    }
+
+    const fn status_for(attention: bool) -> Status {
+        if attention {
+            return Status::NeedsAttention;
+        }
+        Status::Active
     }
 
     fn send(&self, event: TrayEvent) {
@@ -60,6 +73,10 @@ impl Tray for StatsTray {
 
     fn icon_name(&self) -> String {
         Self::ICON_NAME.to_owned()
+    }
+
+    fn status(&self) -> Status {
+        Self::status_for(self.attention)
     }
 
     fn tool_tip(&self) -> ToolTip {

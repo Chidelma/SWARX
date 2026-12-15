@@ -29,6 +29,14 @@ struct SettingsModelTests {
         #expect(reloaded.saveError == nil)
     }
 
+    @Test func remembersTheFlashChoice() {
+        let path = Self.temporaryPath()
+        let model = SettingsModel(store: SettingsStore(path: path))
+        #expect(model.settings.flashOnJump)
+        model.setFlashOnJump(false)
+        #expect(!SettingsModel(store: SettingsStore(path: path)).settings.flashOnJump)
+    }
+
     @Test func showsAMeterAgain() {
         let model = SettingsModel(store: SettingsStore(path: Self.temporaryPath()))
         model.setShown(.disk, false)

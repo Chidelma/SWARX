@@ -9,7 +9,15 @@ public sealed class TraySetting(SettingsStore store, MeterList meters)
 
     public int SelectedIndex => (int)settings.TrayMeter;
 
+    public bool FlashOnJump => settings.FlashOnJump;
+
     public void Apply() => meters.TrayIndex = SelectedIndex;
+
+    public void SetFlashOnJump(bool flashOnJump)
+    {
+        settings = settings with { FlashOnJump = flashOnJump };
+        Save();
+    }
 
     public void Choose(int index)
     {

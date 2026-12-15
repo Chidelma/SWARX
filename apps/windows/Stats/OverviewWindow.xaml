@@ -42,6 +42,7 @@
         </ScrollViewer>
         <StackPanel Grid.Row="5" Spacing="12">
             <ToggleSwitch x:Name="LaunchSwitch" Header="Launch at login" />
+            <ToggleSwitch x:Name="FlashSwitch" Header="Flash the tray icon when its value jumps" />
             <ComboBox x:Name="TrayChoice" HorizontalAlignment="Stretch" Header="Tray icon shows" />
             <Button HorizontalAlignment="Right" Click="OnQuitClicked" Content="Quit Stats" />
         </StackPanel>

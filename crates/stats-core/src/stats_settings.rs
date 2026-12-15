@@ -5,12 +5,14 @@ pub struct StatsSettings {
     hidden_meters: Vec<MeterKind>,
     tray_meter: MeterKind,
     show_icons: bool,
+    flash_on_jump: bool,
 }
 
 impl StatsSettings {
     const HIDDEN_KEY: &'static str = "hidden_meters";
     const TRAY_KEY: &'static str = "tray_meter";
     const ICONS_KEY: &'static str = "show_icons";
+    const FLASH_KEY: &'static str = "flash_on_jump";
     const LIST_SEPARATOR: char = ',';
     const VALUE_SEPARATOR: char = '=';
 
@@ -19,11 +21,13 @@ impl StatsSettings {
         hidden_meters: Vec<MeterKind>,
         tray_meter: MeterKind,
         show_icons: bool,
+        flash_on_jump: bool,
     ) -> Self {
         Self {
             hidden_meters,
             tray_meter,
             show_icons,
+            flash_on_jump,
         }
     }
 
@@ -40,13 +44,15 @@ impl StatsSettings {
     pub fn to_text(&self) -> String {
         let hidden: Vec<&str> = self.hidden_meters.iter().map(|kind| kind.key()).collect();
         format!(
-            "{}={}\n{}={}\n{}={}\n",
+            "{}={}\n{}={}\n{}={}\n{}={}\n",
             Self::HIDDEN_KEY,
             hidden.join(","),
             Self::TRAY_KEY,
             self.tray_meter.key(),
             Self::ICONS_KEY,
-            self.show_icons
+            self.show_icons,
+            Self::FLASH_KEY,
+            self.flash_on_jump
         )
     }
 
@@ -65,6 +71,11 @@ impl StatsSettings {
         self.show_icons
     }
 
+    #[must_use]
+    pub const fn flash_on_jump(&self) -> bool {
+        self.flash_on_jump
+    }
+
     fn apply(self, key: &str, value: &str) -> Self {
         match key {
             Self::HIDDEN_KEY => Self {
@@ -77,6 +88,10 @@ impl StatsSettings {
             },
             Self::ICONS_KEY => Self {
                 show_icons: value.parse().unwrap_or(self.show_icons),
+                ..self
+            },
+            Self::FLASH_KEY => Self {
+                flash_on_jump: value.parse().unwrap_or(self.flash_on_jump),
                 ..self
             },
             _ => self,
@@ -93,6 +108,6 @@ impl StatsSettings {
 
 impl Default for StatsSettings {
     fn default() -> Self {
-        Self::new(Vec::new(), MeterKind::Cpu, true)
+        Self::new(Vec::new(), MeterKind::Cpu, true, true)
     }
 }

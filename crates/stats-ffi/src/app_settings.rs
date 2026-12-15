@@ -7,6 +7,7 @@ pub struct AppSettings {
     pub hidden_meters: Vec<MeterChoice>,
     pub tray_meter: MeterChoice,
     pub show_icons: bool,
+    pub flash_on_jump: bool,
 }
 
 impl From<StatsSettings> for AppSettings {
@@ -20,6 +21,7 @@ impl From<StatsSettings> for AppSettings {
                 .collect(),
             tray_meter: MeterChoice::from(settings.tray_meter()),
             show_icons: settings.show_icons(),
+            flash_on_jump: settings.flash_on_jump(),
         }
     }
 }
@@ -34,6 +36,7 @@ impl From<AppSettings> for StatsSettings {
                 .collect(),
             MeterKind::from(settings.tray_meter),
             settings.show_icons,
+            settings.flash_on_jump,
         )
     }
 }

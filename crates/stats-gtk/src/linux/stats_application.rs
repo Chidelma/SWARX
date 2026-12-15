@@ -6,8 +6,8 @@ use gtk::prelude::*;
 use ksni::blocking::{Handle, TrayMethods};
 
 use crate::linux::{
-    MeterRefreshLoop, MeterViews, OverviewState, OverviewWindow, StatsTray, TrayEvent,
-    TrayEventLoop,
+    FlashSetting, MeterRefreshLoop, MeterViews, OverviewState, OverviewWindow, StatsTray,
+    TrayEvent, TrayEventLoop,
 };
 
 pub struct StatsApplication;
@@ -27,10 +27,11 @@ impl StatsApplication {
 
     fn start(application: &gtk::Application) {
         let meters = MeterViews::new();
-        let window = OverviewWindow::new(application, &OverviewState::read(), &meters);
+        let flash = FlashSetting::for_user();
+        let window = OverviewWindow::new(application, &OverviewState::read(), &meters, &flash);
         let (sender, receiver) = async_channel::unbounded();
         let tray = StatsTray::new(sender).spawn().map(Rc::new);
-        MeterRefreshLoop::spawn(meters, tray.as_ref().ok().cloned());
+        MeterRefreshLoop::spawn(meters, tray.as_ref().ok().cloned(), flash);
         Self::connect_tray(window, receiver, tray);
     }
 

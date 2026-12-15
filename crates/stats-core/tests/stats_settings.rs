@@ -6,6 +6,7 @@ fn starts_with_every_meter_shown_and_the_cpu_in_the_tray() {
     assert!(settings.hidden_meters().is_empty());
     assert_eq!(settings.tray_meter(), MeterKind::Cpu);
     assert!(settings.show_icons());
+    assert!(settings.flash_on_jump());
 }
 
 #[test]
@@ -13,6 +14,7 @@ fn reads_back_the_text_it_writes() {
     let settings = StatsSettings::new(
         vec![MeterKind::Gpu, MeterKind::Disk],
         MeterKind::Memory,
+        false,
         false,
     );
     assert_eq!(StatsSettings::from_text(&settings.to_text()), settings);
@@ -25,7 +27,7 @@ fn keeps_defaults_for_unknown_keys_and_bad_values() {
     );
     assert_eq!(
         settings,
-        StatsSettings::new(vec![MeterKind::Gpu], MeterKind::Cpu, true)
+        StatsSettings::new(vec![MeterKind::Gpu], MeterKind::Cpu, true, true)
     );
 }
 
@@ -33,7 +35,7 @@ fn keeps_defaults_for_unknown_keys_and_bad_values() {
 fn saves_and_loads_a_settings_file() {
     let folder = std::env::temp_dir().join(format!("stats-settings-{}", std::process::id()));
     let file = SettingsFile::new(folder.join("nested").join("settings.txt"));
-    let settings = StatsSettings::new(vec![MeterKind::Battery], MeterKind::Network, true);
+    let settings = StatsSettings::new(vec![MeterKind::Battery], MeterKind::Network, true, false);
     file.save(&settings).expect("the settings should be saved");
     assert_eq!(file.load(), settings);
     std::fs::remove_dir_all(&folder).expect("the test folder should be removed");

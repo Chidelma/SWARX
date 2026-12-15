@@ -8,6 +8,7 @@ fn saves_and_loads_settings_through_the_bridge() {
         hidden_meters: vec![MeterChoice::Gpu],
         tray_meter: MeterChoice::Disk,
         show_icons: false,
+        flash_on_jump: true,
     };
     store
         .save(settings.clone())

@@ -27,6 +27,11 @@ public final class SettingsModel {
         save()
     }
 
+    public func setFlashOnJump(_ flashOnJump: Bool) {
+        settings.flashOnJump = flashOnJump
+        save()
+    }
+
     private func save() {
         do {
             try store.save(settings: settings)

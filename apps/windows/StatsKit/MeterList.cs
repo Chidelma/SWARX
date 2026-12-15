@@ -12,6 +12,8 @@ public sealed class MeterList(IReadOnlyList<MeterDefinition> meters)
 
     public string IconText => meters[TrayIndex].Model.Presentation.IconText;
 
+    public bool TrayJumped => meters[TrayIndex].Model.Jumped;
+
     public void Refresh()
     {
         foreach (var meter in meters)

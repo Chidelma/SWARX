@@ -32,7 +32,7 @@ public partial class App : Application
         traySetting.Apply();
         window = new OverviewWindow(new OverviewLoader(service).Load(), meters, devices, traySetting);
         Tray = StartTray(window, meters);
-        Timer = new MeterRefreshTimer(() => Refresh(meters, devices));
+        Timer = new MeterRefreshTimer(() => Refresh(meters, devices, traySetting));
         Timer.Start();
         window.ShowOverview();
     }
@@ -59,11 +59,11 @@ public partial class App : Application
         ]);
     }
 
-    private void Refresh(MeterList meters, DeviceListModel devices)
+    private void Refresh(MeterList meters, DeviceListModel devices, TraySetting traySetting)
     {
         meters.Refresh();
         devices.Refresh();
-        Tray?.ShowStatus(meters);
+        Tray?.ShowStatus(meters, traySetting.FlashOnJump);
     }
 
     private static TrayIconController? StartTray(OverviewWindow window, MeterList meters)

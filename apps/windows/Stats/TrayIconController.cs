@@ -15,6 +15,7 @@ public sealed class TrayIconController : IDisposable
 
     private readonly TaskbarIcon icon;
     private string iconText = MeterPresentation.Waiting.IconText;
+    private bool iconFlashing;
 
     private TrayIconController(TaskbarIcon icon)
     {
@@ -26,7 +27,7 @@ public sealed class TrayIconController : IDisposable
         var icon = new TaskbarIcon
         {
             ToolTipText = meters.ToolTip,
-            IconSource = CreateIconSource(MeterPresentation.Waiting.IconText),
+            IconSource = CreateIconSource(MeterPresentation.Waiting.IconText, false),
             ContextMenuMode = ContextMenuMode.PopupMenu,
             NoLeftClickDelay = true,
             LeftClickCommand = new ActionCommand(window.Toggle),
@@ -36,30 +37,31 @@ public sealed class TrayIconController : IDisposable
         return new TrayIconController(icon);
     }
 
-    public void ShowStatus(MeterList meters)
+    public void ShowStatus(MeterList meters, bool flashOnJump)
     {
         icon.ToolTipText = meters.ToolTip;
-        ReplaceIconText(meters.IconText);
+        ReplaceIcon(meters.IconText, flashOnJump && meters.TrayJumped);
     }
 
     public void Dispose() => icon.Dispose();
 
-    private void ReplaceIconText(string text)
+    private void ReplaceIcon(string text, bool flashing)
     {
-        if (text == iconText)
+        if (text == iconText && flashing == iconFlashing)
         {
             return;
         }
         iconText = text;
-        icon.IconSource = CreateIconSource(text);
+        iconFlashing = flashing;
+        icon.IconSource = CreateIconSource(text, flashing);
     }
 
-    private static GeneratedIconSource CreateIconSource(string text) =>
+    private static GeneratedIconSource CreateIconSource(string text, bool flashing) =>
         new()
         {
             Text = text,
             Foreground = new SolidColorBrush(Colors.White),
-            Background = new SolidColorBrush(Colors.SteelBlue),
+            Background = new SolidColorBrush(flashing ? Colors.DarkOrange : Colors.SteelBlue),
             FontWeight = Microsoft.UI.Text.FontWeights.Bold,
         };
 

@@ -11,7 +11,7 @@ namespace Stats;
 public sealed partial class OverviewWindow : Window
 {
     private const double WidthInPixels = 360;
-    private const double BaseHeightInPixels = 290;
+    private const double BaseHeightInPixels = 360;
     private const double SectionHeightInPixels = 180;
     private const double DeviceSectionHeightInPixels = 100;
     private const double ScreenMarginInPixels = 48;
@@ -71,6 +71,8 @@ public sealed partial class OverviewWindow : Window
         TrayChoice.ItemsSource = meters.Meters.Select(meter => meter.Title).ToList();
         TrayChoice.SelectedIndex = traySetting.SelectedIndex;
         TrayChoice.SelectionChanged += (_, _) => traySetting.Choose(TrayChoice.SelectedIndex);
+        FlashSwitch.IsOn = traySetting.FlashOnJump;
+        FlashSwitch.Toggled += (_, _) => traySetting.SetFlashOnJump(FlashSwitch.IsOn);
     }
 
     private void ConfigurePresenter()

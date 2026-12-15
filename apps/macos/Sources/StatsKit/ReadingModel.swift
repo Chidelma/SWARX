@@ -6,8 +6,10 @@ import StatsBridge
 public final class ReadingModel<Value: MeterReading> {
     public private(set) var state: ReadingState<Value> = .waiting
     public private(set) var graphPoints: [GraphCoordinate] = []
+    public private(set) var jumped = false
     @ObservationIgnored private let read: () throws -> Value
     @ObservationIgnored private let history = HistoryRecorder()
+    @ObservationIgnored private let jumps = JumpWatcher()
 
     public init(read: @escaping () throws -> Value) {
         self.read = read
@@ -23,11 +25,13 @@ public final class ReadingModel<Value: MeterReading> {
     }
 
     private func recordHistory() {
+        jumped = false
         guard case .loaded(let value) = state else {
             return
         }
         history.push(fraction: value.fraction)
         graphPoints = history.areaPoints(width: 1, height: 1)
+        jumped = jumps.observe(fraction: value.fraction)
     }
 
     private func readState() -> ReadingState<Value> {

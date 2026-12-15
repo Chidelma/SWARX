@@ -15,6 +15,7 @@ struct SettingsView: View {
             }
             Section("Menu bar") {
                 Toggle("Show icons", isOn: iconsBinding)
+                Toggle("Flash CPU, GPU and Memory when they jump", isOn: flashBinding)
                 ForEach(MeterChoice.all, id: \.self) { meter in
                     Toggle(meter.title, isOn: shownBinding(meter))
                 }
@@ -34,6 +35,10 @@ struct SettingsView: View {
 
     private var iconsBinding: Binding<Bool> {
         Binding(get: { settings.settings.showIcons }, set: { settings.setShowIcons($0) })
+    }
+
+    private var flashBinding: Binding<Bool> {
+        Binding(get: { settings.settings.flashOnJump }, set: { settings.setFlashOnJump($0) })
     }
 
     private func shownBinding(_ meter: MeterChoice) -> Binding<Bool> {

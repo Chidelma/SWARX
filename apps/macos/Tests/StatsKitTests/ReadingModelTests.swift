@@ -76,6 +76,17 @@ struct ReadingModelTests {
         #expect(list.barFractions.isEmpty)
     }
 
+    @Test func reportsAJumpInTheReading() {
+        let busy = CpuLoad(
+            percentText: "90%", userText: "80%", systemText: "10%", fraction: 0.9, coreFractions: [])
+        var loads = [Self.load, busy]
+        let model = ReadingModel(read: { loads.removeFirst() })
+        model.refresh()
+        #expect(!model.jumped)
+        model.refresh()
+        #expect(model.jumped)
+    }
+
     @Test func recordsTheHistoryOfLoadedReadings() {
         let list = DeviceBatteryList(headlineText: "None", items: [], messageText: "")
         let model = ReadingModel(read: { list })

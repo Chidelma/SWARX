@@ -3,7 +3,9 @@ use gtk::{
     Align, Button, Label, Orientation, PolicyType, ScrolledWindow, Separator, Switch, Widget,
 };
 
-use crate::linux::{AutostartEntry, FailureView, HostDetailsView, MeterViews, OverviewState};
+use crate::linux::{
+    AutostartEntry, FailureView, FlashSetting, HostDetailsView, MeterViews, OverviewState,
+};
 
 pub struct OverviewContent;
 
@@ -12,6 +14,7 @@ impl OverviewContent {
     const MARGIN: i32 = 18;
     const QUIT_LABEL: &'static str = "Quit Stats";
     const LAUNCH_LABEL: &'static str = "Launch at login";
+    const FLASH_LABEL: &'static str = "Flash the tray icon on big jumps";
     const MAX_METERS_HEIGHT: i32 = 600;
 
     #[must_use]
@@ -19,6 +22,7 @@ impl OverviewContent {
         state: &OverviewState,
         meters: &MeterViews,
         application: &gtk::Application,
+        flash: &FlashSetting,
     ) -> gtk::Box {
         let content = gtk::Box::builder()
             .orientation(Orientation::Vertical)
@@ -32,6 +36,7 @@ impl OverviewContent {
         content.append(&Separator::new(Orientation::Horizontal));
         content.append(&Self::scrolling_meters(meters));
         content.append(&Self::launch_row(AutostartEntry::for_user()));
+        content.append(&Self::flash_row(flash.clone()));
         content.append(&Self::quit_button(application));
         content
     }
@@ -65,21 +70,32 @@ impl OverviewContent {
     }
 
     fn launch_row(entry: AutostartEntry) -> gtk::Box {
+        let (row, switch) = Self::switch_row(Self::LAUNCH_LABEL, entry.is_enabled());
+        switch.connect_active_notify(move |switch| Self::apply_launch(&entry, switch));
+        row
+    }
+
+    fn flash_row(flash: FlashSetting) -> gtk::Box {
+        let (row, switch) = Self::switch_row(Self::FLASH_LABEL, flash.is_enabled());
+        switch.connect_active_notify(move |switch| flash.set_enabled(switch.is_active()));
+        row
+    }
+
+    fn switch_row(text: &str, active: bool) -> (gtk::Box, Switch) {
         let row = gtk::Box::new(Orientation::Horizontal, Self::SPACING);
         let label = Label::builder()
-            .label(Self::LAUNCH_LABEL)
+            .label(text)
             .halign(Align::Start)
             .hexpand(true)
             .build();
         let switch = Switch::builder()
-            .active(entry.is_enabled())
+            .active(active)
             .valign(Align::Center)
             .build();
         label.set_mnemonic_widget(Some(&switch));
-        switch.connect_active_notify(move |switch| Self::apply_launch(&entry, switch));
         row.append(&label);
         row.append(&switch);
-        row
+        (row, switch)
     }
 
     fn apply_launch(entry: &AutostartEntry, switch: &Switch) {

@@ -38,4 +38,27 @@ public sealed class TraySettingTests
         using var reloaded = new SettingsStore(path);
         Assert.AreEqual(MeterChoice.Network, reloaded.Load().TrayMeter);
     }
+
+    [TestMethod]
+    public void RemembersTheFlashChoice()
+    {
+        var path = TemporaryPath();
+        using var store = new SettingsStore(path);
+        var setting = new TraySetting(store, Meters());
+        Assert.IsTrue(setting.FlashOnJump);
+        setting.SetFlashOnJump(false);
+        using var reloaded = new SettingsStore(path);
+        Assert.IsFalse(new TraySetting(reloaded, Meters()).FlashOnJump);
+    }
+
+    [TestMethod]
+    public void TellsWhenTheTrayMeterJumped()
+    {
+        var fractions = new System.Collections.Generic.Queue<double>([0.1, 0.8]);
+        var meters = new MeterList([new("CPU", "User", "System", new ReadingModel(() => new MeterPresentation("x", "", "", fractions.Dequeue(), string.Empty)))]);
+        meters.Refresh();
+        Assert.IsFalse(meters.TrayJumped);
+        meters.Refresh();
+        Assert.IsTrue(meters.TrayJumped);
+    }
 }

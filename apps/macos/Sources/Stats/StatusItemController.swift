@@ -12,6 +12,7 @@ final class StatusItemController: NSObject {
     private static let diskSymbol = "internaldrive"
     private static let batterySymbol = "battery.75percent"
     private static let refreshInterval = Duration.seconds(1)
+    private static let flashColor = NSColor.systemOrange
     private let batteryItem: NSStatusItem?
     private let diskItem: NSStatusItem
     private let networkItem: NSStatusItem
@@ -78,6 +79,17 @@ final class StatusItemController: NSObject {
         show(meters.disk.menuBarText, in: diskItem, name: "Disk")
         showBattery()
         applySettings()
+        flashJumps()
+    }
+
+    private func flashJumps() {
+        flash(cpuItem, when: meters.cpu.jumped)
+        flash(gpuItem, when: meters.gpu.jumped)
+        flash(memoryItem, when: meters.memory.jumped)
+    }
+
+    private func flash(_ item: NSStatusItem, when jumped: Bool) {
+        item.button?.contentTintColor = jumped && settings.settings.flashOnJump ? Self.flashColor : nil
     }
 
     private func applySettings() {
