@@ -17,9 +17,9 @@ impl MeterViews {
     const GPU_TITLE: &'static str = "GPU";
     const GPU_DETAILS: [&'static str; 2] = ["Memory in use", "Highest this session"];
     const MEMORY_TITLE: &'static str = "Memory";
-    const MEMORY_DETAILS: [&'static str; 2] = ["Used", "Available"];
+    const MEMORY_DETAILS: [&'static str; 2] = ["Used", "Pressure"];
     const NETWORK_TITLE: &'static str = "Network";
-    const NETWORK_DETAILS: [&'static str; 2] = ["Download", "Upload"];
+    const NETWORK_DETAILS: [&'static str; 2] = ["Interface", "Download / upload"];
     const DISK_TITLE: &'static str = "Disk";
     const DISK_DETAILS: [&'static str; 2] = ["Free", "Read / write"];
     const BATTERY_TITLE: &'static str = "Battery";

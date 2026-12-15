@@ -1,15 +1,15 @@
 use std::fs;
 
-use crate::{NetDevParser, NetworkCounters, ProbeError};
+use crate::{InterfaceCounters, NetDevParser, ProbeError};
 
 pub(crate) struct LinuxNetworkReader;
 
 impl LinuxNetworkReader {
     const PATH: &'static str = "/proc/net/dev";
 
-    pub(crate) fn read() -> Result<NetworkCounters, ProbeError> {
+    pub(crate) fn read() -> Result<Vec<InterfaceCounters>, ProbeError> {
         let text =
             fs::read_to_string(Self::PATH).map_err(|error| ProbeError::file(Self::PATH, error))?;
-        NetDevParser::parse(&text)
+        NetDevParser::parse_interfaces(&text)
     }
 }

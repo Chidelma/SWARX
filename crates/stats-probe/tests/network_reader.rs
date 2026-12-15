@@ -18,3 +18,15 @@ fn adds_two_sets_of_counters() {
     let total = NetworkCounters::new(1, 2).plus(NetworkCounters::new(10, 20));
     assert_eq!(total, NetworkCounters::new(11, 22));
 }
+
+#[test]
+fn names_each_counted_interface() {
+    let interfaces = stats_probe::NetworkReader
+        .read_interfaces()
+        .expect("interfaces should be readable");
+    assert!(
+        interfaces
+            .iter()
+            .all(|interface| !interface.name().is_empty())
+    );
+}

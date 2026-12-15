@@ -1,6 +1,6 @@
 use std::time::Instant;
 
-use stats_probe::{NetworkCounters, NetworkReader, ProbeError};
+use stats_probe::{InterfaceCounters, NetworkCounters, NetworkReader, ProbeError};
 
 use crate::{NetworkSampler, NetworkSummary};
 
@@ -25,7 +25,10 @@ impl NetworkMeter {
     }
 
     pub fn read(&mut self) -> Result<NetworkSummary, ProbeError> {
-        self.next(NetworkReader.read(), Instant::now())
+        let interfaces = NetworkReader.read_interfaces()?;
+        let summary = self.next(Ok(InterfaceCounters::total(&interfaces)), Instant::now())?;
+        Ok(summary
+            .with_interface(InterfaceCounters::busiest(&interfaces).map(InterfaceCounters::name)))
     }
 
     pub fn next(

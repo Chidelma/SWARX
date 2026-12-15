@@ -6,7 +6,7 @@ use windows_sys::Win32::NetworkManagement::IpHelper::{
     FreeMibTable, GetIfTable2, IF_TYPE_SOFTWARE_LOOPBACK, MIB_IF_ROW2, MIB_IF_TABLE2,
 };
 
-use crate::{NetworkCounters, ProbeError};
+use crate::{InterfaceCounters, NetworkCounters, ProbeError};
 
 pub(crate) struct WindowsNetworkReader;
 
@@ -14,13 +14,13 @@ impl WindowsNetworkReader {
     const NAME: &'static str = "GetIfTable2";
     const HARDWARE_INTERFACE_FLAG: u8 = 1;
 
-    pub(crate) fn read() -> Result<NetworkCounters, ProbeError> {
+    pub(crate) fn read() -> Result<Vec<InterfaceCounters>, ProbeError> {
         let mut table: *mut MIB_IF_TABLE2 = ptr::null_mut();
         let status = unsafe { GetIfTable2(&raw mut table) };
         Self::check_status(status)?;
-        let counters = Self::sum_rows(Self::rows(table));
+        let interfaces = Self::collect_rows(Self::rows(table));
         unsafe { FreeMibTable(table.cast()) };
-        Ok(counters)
+        Ok(interfaces)
     }
 
     fn check_status(status: u32) -> Result<(), ProbeError> {
@@ -40,12 +40,26 @@ impl WindowsNetworkReader {
         }
     }
 
-    fn sum_rows(rows: &[MIB_IF_ROW2]) -> NetworkCounters {
+    fn collect_rows(rows: &[MIB_IF_ROW2]) -> Vec<InterfaceCounters> {
         rows.iter()
             .filter(|row| Self::is_counted(row))
-            .fold(NetworkCounters::default(), |total, row| {
-                total.plus(NetworkCounters::new(row.InOctets, row.OutOctets))
-            })
+            .map(Self::interface_of)
+            .collect()
+    }
+
+    fn interface_of(row: &MIB_IF_ROW2) -> InterfaceCounters {
+        InterfaceCounters::new(
+            Self::text_of(&row.Alias),
+            NetworkCounters::new(row.InOctets, row.OutOctets),
+        )
+    }
+
+    fn text_of(buffer: &[u16]) -> String {
+        let length = buffer
+            .iter()
+            .position(|unit| *unit == 0)
+            .unwrap_or(buffer.len());
+        String::from_utf16_lossy(&buffer[..length])
     }
 
     fn is_counted(row: &MIB_IF_ROW2) -> bool {

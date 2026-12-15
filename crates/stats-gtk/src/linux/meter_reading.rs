@@ -34,7 +34,7 @@ impl MeterReading for MemorySummary {
     }
 
     fn detail_values(&self) -> [&str; 2] {
-        [self.used_text(), self.available_text()]
+        [self.used_text(), self.pressure_text()]
     }
 }
 
@@ -48,7 +48,7 @@ impl MeterReading for NetworkSummary {
     }
 
     fn detail_values(&self) -> [&str; 2] {
-        [self.download_text(), self.upload_text()]
+        [self.interface_text(), self.activity_text()]
     }
 }
 

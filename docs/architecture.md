@@ -40,12 +40,15 @@ Each layer depends only on the layers below it.
 9. GPU: use percent, memory in use and the highest use this session, refreshed every second; a computer that reports no GPU use says so (the test VMs do). Menu bar items keep a fixed name, so their order stays the same. (Done.)
 10. Device batteries: a list of connected devices that report a battery, read every 30 seconds. The Windows window now scrolls and never grows past the screen. (Done.)
 11. a. History graphs: each meter keeps its last 60 readings (one minute) in `FractionHistory` and draws them as a filled area under its bar. (Done.)
-    b. Per-core CPU, memory pressure and the network interface name.
+    b. Memory pressure and the network interface name: Memory shows Used and Pressure, Network shows Interface (the connection that moved the most data) and Download / upload. (Done.)
+    b2. Per-core CPU bars.
     c. Settings: launch at login, menu bar display style, item order, flash on large changes.
 12. macOS widgets.
 13. Accessibility, localization, energy checks, signing and packaging.
 
 ## Known platform limits
+
+- Memory pressure comes from `kern.memorystatus_vm_pressure_level` on macOS and from `/proc/pressure/memory` (some avg10: 10% or more is Warning, 30% or more is Critical) on Linux. Windows has no such value, so Stats judges it from available memory (under 20% is Warning, under 10% is Critical); Linux does the same when the pressure file is missing.
 
 - Device batteries on macOS come only from devices that publish `BatteryPercent` (mostly Apple keyboards, mice and trackpads). Other Bluetooth LE devices, such as a Satechi mouse, would need CoreBluetooth and a Bluetooth permission prompt; Stats does not do that.
 - On Linux, device batteries come from the kernel's power supply list (HID devices with `scope` Device). BlueZ battery levels over D-Bus are not read.

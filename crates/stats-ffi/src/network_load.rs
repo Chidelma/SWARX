@@ -5,6 +5,8 @@ pub struct NetworkLoad {
     pub headline_text: String,
     pub download_text: String,
     pub upload_text: String,
+    pub activity_text: String,
+    pub interface_text: String,
     pub fraction: f64,
 }
 
@@ -14,6 +16,8 @@ impl From<NetworkSummary> for NetworkLoad {
             headline_text: summary.headline_text().to_owned(),
             download_text: summary.download_text().to_owned(),
             upload_text: summary.upload_text().to_owned(),
+            activity_text: summary.activity_text().to_owned(),
+            interface_text: summary.interface_text().to_owned(),
             fraction: summary.fraction(),
         }
     }

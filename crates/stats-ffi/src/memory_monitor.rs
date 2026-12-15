@@ -1,13 +1,12 @@
 use std::sync::Arc;
 
-use stats_core::MemorySummary;
-use stats_probe::MemoryReader;
+use stats_core::MemoryMeter;
 
 use crate::{BridgeError, MemoryLoad};
 
 #[derive(Debug, Default, uniffi::Object)]
 pub struct MemoryMonitor {
-    reader: MemoryReader,
+    meter: MemoryMeter,
 }
 
 #[uniffi::export]
@@ -19,7 +18,6 @@ impl MemoryMonitor {
     }
 
     pub fn read_load(&self) -> Result<MemoryLoad, BridgeError> {
-        let info = self.reader.read()?;
-        Ok(MemoryLoad::from(MemorySummary::from_info(&info)))
+        Ok(MemoryLoad::from(self.meter.read()?))
     }
 }

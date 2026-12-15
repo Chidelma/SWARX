@@ -1,7 +1,8 @@
 use stats_core::{
-    BatteryMeter, CpuMeter, DeviceBatteryMeter, DiskMeter, GpuMeter, MemorySummary, NetworkMeter,
+    BatteryMeter, CpuMeter, DeviceBatteryMeter, DiskMeter, GpuMeter, MemoryMeter, MemorySummary,
+    NetworkMeter,
 };
-use stats_probe::{MemoryReader, ProbeError};
+use stats_probe::ProbeError;
 
 use crate::linux::{MeterReadings, ReadingState};
 
@@ -39,7 +40,6 @@ impl LiveMeters {
     }
 
     fn read_memory() -> Result<MemorySummary, ProbeError> {
-        let info = MemoryReader.read()?;
-        Ok(MemorySummary::from_info(&info))
+        MemoryMeter.read()
     }
 }

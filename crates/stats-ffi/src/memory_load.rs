@@ -6,6 +6,7 @@ pub struct MemoryLoad {
     pub used_text: String,
     pub available_text: String,
     pub total_text: String,
+    pub pressure_text: String,
     pub fraction: f64,
 }
 
@@ -16,6 +17,7 @@ impl From<MemorySummary> for MemoryLoad {
             used_text: summary.used_text().to_owned(),
             available_text: summary.available_text().to_owned(),
             total_text: summary.total_text().to_owned(),
+            pressure_text: summary.pressure_text().to_owned(),
             fraction: summary.fraction(),
         }
     }

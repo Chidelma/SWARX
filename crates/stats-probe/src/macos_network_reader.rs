@@ -1,6 +1,7 @@
+use std::ffi::CStr;
 use std::ptr;
 
-use crate::{NetworkCounters, ProbeError};
+use crate::{InterfaceCounters, NetworkCounters, ProbeError};
 
 pub(crate) struct MacosNetworkReader;
 
@@ -8,9 +9,9 @@ impl MacosNetworkReader {
     const NAME: &'static str = "NET_RT_IFLIST2";
     const SUCCESS: i32 = 0;
 
-    pub(crate) fn read() -> Result<NetworkCounters, ProbeError> {
+    pub(crate) fn read() -> Result<Vec<InterfaceCounters>, ProbeError> {
         let buffer = Self::read_interface_list()?;
-        Ok(Self::sum_messages(&buffer))
+        Ok(Self::collect_interfaces(&buffer))
     }
 
     fn management_base() -> [libc::c_int; 6] {
@@ -52,14 +53,14 @@ impl MacosNetworkReader {
         Err(ProbeError::last_system_error(Self::NAME))
     }
 
-    fn sum_messages(buffer: &[u8]) -> NetworkCounters {
-        let mut total = NetworkCounters::default();
+    fn collect_interfaces(buffer: &[u8]) -> Vec<InterfaceCounters> {
+        let mut interfaces = Vec::new();
         let mut offset = 0;
         while let Some(length) = Self::message_length(buffer, offset) {
-            total = total.plus(Self::message_counters(&buffer[offset..offset + length]));
+            interfaces.extend(Self::message_interface(&buffer[offset..offset + length]));
             offset += length;
         }
-        total
+        interfaces
     }
 
     fn message_length(buffer: &[u8], offset: usize) -> Option<usize> {
@@ -69,12 +70,26 @@ impl MacosNetworkReader {
         (length > 0 && offset + length <= buffer.len()).then_some(length)
     }
 
-    fn message_counters(message: &[u8]) -> NetworkCounters {
+    fn message_interface(message: &[u8]) -> Option<InterfaceCounters> {
         Self::read_interface_message(message)
             .filter(Self::is_counted)
-            .map_or_else(NetworkCounters::default, |header| {
-                NetworkCounters::new(header.ifm_data.ifi_ibytes, header.ifm_data.ifi_obytes)
+            .map(|header| {
+                InterfaceCounters::new(
+                    Self::interface_name(header.ifm_index),
+                    NetworkCounters::new(header.ifm_data.ifi_ibytes, header.ifm_data.ifi_obytes),
+                )
             })
+    }
+
+    fn interface_name(index: u16) -> String {
+        let mut buffer = [0 as libc::c_char; libc::IF_NAMESIZE];
+        let name = unsafe { libc::if_indextoname(u32::from(index), buffer.as_mut_ptr()) };
+        if name.is_null() {
+            return index.to_string();
+        }
+        unsafe { CStr::from_ptr(name) }
+            .to_string_lossy()
+            .into_owned()
     }
 
     fn read_interface_message(message: &[u8]) -> Option<libc::if_msghdr2> {

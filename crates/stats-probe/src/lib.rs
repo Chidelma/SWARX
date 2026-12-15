@@ -15,6 +15,7 @@ mod gpu_reader;
 mod gpu_usage;
 mod host_info;
 mod host_reader;
+mod interface_counters;
 #[cfg(target_os = "linux")]
 mod linux_battery_reader;
 #[cfg(target_os = "linux")]
@@ -53,11 +54,13 @@ mod macos_network_reader;
 mod macos_sysctl;
 mod meminfo_parser;
 mod memory_info;
+mod memory_pressure;
 mod memory_reader;
 mod net_dev_parser;
 mod network_counters;
 mod network_reader;
 mod power_supply_parser;
+mod pressure_stall_parser;
 mod probe_error;
 mod proc_stat_parser;
 #[cfg(target_os = "windows")]
@@ -98,12 +101,15 @@ pub use gpu_reader::GpuReader;
 pub use gpu_usage::GpuUsage;
 pub use host_info::HostInfo;
 pub use host_reader::HostReader;
+pub use interface_counters::InterfaceCounters;
 pub use meminfo_parser::MeminfoParser;
 pub use memory_info::MemoryInfo;
+pub use memory_pressure::MemoryPressure;
 pub use memory_reader::MemoryReader;
 pub use net_dev_parser::NetDevParser;
 pub use network_counters::NetworkCounters;
 pub use network_reader::NetworkReader;
 pub use power_supply_parser::PowerSupplyParser;
+pub use pressure_stall_parser::PressureStallParser;
 pub use probe_error::ProbeError;
 pub use proc_stat_parser::ProcStatParser;

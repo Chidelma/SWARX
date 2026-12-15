@@ -89,7 +89,7 @@ public sealed class ReadingModelTests
         var model = new ReadingModel(() => MeterPresentation.FromNetwork(monitor.ReadLoad()));
         model.Refresh();
         Assert.IsTrue(model.Presentation.ShowsDetails);
-        StringAssert.EndsWith(model.Presentation.FirstDetail, "B/s");
+        StringAssert.EndsWith(model.Presentation.SecondDetail, "B/s");
     }
 
     [TestMethod]

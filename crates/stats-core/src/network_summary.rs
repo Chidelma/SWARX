@@ -5,12 +5,15 @@ pub struct NetworkSummary {
     headline_text: String,
     download_text: String,
     upload_text: String,
+    activity_text: String,
+    interface_text: String,
     fraction: f64,
 }
 
 impl NetworkSummary {
     const DOWN_ARROW: char = '\u{2193}';
     const UP_ARROW: char = '\u{2191}';
+    const UNKNOWN_TEXT: &'static str = "--";
 
     #[must_use]
     pub fn from_rates(rates: NetworkRates) -> Self {
@@ -22,6 +25,8 @@ impl NetworkSummary {
                 Self::DOWN_ARROW,
                 Self::UP_ARROW
             ),
+            activity_text: format!("{download_text} / {upload_text}"),
+            interface_text: Self::UNKNOWN_TEXT.to_owned(),
             download_text,
             upload_text,
             fraction: PercentFormatter::clamp(
@@ -43,6 +48,24 @@ impl NetworkSummary {
     #[must_use]
     pub fn upload_text(&self) -> &str {
         &self.upload_text
+    }
+
+    #[must_use]
+    pub fn activity_text(&self) -> &str {
+        &self.activity_text
+    }
+
+    #[must_use]
+    pub fn interface_text(&self) -> &str {
+        &self.interface_text
+    }
+
+    #[must_use]
+    pub fn with_interface(self, name: Option<&str>) -> Self {
+        Self {
+            interface_text: name.unwrap_or(Self::UNKNOWN_TEXT).to_owned(),
+            ..self
+        }
     }
 
     #[must_use]

@@ -15,10 +15,10 @@ public sealed class MeterPresentationTests
     }
 
     [TestMethod]
-    public void MemoryDetailsAreUsedThenAvailable()
+    public void MemoryDetailsAreUsedThenPressure()
     {
-        var presentation = MeterPresentation.FromMemory(new MemoryLoad("75%", "12 GB", "4 GB", "16 GB", 0.75));
-        Assert.AreEqual(new MeterPresentation("75%", "12 GB", "4 GB", 0.75, string.Empty), presentation);
+        var presentation = MeterPresentation.FromMemory(new MemoryLoad("75%", "12 GB", "4 GB", "16 GB", "Normal", 0.75));
+        Assert.AreEqual(new MeterPresentation("75%", "12 GB", "Normal", 0.75, string.Empty), presentation);
     }
 
     [TestMethod]
@@ -76,9 +76,9 @@ public sealed class MeterPresentationTests
     }
 
     [TestMethod]
-    public void NetworkDetailsAreDownloadThenUpload()
+    public void NetworkDetailsAreInterfaceThenActivity()
     {
-        var presentation = MeterPresentation.FromNetwork(new NetworkLoad("in out", "2.0 KB/s", "512 B/s", 0.5));
-        Assert.AreEqual(new MeterPresentation("in out", "2.0 KB/s", "512 B/s", 0.5, string.Empty), presentation);
+        var presentation = MeterPresentation.FromNetwork(new NetworkLoad("in out", "2.0 KB/s", "512 B/s", "2.0 KB/s / 512 B/s", "Ethernet", 0.5));
+        Assert.AreEqual(new MeterPresentation("in out", "Ethernet", "2.0 KB/s / 512 B/s", 0.5, string.Empty), presentation);
     }
 }

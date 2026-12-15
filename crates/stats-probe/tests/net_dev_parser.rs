@@ -37,3 +37,20 @@ fn reports_counters_that_are_not_numbers() {
         "the system value /proc/net/dev is not valid: the counters of eth0 are not valid"
     );
 }
+
+#[test]
+fn lists_each_interface_except_loopback() {
+    let text = "Inter-|   Receive\n face |bytes\n    lo: 100 0 0 0 0 0 0 0 100 0 0 0 0 0 0 0\n  eth0: 300 0 0 0 0 0 0 0 200 0 0 0 0 0 0 0\n  wlan0: 10 0 0 0 0 0 0 0 20 0 0 0 0 0 0 0\n";
+    let interfaces =
+        stats_probe::NetDevParser::parse_interfaces(text).expect("the text should parse");
+    let names: Vec<&str> = interfaces
+        .iter()
+        .map(stats_probe::InterfaceCounters::name)
+        .collect();
+    assert_eq!(names, vec!["eth0", "wlan0"]);
+    assert_eq!(
+        stats_probe::InterfaceCounters::busiest(&interfaces)
+            .map(stats_probe::InterfaceCounters::name),
+        Some("eth0")
+    );
+}

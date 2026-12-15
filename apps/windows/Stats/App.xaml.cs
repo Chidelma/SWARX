@@ -44,8 +44,8 @@ public partial class App : Application
         [
             new("CPU", "User", "System", new ReadingModel(() => MeterPresentation.FromCpu(cpuMonitor.ReadLoad()))),
             new("GPU", "Memory in use", "Highest this session", new ReadingModel(() => MeterPresentation.FromGpu(gpuMonitor.ReadLoad()))),
-            new("Memory", "Used", "Available", new ReadingModel(() => MeterPresentation.FromMemory(memoryMonitor.ReadLoad()))),
-            new("Network", "Download", "Upload", new ReadingModel(() => MeterPresentation.FromNetwork(networkMonitor.ReadLoad()))),
+            new("Memory", "Used", "Pressure", new ReadingModel(() => MeterPresentation.FromMemory(memoryMonitor.ReadLoad()))),
+            new("Network", "Interface", "Download / upload", new ReadingModel(() => MeterPresentation.FromNetwork(networkMonitor.ReadLoad()))),
             new("Disk", "Free", "Read / write", new ReadingModel(() => MeterPresentation.FromDisk(diskMonitor.ReadLoad()))),
             new("Battery", "State", "Time remaining", new ReadingModel(() => MeterPresentation.FromBattery(batteryMonitor.ReadLoad()))),
         ]);

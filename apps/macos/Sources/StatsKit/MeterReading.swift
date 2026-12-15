@@ -22,13 +22,13 @@ extension MemoryLoad: MeterReading {
     }
 
     public var detailValues: [String] {
-        [usedText, availableText]
+        [usedText, pressureText]
     }
 }
 
 extension NetworkLoad: MeterReading {
     public var detailValues: [String] {
-        [downloadText, uploadText]
+        [interfaceText, activityText]
     }
 }
 

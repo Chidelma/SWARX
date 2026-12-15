@@ -19,10 +19,10 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
         new(load.PercentText, load.UserText, load.SystemText, load.Fraction, string.Empty);
 
     public static MeterPresentation FromMemory(MemoryLoad load) =>
-        new(load.PercentText, load.UsedText, load.AvailableText, load.Fraction, string.Empty);
+        new(load.PercentText, load.UsedText, load.PressureText, load.Fraction, string.Empty);
 
     public static MeterPresentation FromNetwork(NetworkLoad load) =>
-        new(load.HeadlineText, load.DownloadText, load.UploadText, load.Fraction, string.Empty);
+        new(load.HeadlineText, load.InterfaceText, load.ActivityText, load.Fraction, string.Empty);
 
     public static MeterPresentation FromDisk(DiskLoad load) =>
         new(load.PercentText, load.FreeText, load.ActivityText, load.Fraction, string.Empty);

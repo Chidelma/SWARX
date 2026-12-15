@@ -105,9 +105,11 @@ struct ReadingModelTests {
         #expect(load.headlineText == "75%")
     }
 
-    @Test func listsNetworkDetailsAsDownloadThenUpload() {
-        let load = NetworkLoad(headlineText: "in out", downloadText: "2.0 KB/s", uploadText: "512 B/s", fraction: 0.5)
-        #expect(load.detailValues == ["2.0 KB/s", "512 B/s"])
+    @Test func listsNetworkDetailsAsInterfaceThenActivity() {
+        let load = NetworkLoad(
+            headlineText: "in out", downloadText: "2.0 KB/s", uploadText: "512 B/s",
+            activityText: "2.0 KB/s / 512 B/s", interfaceText: "en0", fraction: 0.5)
+        #expect(load.detailValues == ["en0", "2.0 KB/s / 512 B/s"])
         #expect(load.headlineText == "in out")
     }
 
@@ -115,9 +117,10 @@ struct ReadingModelTests {
         #expect(Self.load.detailValues == ["30%", "12%"])
     }
 
-    @Test func listsMemoryDetailsAsUsedThenAvailable() {
+    @Test func listsMemoryDetailsAsUsedThenPressure() {
         let load = MemoryLoad(
-            percentText: "75%", usedText: "12 GB", availableText: "4 GB", totalText: "16 GB", fraction: 0.75)
-        #expect(load.detailValues == ["12 GB", "4 GB"])
+            percentText: "75%", usedText: "12 GB", availableText: "4 GB", totalText: "16 GB",
+            pressureText: "Normal", fraction: 0.75)
+        #expect(load.detailValues == ["12 GB", "Normal"])
     }
 }

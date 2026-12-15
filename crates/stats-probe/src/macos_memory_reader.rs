@@ -1,3 +1,5 @@
+use std::ffi::CStr;
+
 use mach2::kern_return::{KERN_SUCCESS, kern_return_t};
 use mach2::mach_init::mach_host_self;
 use mach2::mach_port::mach_port_deallocate;
@@ -6,13 +8,17 @@ use mach2::traps::mach_task_self;
 
 use crate::macos_host_reader::MacosHostReader;
 use crate::macos_sysctl::MacosSysctl;
-use crate::{MemoryInfo, ProbeError};
+use crate::{MemoryInfo, MemoryPressure, ProbeError};
 
 pub(crate) struct MacosMemoryReader;
 
 impl MacosMemoryReader {
     const NAME: &'static str = "host_statistics64";
     const PAGE_SIZE_NAME: &'static str = "_SC_PAGESIZE";
+    const PRESSURE_NAME: &'static CStr = c"kern.memorystatus_vm_pressure_level";
+    const NORMAL_LEVEL: u32 = 1;
+    const WARNING_LEVEL: u32 = 2;
+    const CRITICAL_LEVEL: u32 = 4;
 
     pub(crate) fn read() -> Result<MemoryInfo, ProbeError> {
         let total = MacosSysctl::read_u64(MacosHostReader::MEMORY_NAME)?;
@@ -22,6 +28,20 @@ impl MacosMemoryReader {
         Self::release(host);
         let used = Self::used_pages(&statistics?).saturating_mul(page_size);
         Ok(MemoryInfo::new(total, total.saturating_sub(used)))
+    }
+
+    pub(crate) fn read_pressure() -> Result<Option<MemoryPressure>, ProbeError> {
+        let level = MacosSysctl::read_u32(Self::PRESSURE_NAME)?;
+        Ok(Self::pressure_for(level))
+    }
+
+    const fn pressure_for(level: u32) -> Option<MemoryPressure> {
+        match level {
+            Self::NORMAL_LEVEL => Some(MemoryPressure::Normal),
+            Self::WARNING_LEVEL => Some(MemoryPressure::Warning),
+            Self::CRITICAL_LEVEL => Some(MemoryPressure::Critical),
+            _ => None,
+        }
     }
 
     fn page_size() -> Result<u64, ProbeError> {

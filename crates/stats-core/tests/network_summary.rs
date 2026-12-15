@@ -14,3 +14,21 @@ fn shows_an_empty_bar_before_any_traffic() {
     let summary = NetworkSummary::from_rates(NetworkRates::default());
     assert!(summary.fraction().abs() < f64::EPSILON);
 }
+
+#[test]
+fn shows_download_and_upload_together_and_the_interface_name() {
+    let summary = stats_core::NetworkSummary::from_rates(stats_core::NetworkRates::new(
+        1536.0, 512.0, 2048.0,
+    ))
+    .with_interface(Some("en0"));
+    assert_eq!(summary.activity_text(), "1.5 KB/s / 512 B/s");
+    assert_eq!(summary.interface_text(), "en0");
+}
+
+#[test]
+fn shows_dashes_when_no_interface_is_known() {
+    let summary =
+        stats_core::NetworkSummary::from_rates(stats_core::NetworkRates::new(0.0, 0.0, 1.0))
+            .with_interface(None);
+    assert_eq!(summary.interface_text(), "--");
+}
