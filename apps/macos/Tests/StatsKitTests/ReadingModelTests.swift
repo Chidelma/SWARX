@@ -40,6 +40,19 @@ struct ReadingModelTests {
         #expect(model.menuBarText.hasSuffix("%"))
     }
 
+    @Test func readsTheNetworkLoadOfThisComputer() {
+        let monitor = NetworkMonitor()
+        let model = ReadingModel(read: monitor.readLoad)
+        model.refresh()
+        #expect(model.menuBarText.contains("B/s"))
+    }
+
+    @Test func listsNetworkDetailsAsDownloadThenUpload() {
+        let load = NetworkLoad(headlineText: "in out", downloadText: "2.0 KB/s", uploadText: "512 B/s", fraction: 0.5)
+        #expect(load.detailValues == ["2.0 KB/s", "512 B/s"])
+        #expect(load.headlineText == "in out")
+    }
+
     @Test func listsCpuDetailsAsUserThenSystem() {
         #expect(Self.load.detailValues == ["30%", "12%"])
     }

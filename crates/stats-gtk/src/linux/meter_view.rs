@@ -6,7 +6,7 @@ use crate::linux::{MeterReading, ReadingState};
 #[derive(Clone, Debug)]
 pub struct MeterView {
     root: gtk::Box,
-    percent: Label,
+    headline: Label,
     bar: LevelBar,
     details: [Label; 2],
     message: Label,
@@ -34,7 +34,7 @@ impl MeterView {
     }
 
     pub fn update<T: MeterReading>(&self, state: &ReadingState<T>) {
-        self.percent.set_label(&state.percent_text());
+        self.headline.set_label(&state.headline_text());
         self.show(state);
     }
 
@@ -65,7 +65,7 @@ impl MeterView {
     fn create() -> Self {
         Self {
             root: gtk::Box::new(Orientation::Vertical, Self::SPACING),
-            percent: Self::value_label(),
+            headline: Self::value_label(),
             bar: LevelBar::builder().min_value(0.0).max_value(1.0).build(),
             details: [Self::value_label(), Self::value_label()],
             message: Label::builder().halign(Align::Start).wrap(true).build(),
@@ -88,7 +88,7 @@ impl MeterView {
             .build();
         title.add_css_class(Self::TITLE_STYLE);
         row.append(&title);
-        row.append(&self.percent);
+        row.append(&self.headline);
         row
     }
 

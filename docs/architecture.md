@@ -21,7 +21,7 @@ Each layer depends only on the layers below it.
 | CPU | `host_statistics` (`HOST_CPU_LOAD_INFO`); per core later: `host_processor_info` | `/proc/stat` | `GetSystemTimes`; per core later: `NtQuerySystemInformation` |
 | Memory | `host_statistics64` (used = app + wired + compressed pages); pressure later | `/proc/meminfo` (`MemAvailable`); pressure later: `/proc/pressure/memory` | `GlobalMemoryStatusEx` (`ullAvailPhys`) |
 | Disk | `statfs`, IOKit block storage statistics | `statvfs`, `/proc/diskstats` | `GetDiskFreeSpaceExW`, `IOCTL_DISK_PERFORMANCE` |
-| Network | `sysctl NET_RT_IFLIST2`, SystemConfiguration | `/proc/net/dev`, netlink | `GetIfTable2` |
+| Network | `sysctl NET_RT_IFLIST2` (64-bit byte counters, loopback skipped) | `/proc/net/dev` (`lo` skipped) | `GetIfTable2` (hardware interfaces only) |
 | Battery | IOKit power sources, `AppleSmartBattery` | `/sys/class/power_supply` | `GetSystemPowerStatus`, battery IOCTLs |
 | GPU | IOKit `IOAccelerator` statistics | `/sys/class/drm` (vendor files) | PDH `GPU Engine` counters |
 | Bluetooth batteries | I/O Registry `BatteryPercent` | BlueZ `org.bluez.Battery1` over D-Bus | WinRT Bluetooth LE battery service |
@@ -34,7 +34,7 @@ Each layer depends only on the layers below it.
 3. Windows shell: WinUI 3 notification area icon and window with host information. (Done.)
 4. CPU from end to end on all three systems: total use with user and system shares, refreshed every second. (Done. Per-core use and a history graph come with slice 11.)
 5. Memory: percent used, used and available memory, refreshed every second. (Done. Memory pressure comes with slice 11.)
-6. Network.
+6. Network: download and upload speed over all interfaces, refreshed every second. (Done. The interface name and addresses come with slice 11.)
 7. Disk.
 8. Battery.
 9. GPU.

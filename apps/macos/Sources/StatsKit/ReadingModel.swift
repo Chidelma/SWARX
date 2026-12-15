@@ -29,7 +29,7 @@ public final class ReadingModel<Value: MeterReading> {
     private static func menuBarText(for state: ReadingState<Value>) -> String {
         switch state {
         case .loaded(let value):
-            return value.percentText
+            return value.headlineText
         case .waiting, .failed:
             return "--"
         }

@@ -25,7 +25,7 @@ public sealed class TrayIconController : IDisposable
     {
         var icon = new TaskbarIcon
         {
-            ToolTipText = StatusText.ToolTip(MeterPresentation.Waiting, MeterPresentation.Waiting),
+            ToolTipText = StatusText.ToolTip(MeterPresentation.Waiting, MeterPresentation.Waiting, MeterPresentation.Waiting),
             IconSource = CreateIconSource(MeterPresentation.Waiting.IconText),
             ContextMenuMode = ContextMenuMode.PopupMenu,
             NoLeftClickDelay = true,
@@ -36,9 +36,9 @@ public sealed class TrayIconController : IDisposable
         return new TrayIconController(icon);
     }
 
-    public void ShowStatus(MeterPresentation cpu, MeterPresentation memory)
+    public void ShowStatus(MeterPresentation cpu, MeterPresentation memory, MeterPresentation network)
     {
-        icon.ToolTipText = StatusText.ToolTip(cpu, memory);
+        icon.ToolTipText = StatusText.ToolTip(cpu, memory, network);
         ReplaceIconText(cpu.IconText);
     }
 

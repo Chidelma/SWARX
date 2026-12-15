@@ -53,6 +53,16 @@ public sealed class ReadingModelTests
     }
 
     [TestMethod]
+    public void ReadsTheNetworkLoadOfThisComputer()
+    {
+        using var monitor = new NetworkMonitor();
+        var model = new ReadingModel(() => MeterPresentation.FromNetwork(monitor.ReadLoad()));
+        model.Refresh();
+        Assert.IsTrue(model.Presentation.ShowsDetails);
+        StringAssert.EndsWith(model.Presentation.FirstDetail, "B/s");
+    }
+
+    [TestMethod]
     public void ReadsTheMemoryLoadOfThisComputer()
     {
         using var monitor = new MemoryMonitor();

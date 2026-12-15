@@ -1,18 +1,18 @@
 #![cfg(target_os = "linux")]
 
-use stats_core::{CpuSummary, CpuUsage, MemorySummary};
+use stats_core::{CpuSummary, CpuUsage, MemorySummary, NetworkRates, NetworkSummary};
 use stats_gtk::{MeterReading, ReadingState};
 use stats_probe::{MemoryInfo, ProbeError};
 
 #[test]
-fn a_reading_shows_its_percent() {
+fn a_reading_shows_its_headline() {
     let state = ReadingState::from_result(Ok(CpuSummary::from_usage(CpuUsage::new(0.25, 0.12))));
-    assert_eq!(state.percent_text(), "37%");
+    assert_eq!(state.headline_text(), "37%");
 }
 
 #[test]
 fn waiting_shows_dashes() {
-    assert_eq!(ReadingState::<CpuSummary>::Waiting.percent_text(), "--");
+    assert_eq!(ReadingState::<CpuSummary>::Waiting.headline_text(), "--");
 }
 
 #[test]
@@ -23,7 +23,7 @@ fn a_failure_keeps_its_message() {
         state,
         ReadingState::Failed("the system value /proc/meminfo is not valid: empty".to_owned())
     );
-    assert_eq!(state.percent_text(), "unavailable");
+    assert_eq!(state.headline_text(), "unavailable");
 }
 
 #[test]
@@ -37,4 +37,17 @@ fn memory_details_are_used_then_available() {
     let summary = MemorySummary::from_info(&MemoryInfo::new(4_294_967_296, 1_073_741_824));
     assert_eq!(MeterReading::detail_values(&summary), ["3 GB", "1 GB"]);
     assert!((MeterReading::fraction(&summary) - 0.75).abs() < f64::EPSILON);
+}
+
+#[test]
+fn network_details_are_download_then_upload() {
+    let summary = NetworkSummary::from_rates(NetworkRates::new(2048.0, 512.0, 2560.0));
+    assert_eq!(
+        MeterReading::detail_values(&summary),
+        ["2.0 KB/s", "512 B/s"]
+    );
+    assert_eq!(
+        ReadingState::Loaded(summary).headline_text(),
+        "\u{2193}2.0 KB/s \u{2191}512 B/s"
+    );
 }

@@ -29,6 +29,8 @@
         <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
         <Border x:Name="MemoryHost" />
         <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+        <Border x:Name="NetworkHost" />
+        <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
         <Button HorizontalAlignment="Right" Click="OnQuitClicked" Content="Quit Stats" />
     </StackPanel>
 </Window>

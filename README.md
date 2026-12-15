@@ -14,11 +14,12 @@ See [docs/architecture.md](docs/architecture.md) for the layers and the plan.
 - The computer's model, processor cores and memory.
 - CPU use, refreshed every second: the total, and the user and system shares.
 - Memory use, refreshed every second: the percent used, used memory and available memory.
+- Network speed, refreshed every second: download and upload, over all interfaces except loopback. The bar compares the current speed with the highest speed seen since the app started.
 - Where the numbers appear:
-  - macOS: one menu bar item for CPU and one for memory, each with its percent.
-  - Windows: the CPU number inside the notification area icon; CPU and memory in its tooltip.
-  - Linux: CPU and memory in the tray icon's tooltip.
-  - Every window has a CPU section and a memory section, each with a bar.
+  - macOS: one menu bar item each for CPU, memory and network.
+  - Windows: the CPU number inside the notification area icon; CPU, memory and network in its tooltip.
+  - Linux: CPU, memory and network in the tray icon's tooltip.
+  - Every window has a section with a bar for each meter.
 
 ## Build and test the Rust layer
 

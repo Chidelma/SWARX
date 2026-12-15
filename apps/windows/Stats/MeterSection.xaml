@@ -9,7 +9,7 @@
                 <ColumnDefinition Width="Auto" />
             </Grid.ColumnDefinitions>
             <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind Title}" />
-            <TextBlock Grid.Column="1" HorizontalAlignment="Right" Text="{x:Bind Model.Presentation.PercentText, Mode=OneWay}" />
+            <TextBlock Grid.Column="1" HorizontalAlignment="Right" Text="{x:Bind Model.Presentation.HeadlineText, Mode=OneWay}" />
         </Grid>
         <ProgressBar
             AutomationProperties.Name="{x:Bind BarName}"

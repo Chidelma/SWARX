@@ -19,8 +19,8 @@ impl<T: MeterReading> ReadingState<T> {
     }
 
     #[must_use]
-    pub fn percent_text(&self) -> String {
-        self.describe_percent()
+    pub fn headline_text(&self) -> String {
+        self.describe_headline()
     }
 
     fn classify(result: Result<T, ProbeError>) -> Self {
@@ -30,10 +30,10 @@ impl<T: MeterReading> ReadingState<T> {
         }
     }
 
-    fn describe_percent(&self) -> String {
+    fn describe_headline(&self) -> String {
         match self {
             Self::Waiting => Self::WAITING_TEXT.to_owned(),
-            Self::Loaded(reading) => reading.percent_text().to_owned(),
+            Self::Loaded(reading) => reading.headline_text().to_owned(),
             Self::Failed(_) => Self::FAILED_TEXT.to_owned(),
         }
     }

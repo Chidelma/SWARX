@@ -5,6 +5,8 @@ mod host_overview;
 mod host_service;
 mod memory_load;
 mod memory_monitor;
+mod network_load;
+mod network_monitor;
 
 pub use bridge_error::BridgeError;
 pub use cpu_load::CpuLoad;
@@ -13,5 +15,7 @@ pub use host_overview::HostOverview;
 pub use host_service::HostService;
 pub use memory_load::MemoryLoad;
 pub use memory_monitor::MemoryMonitor;
+pub use network_load::NetworkLoad;
+pub use network_monitor::NetworkMonitor;
 
 uniffi::setup_scaffolding!();

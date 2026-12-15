@@ -1,7 +1,7 @@
-use stats_core::{CpuSummary, MemorySummary};
+use stats_core::{CpuSummary, MemorySummary, NetworkSummary};
 
 pub trait MeterReading {
-    fn percent_text(&self) -> &str;
+    fn headline_text(&self) -> &str;
 
     fn fraction(&self) -> f64;
 
@@ -9,7 +9,7 @@ pub trait MeterReading {
 }
 
 impl MeterReading for CpuSummary {
-    fn percent_text(&self) -> &str {
+    fn headline_text(&self) -> &str {
         self.percent_text()
     }
 
@@ -23,7 +23,7 @@ impl MeterReading for CpuSummary {
 }
 
 impl MeterReading for MemorySummary {
-    fn percent_text(&self) -> &str {
+    fn headline_text(&self) -> &str {
         self.percent_text()
     }
 
@@ -33,5 +33,19 @@ impl MeterReading for MemorySummary {
 
     fn detail_values(&self) -> [&str; 2] {
         [self.used_text(), self.available_text()]
+    }
+}
+
+impl MeterReading for NetworkSummary {
+    fn headline_text(&self) -> &str {
+        self.headline_text()
+    }
+
+    fn fraction(&self) -> f64 {
+        self.fraction()
+    }
+
+    fn detail_values(&self) -> [&str; 2] {
+        [self.download_text(), self.upload_text()]
     }
 }

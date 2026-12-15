@@ -37,7 +37,7 @@ struct MeterSectionView<Value: MeterReading>: View {
         VStack(alignment: .leading, spacing: Self.spacing) {
             ProgressView(value: value.fraction)
                 .accessibilityLabel("\(title) use")
-                .accessibilityValue(value.percentText)
+                .accessibilityValue(value.headlineText)
             ForEach(Array(zip(detailNames, value.detailValues)), id: \.0) { name, detail in
                 LabeledContent(name, value: detail)
                     .monospacedDigit()

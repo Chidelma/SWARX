@@ -2,7 +2,7 @@ use async_channel::Sender;
 use ksni::menu::StandardItem;
 use ksni::{Category, MenuItem, ToolTip, Tray};
 
-use stats_core::{CpuSummary, MemorySummary};
+use stats_core::{CpuSummary, MemorySummary, NetworkSummary};
 
 use crate::linux::{ReadingState, TrayEvent};
 
@@ -18,7 +18,7 @@ impl StatsTray {
     const ICON_NAME: &'static str = "utilities-system-monitor";
     const TOGGLE_LABEL: &'static str = "Show or Hide Details";
     const QUIT_LABEL: &'static str = "Quit Stats";
-    const WAITING_STATUS_TEXT: &'static str = "CPU --, Memory --";
+    const WAITING_STATUS_TEXT: &'static str = "CPU --, Memory --, Network --";
 
     #[must_use]
     pub fn new(sender: Sender<TrayEvent>) -> Self {
@@ -36,11 +36,13 @@ impl StatsTray {
     pub fn status_text(
         cpu: &ReadingState<CpuSummary>,
         memory: &ReadingState<MemorySummary>,
+        network: &ReadingState<NetworkSummary>,
     ) -> String {
         format!(
-            "CPU {}, Memory {}",
-            cpu.percent_text(),
-            memory.percent_text()
+            "CPU {}, Memory {}, Network {}",
+            cpu.headline_text(),
+            memory.headline_text(),
+            network.headline_text()
         )
     }
 

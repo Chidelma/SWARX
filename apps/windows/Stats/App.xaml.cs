@@ -24,20 +24,23 @@ public partial class App : Application
         using var service = new HostService();
         var cpuMonitor = new CpuMonitor();
         var memoryMonitor = new MemoryMonitor();
+        var networkMonitor = new NetworkMonitor();
         var cpu = new ReadingModel(() => MeterPresentation.FromCpu(cpuMonitor.ReadLoad()));
         var memory = new ReadingModel(() => MeterPresentation.FromMemory(memoryMonitor.ReadLoad()));
-        window = new OverviewWindow(new OverviewLoader(service).Load(), cpu, memory);
+        var network = new ReadingModel(() => MeterPresentation.FromNetwork(networkMonitor.ReadLoad()));
+        window = new OverviewWindow(new OverviewLoader(service).Load(), cpu, memory, network);
         Tray = StartTray(window);
-        Timer = new MeterRefreshTimer(() => Refresh(cpu, memory));
+        Timer = new MeterRefreshTimer(() => Refresh(cpu, memory, network));
         Timer.Start();
         window.ShowOverview();
     }
 
-    private void Refresh(ReadingModel cpu, ReadingModel memory)
+    private void Refresh(ReadingModel cpu, ReadingModel memory, ReadingModel network)
     {
         cpu.Refresh();
         memory.Refresh();
-        Tray?.ShowStatus(cpu.Presentation, memory.Presentation);
+        network.Refresh();
+        Tray?.ShowStatus(cpu.Presentation, memory.Presentation, network.Presentation);
     }
 
     private static TrayIconController? StartTray(OverviewWindow window)

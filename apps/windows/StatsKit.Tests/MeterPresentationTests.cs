@@ -40,6 +40,15 @@ public sealed class MeterPresentationTests
     public void TheToolTipNamesEachMeter()
     {
         var cpu = MeterPresentation.FromCpu(new CpuLoad("37%", "25%", "12%", 0.37));
-        Assert.AreEqual("Stats - CPU 37% - Memory --", StatusText.ToolTip(cpu, MeterPresentation.Waiting));
+        Assert.AreEqual(
+            "Stats - CPU 37% - Memory -- - Network --",
+            StatusText.ToolTip(cpu, MeterPresentation.Waiting, MeterPresentation.Waiting));
+    }
+
+    [TestMethod]
+    public void NetworkDetailsAreDownloadThenUpload()
+    {
+        var presentation = MeterPresentation.FromNetwork(new NetworkLoad("in out", "2.0 KB/s", "512 B/s", 0.5));
+        Assert.AreEqual(new MeterPresentation("in out", "2.0 KB/s", "512 B/s", 0.5, string.Empty), presentation);
     }
 }

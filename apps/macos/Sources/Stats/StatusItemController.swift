@@ -6,7 +6,9 @@ import SwiftUI
 final class StatusItemController: NSObject {
     private static let cpuSymbol = "cpu"
     private static let memorySymbol = "memorychip"
+    private static let networkSymbol = "network"
     private static let refreshInterval = Duration.seconds(1)
+    private let networkItem: NSStatusItem
     private let memoryItem: NSStatusItem
     private let cpuItem: NSStatusItem
     private let popover: NSPopover
@@ -14,6 +16,7 @@ final class StatusItemController: NSObject {
     private var refreshTask: Task<Void, Never>?
 
     init(state: OverviewState, meters: Meters) {
+        networkItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         memoryItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         cpuItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         popover = NSPopover()
@@ -22,6 +25,7 @@ final class StatusItemController: NSObject {
         configurePopover(state: state)
         configure(cpuItem, symbol: Self.cpuSymbol, name: "CPU")
         configure(memoryItem, symbol: Self.memorySymbol, name: "Memory")
+        configure(networkItem, symbol: Self.networkSymbol, name: "Network")
         showReadings()
         startRefreshing()
     }
@@ -53,6 +57,7 @@ final class StatusItemController: NSObject {
     private func showReadings() {
         show(meters.cpu.menuBarText, in: cpuItem, name: "CPU")
         show(meters.memory.menuBarText, in: memoryItem, name: "Memory")
+        show(meters.network.menuBarText, in: networkItem, name: "Network")
     }
 
     private func show(_ text: String, in item: NSStatusItem, name: String) {

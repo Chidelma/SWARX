@@ -8,6 +8,8 @@ mod linux_cpu_reader;
 mod linux_host_reader;
 #[cfg(target_os = "linux")]
 mod linux_memory_reader;
+#[cfg(target_os = "linux")]
+mod linux_network_reader;
 #[cfg(target_os = "macos")]
 mod macos_cpu_reader;
 #[cfg(target_os = "macos")]
@@ -15,10 +17,15 @@ mod macos_host_reader;
 #[cfg(target_os = "macos")]
 mod macos_memory_reader;
 #[cfg(target_os = "macos")]
+mod macos_network_reader;
+#[cfg(target_os = "macos")]
 mod macos_sysctl;
 mod meminfo_parser;
 mod memory_info;
 mod memory_reader;
+mod net_dev_parser;
+mod network_counters;
+mod network_reader;
 mod probe_error;
 mod proc_stat_parser;
 #[cfg(target_os = "windows")]
@@ -29,6 +36,8 @@ mod windows_host_reader;
 mod windows_memory_reader;
 #[cfg(target_os = "windows")]
 mod windows_memory_status;
+#[cfg(target_os = "windows")]
+mod windows_network_reader;
 
 pub use cpu_reader::CpuReader;
 pub use cpu_times::CpuTimes;
@@ -37,5 +46,8 @@ pub use host_reader::HostReader;
 pub use meminfo_parser::MeminfoParser;
 pub use memory_info::MemoryInfo;
 pub use memory_reader::MemoryReader;
+pub use net_dev_parser::NetDevParser;
+pub use network_counters::NetworkCounters;
+pub use network_reader::NetworkReader;
 pub use probe_error::ProbeError;
 pub use proc_stat_parser::ProcStatParser;

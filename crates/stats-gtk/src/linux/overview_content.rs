@@ -30,6 +30,8 @@ impl OverviewContent {
         content.append(&Separator::new(Orientation::Horizontal));
         content.append(meters.memory().widget());
         content.append(&Separator::new(Orientation::Horizontal));
+        content.append(meters.network().widget());
+        content.append(&Separator::new(Orientation::Horizontal));
         content.append(&Self::quit_button(application));
         content
     }
