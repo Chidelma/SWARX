@@ -13,4 +13,8 @@ impl CpuReader {
     pub fn read(self) -> Result<CpuTimes, ProbeError> {
         PlatformCpuReader::read()
     }
+
+    pub fn read_cores(self) -> Result<Vec<CpuTimes>, ProbeError> {
+        PlatformCpuReader::read_cores()
+    }
 }

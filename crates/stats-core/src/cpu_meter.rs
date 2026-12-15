@@ -1,16 +1,20 @@
 use stats_probe::{CpuReader, CpuTimes, ProbeError};
 
-use crate::{CpuSampler, CpuSummary};
+use crate::{CoreSampler, CpuSampler, CpuSummary};
 
 #[derive(Debug)]
 pub struct CpuMeter {
     sampler: Result<CpuSampler, String>,
+    cores: CoreSampler,
 }
 
 impl CpuMeter {
     #[must_use]
     pub fn start() -> Self {
-        Self::from_first(CpuReader.read())
+        Self {
+            cores: CoreSampler::new(&CpuReader.read_cores().unwrap_or_default()),
+            ..Self::from_first(CpuReader.read())
+        }
     }
 
     #[must_use]
@@ -19,11 +23,14 @@ impl CpuMeter {
             sampler: first
                 .map(CpuSampler::new)
                 .map_err(|error| error.to_string()),
+            cores: CoreSampler::default(),
         }
     }
 
     pub fn read(&mut self) -> Result<CpuSummary, ProbeError> {
-        self.next(CpuReader.read())
+        let summary = self.next(CpuReader.read())?;
+        let cores = self.cores.next(&CpuReader.read_cores().unwrap_or_default());
+        Ok(summary.with_cores(cores))
     }
 
     pub fn next(

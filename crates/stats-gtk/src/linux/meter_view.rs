@@ -14,6 +14,8 @@ pub struct MeterView {
     bar: LevelBar,
     graph: DrawingArea,
     history: Rc<RefCell<FractionHistory>>,
+    cores: DrawingArea,
+    core_fractions: Rc<RefCell<Vec<f64>>>,
     details: [Label; 2],
     message: Label,
 }
@@ -27,12 +29,16 @@ impl MeterView {
     const NUMBER_STYLE: &'static str = "numeric";
     const GRAPH_HEIGHT: i32 = 28;
     const GRAPH_COLOR: (f64, f64, f64, f64) = (0.21, 0.52, 0.89, 0.45);
+    const BAR_COLOR: (f64, f64, f64, f64) = (0.21, 0.52, 0.89, 1.0);
+    const TRACK_COLOR: (f64, f64, f64, f64) = (0.5, 0.5, 0.5, 0.15);
+    const BAR_GAP: f64 = 2.0;
 
     #[must_use]
     pub fn new(title: &str, detail_names: [&str; 2]) -> Self {
         let view = Self::create();
         view.assemble(title, detail_names);
         view.connect_graph();
+        view.connect_cores();
         view.show_message("");
         view
     }
@@ -60,6 +66,7 @@ impl MeterView {
         self.history.borrow_mut().push(reading.fraction());
         self.graph.set_visible(true);
         self.graph.queue_draw();
+        self.show_cores(reading.bar_fractions());
         let [first, second] = reading.detail_values();
         self.details[0].set_label(first);
         self.details[1].set_label(second);
@@ -69,6 +76,7 @@ impl MeterView {
     fn show_message(&self, message: &str) {
         self.bar.set_value(0.0);
         self.graph.set_visible(false);
+        self.cores.set_visible(false);
         self.details[0].set_label(Self::EMPTY_VALUE);
         self.details[1].set_label(Self::EMPTY_VALUE);
         self.message.set_label(message);
@@ -85,6 +93,12 @@ impl MeterView {
                 .hexpand(true)
                 .build(),
             history: Rc::new(RefCell::new(FractionHistory::new())),
+            cores: DrawingArea::builder()
+                .content_height(Self::GRAPH_HEIGHT)
+                .hexpand(true)
+                .visible(false)
+                .build(),
+            core_fractions: Rc::new(RefCell::new(Vec::new())),
             details: [Self::value_label(), Self::value_label()],
             message: Label::builder().halign(Align::Start).wrap(true).build(),
         }
@@ -94,8 +108,66 @@ impl MeterView {
         self.root.append(&self.title_row(title));
         self.root.append(&self.bar);
         self.root.append(&self.graph);
+        self.root.append(&self.cores);
         self.root.append(&self.details_grid(detail_names));
         self.root.append(&self.message);
+    }
+
+    fn show_cores(&self, fractions: &[f64]) {
+        fractions.clone_into(&mut self.core_fractions.borrow_mut());
+        self.cores.set_visible(!fractions.is_empty());
+        self.cores.queue_draw();
+    }
+
+    fn connect_cores(&self) {
+        let fractions = Rc::clone(&self.core_fractions);
+        self.cores.set_draw_func(move |_, context, width, height| {
+            Self::draw_cores(
+                &fractions.borrow(),
+                context,
+                f64::from(width),
+                f64::from(height),
+            );
+        });
+    }
+
+    fn draw_cores(fractions: &[f64], context: &cairo::Context, width: f64, height: f64) {
+        let slot = width / fractions.len().max(1) as f64;
+        for (index, fraction) in fractions.iter().enumerate() {
+            Self::draw_core(
+                context,
+                index as f64 * slot,
+                (slot - Self::BAR_GAP).max(1.0),
+                height,
+                *fraction,
+            );
+        }
+    }
+
+    fn draw_core(context: &cairo::Context, left: f64, bar_width: f64, height: f64, fraction: f64) {
+        Self::paint_rectangle(context, (left, 0.0, bar_width, height), Self::TRACK_COLOR);
+        Self::paint_rectangle(
+            context,
+            (
+                left,
+                height * (1.0 - fraction),
+                bar_width,
+                height * fraction,
+            ),
+            Self::BAR_COLOR,
+        );
+    }
+
+    fn paint_rectangle(
+        context: &cairo::Context,
+        area: (f64, f64, f64, f64),
+        color: (f64, f64, f64, f64),
+    ) {
+        let (left, top, width, height) = area;
+        let (red, green, blue, alpha) = color;
+        context.rectangle(left, top, width, height);
+        context.set_source_rgba(red, green, blue, alpha);
+        Self::fill(context);
     }
 
     fn connect_graph(&self) {

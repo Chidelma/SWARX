@@ -16,6 +16,7 @@
             Maximum="1"
             Value="{x:Bind Model.Presentation.Fraction, Mode=OneWay}" />
         <Border x:Name="GraphHost" Height="28" Visibility="{x:Bind Model.Presentation.ShowsDetails, Mode=OneWay}" />
+        <Border x:Name="CoresHost" Visibility="{x:Bind Model.Presentation.ShowsCores, Mode=OneWay}" />
         <Grid ColumnSpacing="24" RowSpacing="8" Visibility="{x:Bind Model.Presentation.ShowsDetails, Mode=OneWay}">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />

@@ -6,6 +6,7 @@ pub struct CpuLoad {
     pub user_text: String,
     pub system_text: String,
     pub fraction: f64,
+    pub core_fractions: Vec<f64>,
 }
 
 impl From<CpuSummary> for CpuLoad {
@@ -15,6 +16,7 @@ impl From<CpuSummary> for CpuLoad {
             user_text: summary.user_text().to_owned(),
             system_text: summary.system_text().to_owned(),
             fraction: summary.fraction(),
+            core_fractions: summary.core_fractions().to_vec(),
         }
     }
 }

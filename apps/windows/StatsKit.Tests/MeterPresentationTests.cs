@@ -9,8 +9,9 @@ public sealed class MeterPresentationTests
     [TestMethod]
     public void CpuDetailsAreUserThenSystem()
     {
-        var presentation = MeterPresentation.FromCpu(new CpuLoad("37%", "25%", "12%", 0.37));
-        Assert.AreEqual(new MeterPresentation("37%", "25%", "12%", 0.37, string.Empty), presentation);
+        var presentation = MeterPresentation.FromCpu(new CpuLoad("37%", "25%", "12%", 0.37, [0.5, 0.25]));
+        Assert.AreEqual(new MeterPresentation("37%", "25%", "12%", 0.37, string.Empty) { CoreFractions = [0.5, 0.25] }, presentation);
+        Assert.IsTrue(presentation.ShowsCores);
         Assert.AreEqual("37", presentation.IconText);
     }
 
@@ -39,7 +40,7 @@ public sealed class MeterPresentationTests
     [TestMethod]
     public void TheToolTipNamesEachMeter()
     {
-        var cpu = new ReadingModel(() => MeterPresentation.FromCpu(new CpuLoad("37%", "25%", "12%", 0.37)));
+        var cpu = new ReadingModel(() => MeterPresentation.FromCpu(new CpuLoad("37%", "25%", "12%", 0.37, [])));
         var memory = new ReadingModel(() => MeterPresentation.Waiting);
         var meters = new MeterList([new("CPU", "User", "System", cpu), new("Memory", "Used", "Available", memory)]);
         meters.Refresh();

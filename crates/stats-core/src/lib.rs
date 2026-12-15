@@ -1,5 +1,6 @@
 mod battery_meter;
 mod battery_summary;
+mod core_sampler;
 mod cpu_meter;
 mod cpu_sampler;
 mod cpu_summary;
@@ -26,6 +27,7 @@ mod utils;
 
 pub use battery_meter::BatteryMeter;
 pub use battery_summary::BatterySummary;
+pub use core_sampler::CoreSampler;
 pub use cpu_meter::CpuMeter;
 pub use cpu_sampler::CpuSampler;
 pub use cpu_summary::CpuSummary;

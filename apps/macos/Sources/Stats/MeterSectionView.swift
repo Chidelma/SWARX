@@ -44,6 +44,9 @@ struct MeterSectionView<Value: MeterReading>: View {
                 .fill(Color.accentColor.opacity(Self.graphOpacity))
                 .frame(height: Self.graphHeight)
                 .accessibilityHidden(true)
+            if !value.barFractions.isEmpty {
+                CoreBarsView(fractions: value.barFractions)
+            }
             ForEach(Array(zip(detailNames, value.detailValues)), id: \.0) { name, detail in
                 LabeledContent(name, value: detail)
                     .monospacedDigit()

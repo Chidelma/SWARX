@@ -13,6 +13,7 @@ public sealed partial class MeterSection : UserControl
         Model = model;
         InitializeComponent();
         GraphHost.Child = new HistoryGraph(model);
+        CoresHost.Child = new CoreBars(model);
     }
 
     public string Title { get; }

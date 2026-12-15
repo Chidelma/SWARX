@@ -41,7 +41,7 @@ Each layer depends only on the layers below it.
 10. Device batteries: a list of connected devices that report a battery, read every 30 seconds. The Windows window now scrolls and never grows past the screen. (Done.)
 11. a. History graphs: each meter keeps its last 60 readings (one minute) in `FractionHistory` and draws them as a filled area under its bar. (Done.)
     b. Memory pressure and the network interface name: Memory shows Used and Pressure, Network shows Interface (the connection that moved the most data) and Download / upload. (Done.)
-    b2. Per-core CPU bars.
+    b2. Per-core CPU bars: one bar per core under the CPU graph (host_processor_info on macOS, the cpuN lines of /proc/stat on Linux, NtQuerySystemInformation on Windows). (Done.)
     c. Settings: launch at login, menu bar display style, item order, flash on large changes.
 12. macOS widgets.
 13. Accessibility, localization, energy checks, signing and packaging.

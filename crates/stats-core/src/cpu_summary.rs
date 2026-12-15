@@ -6,6 +6,7 @@ pub struct CpuSummary {
     user_text: String,
     system_text: String,
     fraction: f64,
+    core_fractions: Vec<f64>,
 }
 
 impl CpuSummary {
@@ -17,7 +18,21 @@ impl CpuSummary {
             user_text: PercentFormatter::percent(usage.user_fraction()),
             system_text: PercentFormatter::percent(usage.system_fraction()),
             fraction,
+            core_fractions: Vec::new(),
         }
+    }
+
+    #[must_use]
+    pub fn with_cores(self, core_fractions: Vec<f64>) -> Self {
+        Self {
+            core_fractions,
+            ..self
+        }
+    }
+
+    #[must_use]
+    pub fn core_fractions(&self) -> &[f64] {
+        &self.core_fractions
     }
 
     #[must_use]

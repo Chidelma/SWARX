@@ -5,12 +5,26 @@ pub struct ProcStatParser;
 impl ProcStatParser {
     const NAME: &'static str = "/proc/stat";
     const TOTAL_LINE_PREFIX: &'static str = "cpu ";
+    const CORE_LINE_PREFIX: &'static str = "cpu";
     const FIELD_COUNT: usize = 8;
 
     pub fn parse(text: &str) -> Result<CpuTimes, ProbeError> {
         let line = Self::find_total_line(text)?;
         let fields = Self::parse_fields(line)?;
         Ok(Self::to_times(fields))
+    }
+
+    pub fn parse_cores(text: &str) -> Result<Vec<CpuTimes>, ProbeError> {
+        text.lines()
+            .filter(|line| Self::is_core_line(line))
+            .map(|line| Self::parse_fields(line).map(Self::to_times))
+            .collect()
+    }
+
+    fn is_core_line(line: &str) -> bool {
+        line.strip_prefix(Self::CORE_LINE_PREFIX)
+            .and_then(|rest| rest.chars().next())
+            .is_some_and(|first| first.is_ascii_digit())
     }
 
     fn find_total_line(text: &str) -> Result<&str, ProbeError> {

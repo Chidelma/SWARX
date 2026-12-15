@@ -15,3 +15,11 @@ fn cpu_time_never_goes_backwards() {
             >= first.user() + first.system() + first.idle()
     );
 }
+
+#[test]
+fn reads_one_set_of_times_per_core() {
+    let cores = stats_probe::CpuReader
+        .read_cores()
+        .expect("the cores should be readable");
+    assert!(!cores.is_empty());
+}

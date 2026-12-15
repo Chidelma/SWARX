@@ -4,7 +4,8 @@ import Testing
 
 @MainActor
 struct ReadingModelTests {
-    private static let load = CpuLoad(percentText: "42%", userText: "30%", systemText: "12%", fraction: 0.42)
+    private static let load = CpuLoad(
+        percentText: "42%", userText: "30%", systemText: "12%", fraction: 0.42, coreFractions: [0.5, 0.25])
 
     @Test func waitsForTheFirstReading() {
         let model = ReadingModel { Self.load }
@@ -64,6 +65,15 @@ struct ReadingModelTests {
     @Test func listsGpuDetailsAsMemoryThenPeak() {
         let load = GpuLoad(percentText: "25%", memoryText: "--", peakText: "50%", fraction: 0.25)
         #expect(load.detailValues == ["--", "50%"])
+    }
+
+    @Test func showsOneBarPerCore() {
+        #expect(Self.load.barFractions == [0.5, 0.25])
+    }
+
+    @Test func showsNoBarsForOtherMeters() {
+        let list = DeviceBatteryList(headlineText: "None", items: [], messageText: "")
+        #expect(list.barFractions.isEmpty)
     }
 
     @Test func recordsTheHistoryOfLoadedReadings() {

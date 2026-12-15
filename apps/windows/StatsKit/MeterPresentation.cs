@@ -1,3 +1,6 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
 using Stats.Bridge;
 
 namespace Stats.Kit;
@@ -9,6 +12,10 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
 
     public static MeterPresentation Waiting { get; } = new(EmptyText, EmptyText, EmptyText, 0, string.Empty);
 
+    public IReadOnlyList<double> CoreFractions { get; init; } = [];
+
+    public bool ShowsCores => CoreFractions.Count > 0;
+
     public bool ShowsDetails => Message.Length == 0;
 
     public bool ShowsMessage => Message.Length > 0;
@@ -16,7 +23,7 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
     public string IconText => HeadlineText.TrimEnd(PercentSign);
 
     public static MeterPresentation FromCpu(CpuLoad load) =>
-        new(load.PercentText, load.UserText, load.SystemText, load.Fraction, string.Empty);
+        new(load.PercentText, load.UserText, load.SystemText, load.Fraction, string.Empty) { CoreFractions = load.CoreFractions };
 
     public static MeterPresentation FromMemory(MemoryLoad load) =>
         new(load.PercentText, load.UsedText, load.PressureText, load.Fraction, string.Empty);
@@ -35,4 +42,12 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
 
     public static MeterPresentation FromFailure(string message) =>
         new(EmptyText, EmptyText, EmptyText, 0, message);
+
+    public bool Equals(MeterPresentation? other) => other is not null && SameValues(other);
+
+    public override int GetHashCode() => HashCode.Combine(HeadlineText, FirstDetail, SecondDetail, Fraction, Message);
+
+    private bool SameValues(MeterPresentation other) =>
+        (HeadlineText, FirstDetail, SecondDetail, Fraction, Message) == (other.HeadlineText, other.FirstDetail, other.SecondDetail, other.Fraction, other.Message)
+        && CoreFractions.SequenceEqual(other.CoreFractions);
 }

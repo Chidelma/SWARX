@@ -8,6 +8,10 @@ pub trait MeterReading {
     fn fraction(&self) -> f64;
 
     fn detail_values(&self) -> [&str; 2];
+
+    fn bar_fractions(&self) -> &[f64] {
+        &[]
+    }
 }
 
 impl MeterReading for CpuSummary {
@@ -21,6 +25,10 @@ impl MeterReading for CpuSummary {
 
     fn detail_values(&self) -> [&str; 2] {
         [self.user_text(), self.system_text()]
+    }
+
+    fn bar_fractions(&self) -> &[f64] {
+        self.core_fractions()
     }
 }
 

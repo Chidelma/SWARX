@@ -35,3 +35,16 @@ fn reports_a_line_with_too_few_values() {
         "the system value /proc/stat is not valid: the cpu line has 4 values, not 8"
     );
 }
+
+#[test]
+fn reads_each_core_line() {
+    let text = "cpu  10 0 5 85 0 0 0 0\ncpu0 6 0 2 42 0 0 0 0\ncpu1 4 0 3 43 0 0 0 0\nintr 1\n";
+    let cores = stats_probe::ProcStatParser::parse_cores(text).expect("the text should parse");
+    assert_eq!(
+        cores,
+        vec![
+            stats_probe::CpuTimes::new(6, 2, 42),
+            stats_probe::CpuTimes::new(4, 3, 43)
+        ]
+    );
+}

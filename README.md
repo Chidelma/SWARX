@@ -12,7 +12,7 @@ See [docs/architecture.md](docs/architecture.md) for the layers and the plan.
 ## What it shows
 
 - The computer's model, processor cores and memory.
-- CPU use, refreshed every second: the total, and the user and system shares.
+- CPU use, refreshed every second: the total, and the user and system shares, and one bar per core.
 - GPU use: the percent in use, GPU memory in use, and the highest use since the app started. Computers that do not report GPU use say so.
 - Memory use, refreshed every second: the percent used, used memory and memory pressure (Normal, Warning or Critical).
 - Network speed, refreshed every second: download and upload, over all interfaces except loopback, and the name of the main interface. The bar compares the current speed with the highest speed seen since the app started.

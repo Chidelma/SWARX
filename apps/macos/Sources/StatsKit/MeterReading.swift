@@ -4,6 +4,13 @@ public protocol MeterReading: Equatable, Sendable {
     var headlineText: String { get }
     var fraction: Double { get }
     var detailValues: [String] { get }
+    var barFractions: [Double] { get }
+}
+
+extension MeterReading {
+    public var barFractions: [Double] {
+        []
+    }
 }
 
 extension CpuLoad: MeterReading {
@@ -13,6 +20,10 @@ extension CpuLoad: MeterReading {
 
     public var detailValues: [String] {
         [userText, systemText]
+    }
+
+    public var barFractions: [Double] {
+        coreFractions
     }
 }
 
