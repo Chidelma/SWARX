@@ -2,7 +2,7 @@ use std::fs;
 use std::io;
 use std::path::{Path, PathBuf};
 
-use crate::{BatteryInfo, PowerSupplyParser, ProbeError};
+use crate::{BatteryInfo, PowerSupplyParser, ProbeError, SupplyLevels};
 
 pub(crate) struct LinuxBatteryReader;
 
@@ -14,6 +14,8 @@ impl LinuxBatteryReader {
     const STATUS_FILE: &'static str = "status";
     const BATTERY_TYPE: &'static str = "Battery";
     const DEVICE_SCOPE: &'static str = "Device";
+    const ENERGY_FILES: [&'static str; 3] = ["energy_now", "energy_full", "power_now"];
+    const CHARGE_FILES: [&'static str; 3] = ["charge_now", "charge_full", "current_now"];
 
     pub(crate) fn read() -> Result<Option<BatteryInfo>, ProbeError> {
         Self::find_battery()?
@@ -53,7 +55,17 @@ impl LinuxBatteryReader {
     fn read_battery(path: &Path) -> Result<BatteryInfo, ProbeError> {
         let capacity = Self::read_required(path, Self::CAPACITY_FILE)?;
         let status = Self::read_required(path, Self::STATUS_FILE)?;
-        PowerSupplyParser::parse(&capacity, &status)
+        PowerSupplyParser::parse(&capacity, &status, Self::read_levels(path))
+    }
+
+    fn read_levels(path: &Path) -> Option<SupplyLevels> {
+        Self::levels_from(path, Self::ENERGY_FILES)
+            .or_else(|| Self::levels_from(path, Self::CHARGE_FILES))
+    }
+
+    fn levels_from(path: &Path, names: [&str; 3]) -> Option<SupplyLevels> {
+        let [now, full, rate] = names.map(|name| Self::read_text(path, name).ok());
+        SupplyLevels::parse(&now?, &full?, &rate?)
     }
 
     fn read_required(path: &Path, name: &str) -> Result<String, ProbeError> {

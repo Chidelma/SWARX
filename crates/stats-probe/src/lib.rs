@@ -63,6 +63,7 @@ mod power_supply_parser;
 mod pressure_stall_parser;
 mod probe_error;
 mod proc_stat_parser;
+mod supply_levels;
 #[cfg(target_os = "windows")]
 mod windows_battery_reader;
 #[cfg(target_os = "windows")]
@@ -113,3 +114,4 @@ pub use power_supply_parser::PowerSupplyParser;
 pub use pressure_stall_parser::PressureStallParser;
 pub use probe_error::ProbeError;
 pub use proc_stat_parser::ProcStatParser;
+pub use supply_levels::SupplyLevels;

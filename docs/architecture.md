@@ -22,7 +22,7 @@ Each layer depends only on the layers below it.
 | Memory | `host_statistics64` (used = app + wired + compressed pages); pressure later | `/proc/meminfo` (`MemAvailable`); pressure later: `/proc/pressure/memory` | `GlobalMemoryStatusEx` (`ullAvailPhys`) |
 | Disk | `statfs /`; IOKit `IOBlockStorageDriver` "Statistics" (all drivers) | `statvfs /`; `/proc/diskstats` for disks in `/sys/block` that have a `device` folder | `GetDiskFreeSpaceExW` on the Windows drive; `IOCTL_DISK_PERFORMANCE` on `PhysicalDrive0` to `15` |
 | Network | `sysctl NET_RT_IFLIST2` (64-bit byte counters, loopback skipped) | `/proc/net/dev` (`lo` skipped) | `GetIfTable2` (hardware interfaces only) |
-| Battery | IOKit `AppleSmartBattery` (`BatteryInstalled`, capacity, charging flags, `TimeRemaining`) | `/sys/class/power_supply/*` with `type` Battery and no `Device` scope (`capacity`, `status`) | `GetSystemPowerStatus` |
+| Battery | IOKit `AppleSmartBattery` (`BatteryInstalled`, capacity, charging flags, `TimeRemaining`) | `/sys/class/power_supply/*` with `type` Battery and no `Device` scope (`capacity`, `status`, and `energy_now`/`energy_full`/`power_now` or `charge_now`/`charge_full`/`current_now` for the time left) | `GetSystemPowerStatus` |
 | GPU | IOKit `IOAccelerator` `PerformanceStatistics` (`Device Utilization %`, `In use system memory`) | `/sys/class/drm/card*/device/gpu_busy_percent` and `mem_info_vram_used` (AMD drivers) | PDH `\GPU Engine(*engtype_3D)\Utilization Percentage` and `\GPU Adapter Memory(*)\Dedicated Usage` |
 | Device batteries | I/O Registry `AppleDeviceManagementHIDEventService` `BatteryPercent` and `Product` | `/sys/class/power_supply/*` with `scope` Device (`capacity`, `model_name`) | SetupAPI over present devices, property `{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2` (Bluetooth battery) and `DEVPKEY_Device_FriendlyName` |
 
@@ -36,7 +36,7 @@ Each layer depends only on the layers below it.
 5. Memory: percent used, used and available memory, refreshed every second. (Done. Memory pressure comes with slice 11.)
 6. Network: download and upload speed over all interfaces, refreshed every second. (Done. The interface name and addresses come with slice 11.)
 7. Disk: used percent and free space of the main disk, plus read and write speed, refreshed every second. (Done.)
-8. Battery: charge percent, state and time remaining, refreshed every second; a computer without a battery shows "This computer has no battery", and the Mac shows no battery menu bar item. Linux shows no time remaining yet. (Done.)
+8. Battery: charge percent, state and time remaining, refreshed every second; a computer without a battery shows "This computer has no battery", and the Mac shows no battery menu bar item. On Linux, `SupplyLevels` works out the time left from the energy or charge left and the present power or current. (Done.)
 9. GPU: use percent, memory in use and the highest use this session, refreshed every second; a computer that reports no GPU use says so (the test VMs do). Menu bar items keep a fixed name, so their order stays the same. (Done.)
 10. Device batteries: a list of connected devices that report a battery, read every 30 seconds. The Windows window now scrolls and never grows past the screen. (Done.)
 11. a. History graphs: each meter keeps its last 60 readings (one minute) in `FractionHistory` and draws them as a filled area under its bar. (Done.)
