@@ -13,10 +13,12 @@ See [docs/architecture.md](docs/architecture.md) for the layers and the plan.
 
 - The computer's model, processor cores and memory.
 - CPU use, refreshed every second: the total, and the user and system shares.
-  - macOS: the percent next to the menu bar icon.
-  - Windows: the number inside the notification area icon, and the percent in its tooltip.
-  - Linux: the percent in the tray icon's tooltip.
-  - Every window has a CPU section with a bar.
+- Memory use, refreshed every second: the percent used, used memory and available memory.
+- Where the numbers appear:
+  - macOS: one menu bar item for CPU and one for memory, each with its percent.
+  - Windows: the CPU number inside the notification area icon; CPU and memory in its tooltip.
+  - Linux: CPU and memory in the tray icon's tooltip.
+  - Every window has a CPU section and a memory section, each with a bar.
 
 ## Build and test the Rust layer
 

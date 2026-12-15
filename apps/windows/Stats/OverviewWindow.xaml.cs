@@ -9,7 +9,7 @@ namespace Stats;
 public sealed partial class OverviewWindow : Window
 {
     private const double WidthInPixels = 360;
-    private const double HeightInPixels = 520;
+    private const double HeightInPixels = 470;
 
     public OverviewWindow(OverviewPresentation presentation, ReadingModel cpu, ReadingModel memory)
     {
