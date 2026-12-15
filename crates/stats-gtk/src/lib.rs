@@ -2,4 +2,4 @@
 mod linux;
 
 #[cfg(target_os = "linux")]
-pub use linux::{OverviewState, StatsApplication, StatsTray, TrayEvent};
+pub use linux::{CpuMeter, CpuState, OverviewState, StatsApplication, StatsTray, TrayEvent};
