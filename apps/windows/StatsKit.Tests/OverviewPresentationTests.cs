@@ -1,0 +1,26 @@
+using Microsoft.VisualStudio.TestTools.UnitTesting;
+using Stats.Bridge;
+
+namespace Stats.Kit.Tests;
+
+[TestClass]
+public sealed class OverviewPresentationTests
+{
+    [TestMethod]
+    public void AnOverviewShowsItsDetails()
+    {
+        var presentation = OverviewPresentation.FromOverview(new HostOverview("Surface Pro", "12", "16 GB"));
+        Assert.AreEqual(new OverviewPresentation("Surface Pro", "12", "16 GB", string.Empty), presentation);
+        Assert.IsTrue(presentation.ShowsDetails);
+        Assert.IsFalse(presentation.ShowsFailure);
+    }
+
+    [TestMethod]
+    public void AFailureShowsOnlyItsMessage()
+    {
+        var presentation = OverviewPresentation.FromFailure("sensor offline");
+        Assert.AreEqual("Stats", presentation.Title);
+        Assert.IsTrue(presentation.ShowsFailure);
+        Assert.IsFalse(presentation.ShowsDetails);
+    }
+}

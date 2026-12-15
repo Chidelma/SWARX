@@ -1,0 +1,30 @@
+<Window
+    x:Class="Stats.OverviewWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    Title="Stats">
+    <StackPanel Padding="24" Spacing="12">
+        <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{x:Bind Presentation.Title}" />
+        <Grid ColumnSpacing="24" RowSpacing="8" Visibility="{x:Bind Presentation.ShowsDetails}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+            <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Processor cores" />
+            <TextBlock Grid.Column="1" Text="{x:Bind Presentation.ProcessorCountText}" />
+            <TextBlock Grid.Row="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="Memory" />
+            <TextBlock Grid.Row="1" Grid.Column="1" Text="{x:Bind Presentation.MemoryText}" />
+        </Grid>
+        <InfoBar
+            IsClosable="False"
+            IsOpen="{x:Bind Presentation.ShowsFailure}"
+            Message="{x:Bind Presentation.FailureMessage}"
+            Severity="Warning" />
+        <Rectangle Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
+        <Button HorizontalAlignment="Right" Click="OnQuitClicked" Content="Quit Stats" />
+    </StackPanel>
+</Window>

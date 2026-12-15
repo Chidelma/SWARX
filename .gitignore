@@ -7,3 +7,7 @@ xcuserdata/
 *.xcresult
 target/
 apps/macos/Generated/
+apps/windows/**/bin/
+apps/windows/**/obj/
+apps/windows/StatsBridge/Generated/
+tools/uniffi-bindgen-cs/target/

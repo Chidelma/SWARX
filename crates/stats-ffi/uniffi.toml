@@ -1,0 +1,4 @@
+[bindings.csharp]
+namespace = "Stats.Bridge"
+cdylib_name = "stats_ffi"
+access_modifier = "public"
