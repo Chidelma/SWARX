@@ -17,6 +17,7 @@ See [docs/architecture.md](docs/architecture.md) for the layers and the plan.
 - Memory use, refreshed every second: the percent used, used memory and memory pressure (Normal, Warning or Critical).
 - Network speed, refreshed every second: download and upload, over all interfaces except loopback, and the name of the main interface. The bar compares the current speed with the highest speed seen since the app started.
 - Disk, refreshed every second: the percent of the main disk that is used, the free space, and the read and write speed over all physical disks.
+- macOS widget: a small or medium desktop widget with CPU, memory, disk, battery and GPU use.
 - Settings: launch at login; on macOS choose which meters show in the menu bar and whether they show icons; on Windows choose which meter the tray icon shows; flash an item when CPU, GPU or Memory jumps.
 - History: each meter draws its last minute as a small graph.
 - Devices: the battery level of connected devices that report one (for example keyboards and mice).

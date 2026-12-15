@@ -44,7 +44,7 @@ Each layer depends only on the layers below it.
     b2. Per-core CPU bars: one bar per core under the CPU graph (host_processor_info on macOS, the cpuN lines of /proc/stat on Linux, NtQuerySystemInformation on Windows). (Done.)
     c. Settings: launch at login (SMAppService on macOS, the Run registry key on Windows, an autostart desktop file on Linux), which meters show in the macOS menu bar and whether they show icons, and which meter the Windows tray icon shows. Settings are a small text file read and written by stats-core. macOS keeps the menu bar order when you Command-drag an item. (Done.)
     c2. Flash on big jumps: when CPU, GPU or Memory rises by 25 points or more in one second, the macOS menu bar item turns orange, the Windows tray icon turns orange, and the Linux tray icon asks for attention. A setting turns it off. (Done.)
-12. macOS widgets.
+12. macOS widgets: the StatsWidgets extension (WidgetKit, sandboxed) shows CPU, Memory, Disk, Battery and GPU use in a small (four meters) or medium (two columns) widget. It reads the values itself through StatsKit's `SnapshotReader` and the Rust bridge, so it needs no App Group and no signing team, and asks for a new reading every 15 minutes. A meter that cannot be read in the sandbox is left out. (Done.)
 13. Accessibility, localization, energy checks, signing and packaging.
 
 ## Known platform limits

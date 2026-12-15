@@ -49,6 +49,7 @@ targets:
     dependencies:
       - target: StatsKit
       - target: StatsBridge
+      - target: StatsWidgets
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.chidelma.Stats
@@ -56,6 +57,28 @@ targets:
         INFOPLIST_KEY_CFBundleDisplayName: Stats
         INFOPLIST_KEY_LSUIElement: YES
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
+        SWIFT_VERSION: "6.0"
+        SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+  StatsWidgets:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Sources/StatsWidgets
+    dependencies:
+      - target: StatsKit
+        embed: false
+      - target: StatsBridge
+        embed: false
+      - sdk: WidgetKit.framework
+      - sdk: SwiftUI.framework
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.chidelma.Stats.Widgets
+        PRODUCT_NAME: StatsWidgets
+        INFOPLIST_FILE: Support/StatsWidgets-Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Stats
+        CODE_SIGN_ENTITLEMENTS: Support/StatsWidgets.entitlements
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks
         SWIFT_VERSION: "6.0"
         SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
   StatsKitTests:
