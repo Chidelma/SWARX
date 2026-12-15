@@ -60,7 +60,7 @@ impl OverviewContent {
             .active(entry.is_enabled())
             .valign(Align::Center)
             .build();
-        switch.update_property(&[gtk::accessible::Property::Label(Self::LAUNCH_LABEL)]);
+        label.set_mnemonic_widget(Some(&switch));
         switch.connect_active_notify(move |switch| Self::apply_launch(&entry, switch));
         row.append(&label);
         row.append(&switch);
