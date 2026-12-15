@@ -1,5 +1,7 @@
 use gtk::prelude::*;
-use gtk::{Align, Button, Label, Orientation, Separator, Switch, Widget};
+use gtk::{
+    Align, Button, Label, Orientation, PolicyType, ScrolledWindow, Separator, Switch, Widget,
+};
 
 use crate::linux::{AutostartEntry, FailureView, HostDetailsView, MeterViews, OverviewState};
 
@@ -10,6 +12,7 @@ impl OverviewContent {
     const MARGIN: i32 = 18;
     const QUIT_LABEL: &'static str = "Quit Stats";
     const LAUNCH_LABEL: &'static str = "Launch at login";
+    const MAX_METERS_HEIGHT: i32 = 600;
 
     #[must_use]
     pub fn build(
@@ -27,10 +30,22 @@ impl OverviewContent {
             .build();
         content.append(&Self::state_view(state));
         content.append(&Separator::new(Orientation::Horizontal));
-        Self::append_meters(&content, meters);
+        content.append(&Self::scrolling_meters(meters));
         content.append(&Self::launch_row(AutostartEntry::for_user()));
         content.append(&Self::quit_button(application));
         content
+    }
+
+    fn scrolling_meters(meters: &MeterViews) -> ScrolledWindow {
+        let list = gtk::Box::new(Orientation::Vertical, Self::SPACING);
+        Self::append_meters(&list, meters);
+        ScrolledWindow::builder()
+            .child(&list)
+            .hscrollbar_policy(PolicyType::Never)
+            .propagate_natural_height(true)
+            .max_content_height(Self::MAX_METERS_HEIGHT)
+            .vexpand(true)
+            .build()
     }
 
     fn append_meters(content: &gtk::Box, meters: &MeterViews) {
