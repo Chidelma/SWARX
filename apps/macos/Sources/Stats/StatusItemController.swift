@@ -1,4 +1,5 @@
 import AppKit
+import StatsBridge
 import StatsKit
 import SwiftUI
 
@@ -19,9 +20,10 @@ final class StatusItemController: NSObject {
     private let cpuItem: NSStatusItem
     private let popover: NSPopover
     private let meters: Meters
+    private let settings: SettingsModel
     private var refreshTask: Task<Void, Never>?
 
-    init(state: OverviewState, meters: Meters) {
+    init(state: OverviewState, meters: Meters, settings: SettingsModel) {
         batteryItem = Self.makeBatteryItem(hasBattery: meters.hasBattery)
         diskItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         networkItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -30,6 +32,7 @@ final class StatusItemController: NSObject {
         cpuItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         popover = NSPopover()
         self.meters = meters
+        self.settings = settings
         super.init()
         configurePopover(state: state)
         configure(cpuItem, symbol: Self.cpuSymbol, name: "CPU")
@@ -74,6 +77,26 @@ final class StatusItemController: NSObject {
         show(meters.network.menuBarText, in: networkItem, name: "Network")
         show(meters.disk.menuBarText, in: diskItem, name: "Disk")
         showBattery()
+        applySettings()
+    }
+
+    private func applySettings() {
+        apply(to: cpuItem, meter: .cpu)
+        apply(to: gpuItem, meter: .gpu)
+        apply(to: memoryItem, meter: .memory)
+        apply(to: networkItem, meter: .network)
+        apply(to: diskItem, meter: .disk)
+        applyToBattery()
+    }
+
+    private func applyToBattery() {
+        guard let batteryItem else { return }
+        apply(to: batteryItem, meter: .battery)
+    }
+
+    private func apply(to item: NSStatusItem, meter: MeterChoice) {
+        item.isVisible = settings.isShown(meter)
+        item.button?.imagePosition = settings.settings.showIcons ? .imageLeading : .noImage
     }
 
     private static func makeBatteryItem(hasBattery: Bool) -> NSStatusItem? {

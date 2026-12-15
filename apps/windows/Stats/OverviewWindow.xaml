@@ -40,6 +40,10 @@
                 <Border x:Name="DevicesHost" />
             </StackPanel>
         </ScrollViewer>
-        <Button Grid.Row="5" HorizontalAlignment="Right" Click="OnQuitClicked" Content="Quit Stats" />
+        <StackPanel Grid.Row="5" Spacing="12">
+            <ToggleSwitch x:Name="LaunchSwitch" Header="Launch at login" />
+            <ComboBox x:Name="TrayChoice" HorizontalAlignment="Stretch" Header="Tray icon shows" />
+            <Button HorizontalAlignment="Right" Click="OnQuitClicked" Content="Quit Stats" />
+        </StackPanel>
     </Grid>
 </Window>

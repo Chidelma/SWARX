@@ -6,7 +6,7 @@ struct StatsApp: App {
 
     var body: some Scene {
         Settings {
-            EmptyView()
+            SettingsView(settings: appDelegate.settings, launchAtLogin: appDelegate.launchAtLogin)
         }
     }
 }

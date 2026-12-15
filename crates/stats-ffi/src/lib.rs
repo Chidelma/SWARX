@@ -1,3 +1,4 @@
+mod app_settings;
 mod battery_load;
 mod battery_monitor;
 mod bridge_error;
@@ -16,9 +17,12 @@ mod host_overview;
 mod host_service;
 mod memory_load;
 mod memory_monitor;
+mod meter_choice;
 mod network_load;
 mod network_monitor;
+mod settings_store;
 
+pub use app_settings::AppSettings;
 pub use battery_load::BatteryLoad;
 pub use battery_monitor::BatteryMonitor;
 pub use bridge_error::BridgeError;
@@ -37,7 +41,9 @@ pub use host_overview::HostOverview;
 pub use host_service::HostService;
 pub use memory_load::MemoryLoad;
 pub use memory_monitor::MemoryMonitor;
+pub use meter_choice::MeterChoice;
 pub use network_load::NetworkLoad;
 pub use network_monitor::NetworkMonitor;
+pub use settings_store::SettingsStore;
 
 uniffi::setup_scaffolding!();

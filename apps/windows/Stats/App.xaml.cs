@@ -1,5 +1,6 @@
 using System;
 using System.Diagnostics;
+using System.IO;
 using Microsoft.UI.Xaml;
 using Stats.Bridge;
 using Stats.Kit;
@@ -8,6 +9,8 @@ namespace Stats;
 
 public partial class App : Application
 {
+    private const string SettingsFolderName = "Stats";
+    private const string SettingsFileName = "settings.txt";
     private OverviewWindow? window;
 
     public TrayIconController? Tray { get; private set; }
@@ -25,12 +28,17 @@ public partial class App : Application
         var meters = CreateMeters();
         var deviceMonitor = new DeviceBatteryMonitor();
         var devices = new DeviceListModel(() => DeviceListPresentation.FromList(deviceMonitor.ReadList()));
-        window = new OverviewWindow(new OverviewLoader(service).Load(), meters, devices);
+        var traySetting = new TraySetting(new SettingsStore(SettingsPath()), meters);
+        traySetting.Apply();
+        window = new OverviewWindow(new OverviewLoader(service).Load(), meters, devices, traySetting);
         Tray = StartTray(window, meters);
         Timer = new MeterRefreshTimer(() => Refresh(meters, devices));
         Timer.Start();
         window.ShowOverview();
     }
+
+    private static string SettingsPath() =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), SettingsFolderName, SettingsFileName);
 
     private static MeterList CreateMeters()
     {

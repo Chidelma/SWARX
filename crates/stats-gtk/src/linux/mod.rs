@@ -1,3 +1,4 @@
+mod autostart_entry;
 mod device_list_view;
 mod failure_view;
 mod host_details_view;
@@ -16,6 +17,7 @@ mod stats_tray;
 mod tray_event;
 mod tray_event_loop;
 
+pub use autostart_entry::AutostartEntry;
 pub use device_list_view::DeviceListView;
 pub use failure_view::FailureView;
 pub use host_details_view::HostDetailsView;

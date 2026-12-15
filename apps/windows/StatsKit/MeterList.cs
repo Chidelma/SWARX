@@ -8,7 +8,9 @@ public sealed class MeterList(IReadOnlyList<MeterDefinition> meters)
 
     public string ToolTip => StatusText.ToolTip(meters);
 
-    public string IconText => meters[0].Model.Presentation.IconText;
+    public int TrayIndex { get; set; }
+
+    public string IconText => meters[TrayIndex].Model.Presentation.IconText;
 
     public void Refresh()
     {

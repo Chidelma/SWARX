@@ -27,10 +27,17 @@ struct OverviewView: View {
             Divider()
             DeviceListSectionView(model: meters.devices)
             Divider()
-            Button("Quit Stats") {
-                NSApplication.shared.terminate(nil)
+            HStack {
+                SettingsLink {
+                    Text("Settings…")
+                }
+                .simultaneousGesture(TapGesture().onEnded { NSApplication.shared.activate() })
+                Spacer()
+                Button("Quit Stats") {
+                    NSApplication.shared.terminate(nil)
+                }
+                .keyboardShortcut("q")
             }
-            .keyboardShortcut("q")
         }
         .padding()
         .frame(width: Self.width)

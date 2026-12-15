@@ -42,7 +42,8 @@ Each layer depends only on the layers below it.
 11. a. History graphs: each meter keeps its last 60 readings (one minute) in `FractionHistory` and draws them as a filled area under its bar. (Done.)
     b. Memory pressure and the network interface name: Memory shows Used and Pressure, Network shows Interface (the connection that moved the most data) and Download / upload. (Done.)
     b2. Per-core CPU bars: one bar per core under the CPU graph (host_processor_info on macOS, the cpuN lines of /proc/stat on Linux, NtQuerySystemInformation on Windows). (Done.)
-    c. Settings: launch at login, menu bar display style, item order, flash on large changes.
+    c. Settings: launch at login (SMAppService on macOS, the Run registry key on Windows, an autostart desktop file on Linux), which meters show in the macOS menu bar and whether they show icons, and which meter the Windows tray icon shows. Settings are a small text file read and written by stats-core. macOS keeps the menu bar order when you Command-drag an item. (Done.)
+    c2. Flash a menu bar or tray item when its value jumps a lot.
 12. macOS widgets.
 13. Accessibility, localization, energy checks, signing and packaging.
 

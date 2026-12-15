@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Stats.Kit;
@@ -10,17 +11,19 @@ namespace Stats;
 public sealed partial class OverviewWindow : Window
 {
     private const double WidthInPixels = 360;
-    private const double BaseHeightInPixels = 130;
+    private const double BaseHeightInPixels = 290;
     private const double SectionHeightInPixels = 180;
     private const double DeviceSectionHeightInPixels = 100;
     private const double ScreenMarginInPixels = 48;
 
-    public OverviewWindow(OverviewPresentation presentation, MeterList meters, DeviceListModel devices)
+    public OverviewWindow(OverviewPresentation presentation, MeterList meters, DeviceListModel devices, TraySetting traySetting)
     {
         Presentation = presentation;
         InitializeComponent();
         AddSections(meters);
         DevicesHost.Child = new DeviceListSection(devices);
+        ConnectLaunchSwitch();
+        ConnectTrayChoice(meters, traySetting);
         AppWindow.Closing += HideInsteadOfClosing;
         ConfigurePresenter();
         ResizeForDisplay(meters.Meters.Count);
@@ -56,6 +59,19 @@ public sealed partial class OverviewWindow : Window
     }
 
     private void OnQuitClicked(object sender, RoutedEventArgs args) => Application.Current.Exit();
+
+    private void ConnectLaunchSwitch()
+    {
+        LaunchSwitch.IsOn = RunKeyLoginItem.IsEnabled();
+        LaunchSwitch.Toggled += (_, _) => RunKeyLoginItem.SetEnabled(LaunchSwitch.IsOn);
+    }
+
+    private void ConnectTrayChoice(MeterList meters, TraySetting traySetting)
+    {
+        TrayChoice.ItemsSource = meters.Meters.Select(meter => meter.Title).ToList();
+        TrayChoice.SelectedIndex = traySetting.SelectedIndex;
+        TrayChoice.SelectionChanged += (_, _) => traySetting.Choose(TrayChoice.SelectedIndex);
+    }
 
     private void ConfigurePresenter()
     {
