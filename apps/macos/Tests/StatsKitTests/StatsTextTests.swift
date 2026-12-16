@@ -41,6 +41,7 @@ struct StatsTextTests {
         "CPU, memory, disk, battery and GPU use.",
         "%@ use",
         "Updated %@",
+        "%@ cores",
     ]
 
     @Test(arguments: keys)

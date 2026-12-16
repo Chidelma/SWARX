@@ -1,18 +1,18 @@
 use std::cell::RefCell;
+use std::f64::consts::{FRAC_PI_2, PI};
 use std::rc::Rc;
 
 use gtk::accessible::Property;
 use gtk::prelude::*;
-use gtk::{AccessibleRole, Align, DrawingArea, Grid, Label, LevelBar, Orientation, cairo};
+use gtk::{AccessibleRole, Align, DrawingArea, Grid, Label, Orientation, cairo};
 use stats_core::{FractionHistory, GraphPoint, PercentList, TextKey, UiText};
 
-use crate::linux::{MeterReading, ReadingState};
+use crate::linux::{CardStyle, MeterReading, ReadingState};
 
 #[derive(Clone, Debug)]
 pub struct MeterView {
     root: gtk::Box,
     headline: Label,
-    bar: LevelBar,
     graph: DrawingArea,
     history: Rc<RefCell<FractionHistory>>,
     cores: DrawingArea,
@@ -23,12 +23,14 @@ pub struct MeterView {
 
 impl MeterView {
     const SPACING: i32 = 8;
-    const COLUMN_SPACING: i32 = 24;
+    const DETAIL_SPACING: i32 = 4;
+    const COLUMN_SPACING: i32 = 12;
     const EMPTY_VALUE: &'static str = "--";
     const NAME_STYLE: &'static str = "dim-label";
-    const TITLE_STYLE: &'static str = "heading";
     const NUMBER_STYLE: &'static str = "numeric";
-    const GRAPH_HEIGHT: i32 = 28;
+    const GRAPH_HEIGHT: i32 = 36;
+    const CORES_HEIGHT: i32 = 22;
+    const GRAPH_RADIUS: f64 = 6.0;
     const GRAPH_COLOR: (f64, f64, f64, f64) = (0.21, 0.52, 0.89, 0.45);
     const BAR_COLOR: (f64, f64, f64, f64) = (0.21, 0.52, 0.89, 1.0);
     const TRACK_COLOR: (f64, f64, f64, f64) = (0.5, 0.5, 0.5, 0.15);
@@ -53,6 +55,8 @@ impl MeterView {
 
     pub fn update<T: MeterReading>(&self, state: &ReadingState<T>) {
         self.headline.set_label(&state.headline_text());
+        self.graph
+            .update_property(&[Property::Description(&state.headline_text())]);
         self.show(state);
     }
 
@@ -65,7 +69,6 @@ impl MeterView {
     }
 
     fn show_reading<T: MeterReading>(&self, reading: &T) {
-        self.bar.set_value(reading.fraction());
         self.history.borrow_mut().push(reading.fraction());
         self.graph.set_visible(true);
         self.graph.queue_draw();
@@ -77,8 +80,6 @@ impl MeterView {
     }
 
     fn show_message(&self, message: &str) {
-        self.bar.set_value(0.0);
-        self.graph.set_visible(false);
         self.cores.set_visible(false);
         self.details[0].set_label(Self::EMPTY_VALUE);
         self.details[1].set_label(Self::EMPTY_VALUE);
@@ -89,29 +90,28 @@ impl MeterView {
     fn create() -> Self {
         Self {
             root: gtk::Box::new(Orientation::Vertical, Self::SPACING),
-            headline: Self::value_label(),
-            bar: LevelBar::builder().min_value(0.0).max_value(1.0).build(),
+            headline: Self::headline_label(),
             graph: DrawingArea::builder()
                 .content_height(Self::GRAPH_HEIGHT)
                 .hexpand(true)
-                .accessible_role(AccessibleRole::Presentation)
+                .accessible_role(AccessibleRole::Img)
                 .build(),
             history: Rc::new(RefCell::new(FractionHistory::new())),
             cores: DrawingArea::builder()
-                .content_height(Self::GRAPH_HEIGHT)
+                .content_height(Self::CORES_HEIGHT)
                 .hexpand(true)
                 .visible(false)
                 .accessible_role(AccessibleRole::Img)
                 .build(),
             core_fractions: Rc::new(RefCell::new(Vec::new())),
             details: [Self::value_label(), Self::value_label()],
-            message: Label::builder().halign(Align::Start).wrap(true).build(),
+            message: Self::message_label(),
         }
     }
 
     fn assemble(&self, title: &str, detail_names: [&str; 2]) {
+        self.root.add_css_class(CardStyle::CARD);
         self.root.append(&self.title_row(title));
-        self.root.append(&self.bar);
         self.root.append(&self.graph);
         self.root.append(&self.cores);
         self.root.append(&self.details_grid(detail_names));
@@ -119,7 +119,7 @@ impl MeterView {
     }
 
     fn label_for_screen_readers(&self, title: &str) {
-        self.bar.update_property(&[Property::Label(&UiText::fill(
+        self.graph.update_property(&[Property::Label(&UiText::fill(
             TextKey::MeterUseLabel,
             &[("title", title)],
         ))]);
@@ -194,11 +194,38 @@ impl MeterView {
     }
 
     fn draw_graph(history: &FractionHistory, context: &cairo::Context, width: i32, height: i32) {
-        let points = history.area_points(f64::from(width), f64::from(height));
+        let (width, height) = (f64::from(width), f64::from(height));
+        Self::trace_track(context, width, height);
+        Self::clip(context);
+        let points = history.area_points(width, height);
         Self::trace_area(context, &points);
         let (red, green, blue, alpha) = Self::GRAPH_COLOR;
         context.set_source_rgba(red, green, blue, alpha);
         Self::fill(context);
+    }
+
+    fn trace_track(context: &cairo::Context, width: f64, height: f64) {
+        let radius = Self::GRAPH_RADIUS;
+        context.new_sub_path();
+        context.arc(width - radius, radius, radius, -FRAC_PI_2, 0.0);
+        context.arc(width - radius, height - radius, radius, 0.0, FRAC_PI_2);
+        context.arc(radius, height - radius, radius, FRAC_PI_2, PI);
+        context.arc(radius, radius, radius, PI, PI + FRAC_PI_2);
+        context.close_path();
+        let (red, green, blue, alpha) = Self::TRACK_COLOR;
+        context.set_source_rgba(red, green, blue, alpha);
+        Self::fill_keeping_path(context);
+    }
+
+    fn fill_keeping_path(context: &cairo::Context) {
+        if let Err(error) = context.fill_preserve() {
+            eprintln!("Stats could not draw a history graph: {error}");
+        }
+    }
+
+    fn clip(context: &cairo::Context) {
+        context.clip();
+        context.new_path();
     }
 
     fn trace_area(context: &cairo::Context, points: &[GraphPoint]) {
@@ -220,7 +247,7 @@ impl MeterView {
             .halign(Align::Start)
             .hexpand(true)
             .build();
-        title.add_css_class(Self::TITLE_STYLE);
+        title.add_css_class(Self::NAME_STYLE);
         row.append(&title);
         row.append(&self.headline);
         row
@@ -228,9 +255,10 @@ impl MeterView {
 
     fn details_grid(&self, detail_names: [&str; 2]) -> Grid {
         let grid = Grid::builder()
-            .row_spacing(Self::SPACING)
+            .row_spacing(Self::DETAIL_SPACING)
             .column_spacing(Self::COLUMN_SPACING)
             .build();
+        grid.add_css_class(CardStyle::DETAIL);
         Self::add_row(&grid, 0, detail_names[0], &self.details[0]);
         Self::add_row(&grid, 1, detail_names[1], &self.details[1]);
         grid
@@ -241,6 +269,19 @@ impl MeterView {
         name_label.add_css_class(Self::NAME_STYLE);
         grid.attach(&name_label, 0, row, 1, 1);
         grid.attach(value, 1, row, 1, 1);
+    }
+
+    fn headline_label() -> Label {
+        let label = Self::value_label();
+        label.add_css_class(CardStyle::VALUE);
+        label
+    }
+
+    fn message_label() -> Label {
+        let label = Label::builder().halign(Align::Start).wrap(true).build();
+        label.add_css_class(Self::NAME_STYLE);
+        label.add_css_class(CardStyle::DETAIL);
+        label
     }
 
     fn value_label() -> Label {

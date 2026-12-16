@@ -10,7 +10,7 @@ pub struct OverviewWindow {
 
 impl OverviewWindow {
     const TITLE: &'static str = "Stats";
-    const WIDTH: i32 = 320;
+    const WIDTH: i32 = 640;
     const QUIT_SHORTCUT: &'static str = "<Control>q";
     const QUIT_ACTION: &'static str = "quit";
 

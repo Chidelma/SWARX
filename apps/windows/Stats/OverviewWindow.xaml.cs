@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 using Stats.Kit;
 using Stats.Utils;
 using Windows.Graphics;
@@ -10,10 +11,10 @@ namespace Stats;
 
 public sealed partial class OverviewWindow : Window
 {
-    private const double WidthInPixels = 360;
-    private const double BaseHeightInPixels = 360;
-    private const double SectionHeightInPixels = 180;
-    private const double DeviceSectionHeightInPixels = 100;
+    private const double WidthInPixels = 680;
+    private const double BaseHeightInPixels = 300;
+    private const double RowHeightInPixels = 210;
+    private const int ColumnCount = 2;
     private const double ScreenMarginInPixels = 48;
 
     public OverviewWindow(OverviewPresentation presentation, MeterList meters, DeviceListModel devices, TraySetting traySetting)
@@ -31,6 +32,7 @@ public sealed partial class OverviewWindow : Window
 
     public OverviewPresentation Presentation { get; }
 
+    public string ComputerName => Environment.MachineName;
 
     public void Toggle() => ToggleVisibility();
 
@@ -86,16 +88,34 @@ public sealed partial class OverviewWindow : Window
 
     private void AddSections(MeterList meters)
     {
-        foreach (var meter in meters.Meters)
+        for (var index = 0; index < meters.Meters.Count; index++)
         {
-            MetersHost.Children.Add(new MeterSection(meter.Title, meter.FirstDetailName, meter.SecondDetailName, meter.Model));
+            MetersHost.Children.Add(PlacedSection(meters.Meters[index], index));
+        }
+    }
+
+    private MeterSection PlacedSection(MeterDefinition meter, int index)
+    {
+        var section = new MeterSection(meter.Title, meter.FirstDetailName, meter.SecondDetailName, meter.Model);
+        AddRowFor(index);
+        Grid.SetRow(section, index / ColumnCount);
+        Grid.SetColumn(section, index % ColumnCount);
+        return section;
+    }
+
+    private void AddRowFor(int index)
+    {
+        if (index % ColumnCount == 0)
+        {
+            MetersHost.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
         }
     }
 
     private void ResizeForDisplay(int sectionCount)
     {
         var scale = WindowDpi.ScaleOf(this);
-        var wanted = BaseHeightInPixels + (SectionHeightInPixels * sectionCount) + DeviceSectionHeightInPixels;
+        var rows = (sectionCount + ColumnCount - 1) / ColumnCount;
+        var wanted = BaseHeightInPixels + (RowHeightInPixels * rows);
         var workArea = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
         var height = Math.Min((int)(wanted * scale), workArea.Height - (int)(ScreenMarginInPixels * scale));
         var top = workArea.Y + ((workArea.Height - height) / 2);

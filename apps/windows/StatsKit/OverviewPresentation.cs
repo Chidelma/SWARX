@@ -6,7 +6,11 @@ public sealed record OverviewPresentation(string Title, string ProcessorCountTex
 {
     private const string FailureTitle = "Stats";
 
+    private const string Separator = " \u00B7 ";
+
     public bool ShowsDetails => FailureMessage.Length == 0;
+
+    public string Summary => string.Join(Separator, Title, StatsText.CoreCount(ProcessorCountText), MemoryText);
 
     public bool ShowsFailure => FailureMessage.Length > 0;
 

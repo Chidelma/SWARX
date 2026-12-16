@@ -12,6 +12,8 @@ public sealed record DeviceListPresentation(string HeadlineText, IReadOnlyList<D
 
     public bool ShowsMessage => Message.Length > 0;
 
+    public bool HasDevices => Rows.Count > 0;
+
     public static DeviceListPresentation FromList(DeviceBatteryList list) =>
         new(list.HeadlineText, list.Items.Select(DeviceRow.FromItem).ToList(), list.MessageText);
 

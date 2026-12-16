@@ -61,6 +61,8 @@ public static class StatsText
 
     public static string ShowOrHideDetails => Text(nameof(ShowOrHideDetails));
 
+    public static string CoreCount(string count) => string.Format(CultureInfo.CurrentCulture, Text(nameof(CoreCount)), count);
+
     public static string MeterUse(string title) => string.Format(CultureInfo.CurrentCulture, Text(nameof(MeterUse)), title);
 
     private static string Text(string name) => Manager.GetString(name, CultureInfo.CurrentUICulture) ?? name;

@@ -4,62 +4,76 @@ import SwiftUI
 struct OverviewView: View {
     private static let width: CGFloat = 600
     private static let spacing: CGFloat = 12
-    private static let columnSpacing: CGFloat = 24
+    private static let settingsSymbol = "gearshape"
     private static let warningSymbol = "exclamationmark.triangle"
     let state: OverviewState
     let meters: Meters
 
     var body: some View {
         VStack(alignment: .leading, spacing: Self.spacing) {
-            Grid(alignment: .topLeading, horizontalSpacing: Self.columnSpacing, verticalSpacing: Self.spacing) {
+            content
+            Grid(alignment: .topLeading, horizontalSpacing: Self.spacing, verticalSpacing: Self.spacing) {
                 GridRow {
-                    content
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                    DeviceListSectionView(model: meters.devices)
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                    MeterCardView(
+                        title: StatsText.cpu, symbol: MeterSymbol.cpu,
+                        detailNames: [StatsText.user, StatsText.system], model: meters.cpu)
+                    MeterCardView(
+                        title: StatsText.gpu, symbol: MeterSymbol.gpu,
+                        detailNames: [StatsText.memoryInUse, StatsText.highestThisSession], model: meters.gpu)
                 }
-                Divider()
                 GridRow {
-                    MeterSectionView(
-                        title: StatsText.cpu, detailNames: [StatsText.user, StatsText.system], model: meters.cpu)
-                    MeterSectionView(
-                        title: StatsText.gpu, detailNames: [StatsText.memoryInUse, StatsText.highestThisSession],
-                        model: meters.gpu)
+                    MeterCardView(
+                        title: StatsText.memory, symbol: MeterSymbol.memory,
+                        detailNames: [StatsText.used, StatsText.pressure], model: meters.memory)
+                    MeterCardView(
+                        title: StatsText.network, symbol: MeterSymbol.network,
+                        detailNames: [StatsText.interface, StatsText.downloadUpload], model: meters.network)
                 }
-                Divider()
                 GridRow {
-                    MeterSectionView(
-                        title: StatsText.memory, detailNames: [StatsText.used, StatsText.pressure],
-                        model: meters.memory)
-                    MeterSectionView(
-                        title: StatsText.network, detailNames: [StatsText.interface, StatsText.downloadUpload],
-                        model: meters.network)
-                }
-                Divider()
-                GridRow {
-                    MeterSectionView(
-                        title: StatsText.disk, detailNames: [StatsText.free, StatsText.readWrite], model: meters.disk)
-                    MeterSectionView(
-                        title: StatsText.battery, detailNames: [StatsText.state, StatsText.timeRemaining],
-                        model: meters.battery)
+                    MeterCardView(
+                        title: StatsText.disk, symbol: MeterSymbol.disk,
+                        detailNames: [StatsText.free, StatsText.readWrite], model: meters.disk)
+                    batteryCard
                 }
             }
-            Divider()
-            HStack {
-                SettingsLink {
-                    Text(StatsText.settings)
-                }
-                .simultaneousGesture(TapGesture().onEnded { NSApplication.shared.activate() })
-                Spacer()
-                Button(StatsText.quitStats) {
-                    NSApplication.shared.terminate(nil)
-                }
-                .keyboardShortcut("q")
-            }
+            devicesCard
+            footer
         }
-        .labeledContentStyle(SpreadLabeledContentStyle())
         .padding()
         .frame(width: Self.width)
+    }
+
+    @ViewBuilder
+    private var batteryCard: some View {
+        if meters.hasBattery {
+            MeterCardView(
+                title: StatsText.battery, symbol: MeterSymbol.battery,
+                detailNames: [StatsText.state, StatsText.timeRemaining], model: meters.battery)
+        } else {
+            Color.clear
+        }
+    }
+
+    @ViewBuilder
+    private var devicesCard: some View {
+        if case .loaded(let list) = meters.devices.state, !list.items.isEmpty {
+            DeviceListSectionView(list: list)
+        }
+    }
+
+    private var footer: some View {
+        HStack {
+            SettingsLink {
+                Label(StatsText.settings, systemImage: Self.settingsSymbol)
+            }
+            .simultaneousGesture(TapGesture().onEnded { NSApplication.shared.activate() })
+            Spacer()
+            Button(StatsText.quitStats) {
+                NSApplication.shared.terminate(nil)
+            }
+            .keyboardShortcut("q")
+        }
+        .controlSize(.small)
     }
 
     @ViewBuilder

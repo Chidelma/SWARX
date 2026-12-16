@@ -28,6 +28,7 @@ pub enum TextKey {
     DurationMinutes,
     GpuMissing,
     HostProcessorCores,
+    HostCoreCount,
     MemoryPressureCritical,
     MemoryPressureNormal,
     MemoryPressureWarning,
@@ -53,7 +54,7 @@ pub enum TextKey {
 }
 
 impl TextKey {
-    pub const ALL: [Self; 50] = [
+    pub const ALL: [Self; 51] = [
         Self::AppQuit,
         Self::BatteryCharging,
         Self::BatteryDischarging,
@@ -82,6 +83,7 @@ impl TextKey {
         Self::DurationMinutes,
         Self::GpuMissing,
         Self::HostProcessorCores,
+        Self::HostCoreCount,
         Self::MemoryPressureCritical,
         Self::MemoryPressureNormal,
         Self::MemoryPressureWarning,
@@ -137,6 +139,7 @@ impl TextKey {
             Self::DurationMinutes => "duration.minutes",
             Self::GpuMissing => "gpu.missing",
             Self::HostProcessorCores => "host.processor_cores",
+            Self::HostCoreCount => "host.core_count",
             Self::MemoryPressureCritical => "memory.pressure.critical",
             Self::MemoryPressureNormal => "memory.pressure.normal",
             Self::MemoryPressureWarning => "memory.pressure.warning",

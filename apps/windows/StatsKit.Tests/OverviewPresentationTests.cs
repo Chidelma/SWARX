@@ -16,6 +16,13 @@ public sealed class OverviewPresentationTests
     }
 
     [TestMethod]
+    public void TheSummaryJoinsModelCoresAndMemory()
+    {
+        var presentation = OverviewPresentation.FromOverview(new HostOverview("Surface Pro", "12", "16 GB"));
+        Assert.AreEqual("Surface Pro \u00B7 12 cores \u00B7 16 GB", presentation.Summary);
+    }
+
+    [TestMethod]
     public void AFailureShowsOnlyItsMessage()
     {
         var presentation = OverviewPresentation.FromFailure("sensor offline");

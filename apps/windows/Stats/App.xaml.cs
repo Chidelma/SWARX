@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
 using Microsoft.UI.Xaml;
@@ -55,8 +56,30 @@ public partial class App : Application
             new(StatsText.Memory, StatsText.Used, StatsText.Pressure, new ReadingModel(() => MeterPresentation.FromMemory(memoryMonitor.ReadLoad()))),
             new(StatsText.Network, StatsText.Interface, StatsText.DownloadUpload, new ReadingModel(() => MeterPresentation.FromNetwork(networkMonitor.ReadLoad()))),
             new(StatsText.Disk, StatsText.Free, StatsText.ReadWrite, new ReadingModel(() => MeterPresentation.FromDisk(diskMonitor.ReadLoad()))),
-            new(StatsText.Battery, StatsText.State, StatsText.TimeRemaining, new ReadingModel(() => MeterPresentation.FromBattery(batteryMonitor.ReadLoad()))),
+            .. BatteryMeters(batteryMonitor, HasBattery(batteryMonitor)),
         ]);
+    }
+
+    private static List<MeterDefinition> BatteryMeters(BatteryMonitor monitor, bool present)
+    {
+        if (!present)
+        {
+            return [];
+        }
+        return [new(StatsText.Battery, StatsText.State, StatsText.TimeRemaining, new ReadingModel(() => MeterPresentation.FromBattery(monitor.ReadLoad())))];
+    }
+
+    private static bool HasBattery(BatteryMonitor monitor)
+    {
+        try
+        {
+            monitor.ReadLoad();
+            return true;
+        }
+        catch (UniffiException)
+        {
+            return false;
+        }
     }
 
     private void Refresh(MeterList meters, DeviceListModel devices, TraySetting traySetting)

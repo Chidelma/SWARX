@@ -1,14 +1,17 @@
-import StatsKit
 import SwiftUI
 
-struct CoreBarsView: View {
-    private static var height: CGFloat { 28 }
+public struct CoreBarsView: View {
+    private static var height: CGFloat { 22 }
     private static var spacing: CGFloat { 2 }
     private static var cornerRadius: CGFloat { 1 }
     private static var trackOpacity: Double { 0.15 }
     let fractions: [Double]
 
-    var body: some View {
+    public init(fractions: [Double]) {
+        self.fractions = fractions
+    }
+
+    public var body: some View {
         HStack(alignment: .bottom, spacing: Self.spacing) {
             ForEach(Array(fractions.enumerated()), id: \.offset) { _, fraction in
                 bar(fraction)

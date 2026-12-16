@@ -26,6 +26,7 @@ duration.hours = {hours} h {minutes} min
 duration.minutes = {minutes} min
 gpu.missing = Cet ordinateur n'indique pas l'utilisation du GPU
 host.processor_cores = Cœurs du processeur
+host.core_count = {count} cœurs
 memory.pressure.critical = Critique
 memory.pressure.normal = Normale
 memory.pressure.warning = Alerte

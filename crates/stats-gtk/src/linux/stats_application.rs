@@ -6,8 +6,8 @@ use gtk::prelude::*;
 use ksni::blocking::{Handle, TrayMethods};
 
 use crate::linux::{
-    FlashSetting, MeterRefreshLoop, MeterViews, OverviewState, OverviewWindow, StatsTray,
-    TrayEvent, TrayEventLoop,
+    CardStyle, FlashSetting, MeterRefreshLoop, MeterViews, OverviewState, OverviewWindow,
+    StatsTray, TrayEvent, TrayEventLoop,
 };
 
 pub struct StatsApplication;
@@ -26,6 +26,7 @@ impl StatsApplication {
     }
 
     fn start(application: &gtk::Application) {
+        CardStyle::install();
         let meters = MeterViews::new();
         let flash = FlashSetting::for_user();
         let window = OverviewWindow::new(application, &OverviewState::read(), &meters, &flash);

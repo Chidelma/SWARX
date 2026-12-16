@@ -4,48 +4,61 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:kit="using:Stats.Kit"
     Title="Stats">
-    <Grid Padding="24" RowSpacing="12">
+    <Grid Padding="20" RowSpacing="12">
         <Grid.RowDefinitions>
-            <RowDefinition Height="Auto" />
-            <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
-        <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{x:Bind Presentation.Title}" />
-        <Grid Grid.Row="1" ColumnSpacing="24" RowSpacing="8" Visibility="{x:Bind Presentation.ShowsDetails}">
+        <StackPanel Spacing="2">
+            <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{x:Bind ComputerName}" />
+            <TextBlock
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="{x:Bind Presentation.Summary}"
+                Visibility="{x:Bind Presentation.ShowsDetails}" />
+        </StackPanel>
+        <InfoBar
+            Grid.Row="1"
+            IsClosable="False"
+            IsOpen="{x:Bind Presentation.ShowsFailure}"
+            Message="{x:Bind Presentation.FailureMessage}"
+            Severity="Warning" />
+        <ScrollViewer Grid.Row="2" Margin="0,0,-12,0" Padding="0,0,12,0">
+            <StackPanel Spacing="12">
+                <Grid x:Name="MetersHost" ColumnSpacing="12" RowSpacing="12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                </Grid>
+                <Border x:Name="DevicesHost" />
+            </StackPanel>
+        </ScrollViewer>
+        <Grid Grid.Row="3" ColumnSpacing="24" RowSpacing="8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*" />
-                <ColumnDefinition Width="Auto" />
+                <ColumnDefinition Width="*" />
             </Grid.ColumnDefinitions>
             <Grid.RowDefinitions>
                 <RowDefinition Height="Auto" />
                 <RowDefinition Height="Auto" />
             </Grid.RowDefinitions>
-            <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind kit:StatsText.ProcessorCores}" />
-            <TextBlock Grid.Column="1" HorizontalAlignment="Right" Text="{x:Bind Presentation.ProcessorCountText}" />
-            <TextBlock Grid.Row="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind kit:StatsText.Memory}" />
-            <TextBlock Grid.Row="1" Grid.Column="1" HorizontalAlignment="Right" Text="{x:Bind Presentation.MemoryText}" />
-        </Grid>
-        <InfoBar
-            Grid.Row="2"
-            IsClosable="False"
-            IsOpen="{x:Bind Presentation.ShowsFailure}"
-            Message="{x:Bind Presentation.FailureMessage}"
-            Severity="Warning" />
-        <Rectangle Grid.Row="3" Height="1" Fill="{ThemeResource DividerStrokeColorDefaultBrush}" />
-        <ScrollViewer Grid.Row="4" Margin="0,0,-12,0" Padding="0,0,12,0">
-            <StackPanel Spacing="12">
-                <StackPanel x:Name="MetersHost" Spacing="12" />
-                <Border x:Name="DevicesHost" />
-            </StackPanel>
-        </ScrollViewer>
-        <StackPanel Grid.Row="5" Spacing="12">
             <ToggleSwitch x:Name="LaunchSwitch" Header="{x:Bind kit:StatsText.LaunchAtLogin}" />
-            <ToggleSwitch x:Name="FlashSwitch" Header="{x:Bind kit:StatsText.FlashTray}" />
-            <ComboBox x:Name="TrayChoice" HorizontalAlignment="Stretch" Header="{x:Bind kit:StatsText.TrayIconShows}" />
-            <Button HorizontalAlignment="Right" Click="OnQuitClicked" Content="{x:Bind kit:StatsText.QuitStats}" />
-        </StackPanel>
+            <ToggleSwitch x:Name="FlashSwitch" Grid.Column="1" Header="{x:Bind kit:StatsText.FlashTray}" />
+            <ComboBox
+                x:Name="TrayChoice"
+                Grid.Row="1"
+                HorizontalAlignment="Stretch"
+                Header="{x:Bind kit:StatsText.TrayIconShows}" />
+            <Button
+                Grid.Row="1"
+                Grid.Column="1"
+                HorizontalAlignment="Right"
+                VerticalAlignment="Bottom"
+                Click="OnQuitClicked"
+                Content="{x:Bind kit:StatsText.QuitStats}" />
+        </Grid>
     </Grid>
 </Window>

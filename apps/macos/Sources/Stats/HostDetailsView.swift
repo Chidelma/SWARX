@@ -3,15 +3,27 @@ import StatsKit
 import SwiftUI
 
 struct HostDetailsView: View {
-    private static let spacing: CGFloat = 8
+    private static let spacing: CGFloat = 10
+    private static let separator = " \u{00B7} "
     let overview: HostOverview
 
     var body: some View {
-        VStack(alignment: .leading, spacing: Self.spacing) {
-            Text(overview.model)
-                .font(.headline)
-            LabeledContent(StatsText.processorCores, value: overview.processorCountText)
-            LabeledContent(StatsText.memory, value: overview.memoryText)
+        HStack(spacing: Self.spacing) {
+            Image(systemName: MeterSymbol.computer)
+                .font(.title)
+                .foregroundStyle(.secondary)
+            VStack(alignment: .leading) {
+                Text(ComputerName.current(fallback: overview.model))
+                    .font(.headline)
+                Text(summary)
+                    .font(.caption)
+                    .foregroundStyle(.secondary)
+            }
         }
+    }
+
+    private var summary: String {
+        [overview.model, StatsText.coreCount(overview.processorCountText), overview.memoryText]
+            .joined(separator: Self.separator)
     }
 }

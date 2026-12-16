@@ -17,6 +17,20 @@ public sealed class DeviceListPresentationTests
     }
 
     [TestMethod]
+    public void AListWithDevicesIsShown()
+    {
+        var list = new DeviceBatteryList("1 device", [new DeviceBatteryItem("Keyboard", "81%", 0.81)], string.Empty);
+        Assert.IsTrue(DeviceListPresentation.FromList(list).HasDevices);
+    }
+
+    [TestMethod]
+    public void AnEmptyListIsHidden()
+    {
+        var list = new DeviceBatteryList("None", [], "No connected device reports a battery");
+        Assert.IsFalse(DeviceListPresentation.FromList(list).HasDevices);
+    }
+
+    [TestMethod]
     public void ShowsWhyTheListFailed()
     {
         var model = new DeviceListModel(() => throw new BridgeException.Probe("no access"));

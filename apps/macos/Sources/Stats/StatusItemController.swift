@@ -5,12 +5,6 @@ import SwiftUI
 
 @MainActor
 final class StatusItemController: NSObject {
-    private static let cpuSymbol = "cpu"
-    private static let gpuSymbol = "display"
-    private static let memorySymbol = "memorychip"
-    private static let networkSymbol = "network"
-    private static let diskSymbol = "internaldrive"
-    private static let batterySymbol = "battery.75percent"
     private static let refreshInterval = Duration.seconds(1)
     private static let refreshTolerance = Duration.milliseconds(100)
     private static let flashColor = NSColor.systemOrange
@@ -37,11 +31,11 @@ final class StatusItemController: NSObject {
         self.settings = settings
         super.init()
         configurePopover(state: state)
-        configure(cpuItem, symbol: Self.cpuSymbol, id: "CPU", title: StatsText.cpu)
-        configure(gpuItem, symbol: Self.gpuSymbol, id: "GPU", title: StatsText.gpu)
-        configure(memoryItem, symbol: Self.memorySymbol, id: "Memory", title: StatsText.memory)
-        configure(networkItem, symbol: Self.networkSymbol, id: "Network", title: StatsText.network)
-        configure(diskItem, symbol: Self.diskSymbol, id: "Disk", title: StatsText.disk)
+        configure(cpuItem, symbol: MeterSymbol.cpu, id: "CPU", title: StatsText.cpu)
+        configure(gpuItem, symbol: MeterSymbol.gpu, id: "GPU", title: StatsText.gpu)
+        configure(memoryItem, symbol: MeterSymbol.memory, id: "Memory", title: StatsText.memory)
+        configure(networkItem, symbol: MeterSymbol.network, id: "Network", title: StatsText.network)
+        configure(diskItem, symbol: MeterSymbol.disk, id: "Disk", title: StatsText.disk)
         configureBattery()
         showReadings()
         startRefreshing()
@@ -124,7 +118,7 @@ final class StatusItemController: NSObject {
 
     private func configureBattery() {
         guard let batteryItem else { return }
-        configure(batteryItem, symbol: Self.batterySymbol, id: "Battery", title: StatsText.battery)
+        configure(batteryItem, symbol: MeterSymbol.battery, id: "Battery", title: StatsText.battery)
     }
 
     private func showBattery() {

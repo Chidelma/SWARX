@@ -1,6 +1,6 @@
-use stats_core::{TextKey, UiText};
+use stats_core::{BatterySummary, TextKey, UiText};
 
-use crate::linux::{DeviceListView, MeterReadings, MeterView};
+use crate::linux::{DeviceListView, MeterReadings, MeterView, ReadingState};
 
 #[derive(Clone, Debug)]
 pub struct MeterViews {
@@ -67,7 +67,14 @@ impl MeterViews {
         self.network.update(&readings.network);
         self.disk.update(&readings.disk);
         self.battery.update(&readings.battery);
+        self.show_battery(&readings.battery);
         self.devices.update(&readings.devices);
+    }
+
+    fn show_battery(&self, battery: &ReadingState<BatterySummary>) {
+        self.battery
+            .widget()
+            .set_visible(matches!(battery, ReadingState::Loaded(_)));
     }
 
     fn meter(title: TextKey, details: [TextKey; 2]) -> MeterView {

@@ -93,4 +93,7 @@
   <data name="MeterUse" xml:space="preserve">
     <value>{0} use</value>
   </data>
+  <data name="CoreCount" xml:space="preserve">
+    <value>{0} cores</value>
+  </data>
 </root>

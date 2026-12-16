@@ -1,10 +1,14 @@
 import StatsBridge
 import SwiftUI
 
-struct HistoryGraphShape: Shape {
+public struct HistoryGraphShape: Shape {
     let points: [GraphCoordinate]
 
-    func path(in rect: CGRect) -> Path {
+    public init(points: [GraphCoordinate]) {
+        self.points = points
+    }
+
+    public func path(in rect: CGRect) -> Path {
         var path = Path()
         path.addLines(points.map { point(for: $0, in: rect) })
         path.closeSubpath()

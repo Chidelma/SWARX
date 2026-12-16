@@ -34,6 +34,7 @@ public final class StatsText {
     public static var widgetName: String { text("System Overview") }
     public static var widgetSummary: String { text("CPU, memory, disk, battery and GPU use.") }
     public static func meterUse(_ title: String) -> String { text("\(title) use") }
+    public static func coreCount(_ count: String) -> String { text("\(count) cores") }
     public static func updated(_ time: String) -> String { text("Updated \(time)") }
 
     private static func text(_ key: String.LocalizationValue) -> String {

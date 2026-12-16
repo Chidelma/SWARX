@@ -1,6 +1,6 @@
 use gtk::prelude::*;
 use gtk::{
-    Align, Button, Label, Orientation, PolicyType, ScrolledWindow, Separator, Switch, Widget,
+    Align, Button, Grid, Label, Orientation, PolicyType, ScrolledWindow, Separator, Switch, Widget,
 };
 use stats_core::{TextKey, UiText};
 
@@ -16,7 +16,8 @@ impl OverviewContent {
     const QUIT_LABEL: TextKey = TextKey::AppQuit;
     const LAUNCH_LABEL: TextKey = TextKey::SettingsLaunchAtLogin;
     const FLASH_LABEL: TextKey = TextKey::SettingsFlashTray;
-    const MAX_METERS_HEIGHT: i32 = 600;
+    const MAX_METERS_HEIGHT: i32 = 640;
+    const COLUMNS: i32 = 2;
 
     #[must_use]
     pub fn build(
@@ -55,12 +56,26 @@ impl OverviewContent {
     }
 
     fn append_meters(content: &gtk::Box, meters: &MeterViews) {
-        for meter in meters.all() {
-            content.append(meter.widget());
-            content.append(&Separator::new(Orientation::Horizontal));
-        }
+        content.append(&Self::meter_grid(meters));
         content.append(meters.devices().widget());
-        content.append(&Separator::new(Orientation::Horizontal));
+    }
+
+    fn meter_grid(meters: &MeterViews) -> Grid {
+        let grid = Grid::builder()
+            .row_spacing(Self::SPACING)
+            .column_spacing(Self::SPACING)
+            .column_homogeneous(true)
+            .build();
+        for (index, meter) in (0..).zip(meters.all()) {
+            grid.attach(
+                meter.widget(),
+                index % Self::COLUMNS,
+                index / Self::COLUMNS,
+                1,
+                1,
+            );
+        }
+        grid
     }
 
     fn state_view(state: &OverviewState) -> Widget {

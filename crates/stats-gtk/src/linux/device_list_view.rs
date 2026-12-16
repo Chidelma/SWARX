@@ -2,14 +2,13 @@ use gtk::prelude::*;
 use gtk::{Align, Label, Orientation};
 use stats_core::{DeviceBatteryRow, DeviceBatterySummary, TextKey, UiText};
 
-use crate::linux::ReadingState;
+use crate::linux::{CardStyle, ReadingState};
 
 #[derive(Clone, Debug)]
 pub struct DeviceListView {
     root: gtk::Box,
     headline: Label,
     rows: gtk::Box,
-    message: Label,
 }
 
 impl DeviceListView {
@@ -39,17 +38,15 @@ impl DeviceListView {
 
     fn show(&self, state: &ReadingState<DeviceBatterySummary>) {
         match state {
-            ReadingState::Loaded(summary) => self.show_rows(summary.rows(), summary.message_text()),
-            ReadingState::Failed(message) => self.show_rows(&[], message),
-            ReadingState::Waiting => self.show_rows(&[], ""),
+            ReadingState::Loaded(summary) => self.show_rows(summary.rows()),
+            ReadingState::Failed(_) | ReadingState::Waiting => self.show_rows(&[]),
         }
     }
 
-    fn show_rows(&self, rows: &[DeviceBatteryRow], message: &str) {
+    fn show_rows(&self, rows: &[DeviceBatteryRow]) {
         self.clear_rows();
         self.add_rows(rows);
-        self.message.set_label(message);
-        self.message.set_visible(!message.is_empty());
+        self.root.set_visible(!rows.is_empty());
     }
 
     fn clear_rows(&self) {
@@ -87,11 +84,6 @@ impl DeviceListView {
             root: gtk::Box::new(Orientation::Vertical, Self::SPACING),
             headline: Label::builder().halign(Align::End).hexpand(true).build(),
             rows: gtk::Box::new(Orientation::Vertical, Self::SPACING),
-            message: Label::builder()
-                .halign(Align::Start)
-                .wrap(true)
-                .visible(false)
-                .build(),
         }
     }
 
@@ -101,12 +93,13 @@ impl DeviceListView {
             .label(UiText::get(Self::TITLE))
             .halign(Align::Start)
             .build();
-        title.add_css_class(Self::TITLE_STYLE);
+        title.add_css_class(Self::NAME_STYLE);
         title_row.append(&title);
         title_row.append(&self.headline);
+        self.root.add_css_class(CardStyle::CARD);
+        self.rows.add_css_class(CardStyle::DETAIL);
         self.root.append(&title_row);
         self.root.append(&self.rows);
-        self.root.append(&self.message);
     }
 }
 
