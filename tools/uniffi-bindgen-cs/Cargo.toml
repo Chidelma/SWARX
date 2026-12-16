@@ -1,7 +1,7 @@
 [workspace]
 
 [package]
-name = "stats-uniffi-bindgen-cs"
+name = "swarx-uniffi-bindgen-cs"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.97"

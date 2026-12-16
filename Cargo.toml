@@ -1,10 +1,10 @@
 [workspace]
 resolver = "3"
 members = [
-    "crates/stats-probe",
-    "crates/stats-core",
-    "crates/stats-ffi",
-    "crates/stats-gtk",
+    "crates/swarx-probe",
+    "crates/swarx-core",
+    "crates/swarx-ffi",
+    "crates/swarx-gtk",
     "crates/uniffi-bindgen",
 ]
 exclude = ["tools/uniffi-bindgen-cs"]
@@ -43,8 +43,8 @@ windows-sys = { version = "0.61", features = [
     "Win32_System_Threading",
     "Win32_System_WindowsProgramming",
 ] }
-stats-core = { path = "crates/stats-core" }
-stats-probe = { path = "crates/stats-probe" }
+swarx-core = { path = "crates/swarx-core" }
+swarx-probe = { path = "crates/swarx-probe" }
 
 [workspace.lints.rust]
 unsafe_op_in_unsafe_fn = "deny"

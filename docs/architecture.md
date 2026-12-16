@@ -6,12 +6,12 @@ Each layer depends only on the layers below it.
 
 | Layer | Where | Language | Job |
 |---|---|---|---|
-| Probe | `crates/stats-probe` | Rust | Reads raw values from the operating system. One reader per value, with one file per platform. |
-| Core | `crates/stats-core` | Rust | Sampling, history, change detection, settings and display text. No platform code. |
-| Bridge | `crates/stats-ffi` | Rust (UniFFI) | Exposes the core to Swift and C#. |
+| Probe | `crates/swarx-probe` | Rust | Reads raw values from the operating system. One reader per value, with one file per platform. |
+| Core | `crates/swarx-core` | Rust | Sampling, history, change detection, settings and display text. No platform code. |
+| Bridge | `crates/swarx-ffi` | Rust (UniFFI) | Exposes the core to Swift and C#. |
 | macOS app | `apps/macos` | SwiftUI, AppKit for `NSStatusItem` and `NSPopover` | Menu bar items, popups, settings, widgets. Project made by XcodeGen. |
 | Windows app | `apps/windows` | C#, WinUI 3 (Windows App SDK) | Notification area icons and flyouts, settings. |
-| Linux app | `crates/stats-gtk` | Rust, gtk4-rs | Tray icons (StatusNotifierItem) and popup windows, settings. |
+| Linux app | `crates/swarx-gtk` | Rust, gtk4-rs | Tray icons (StatusNotifierItem) and popup windows, settings. |
 
 ## Platform sources
 
@@ -42,24 +42,24 @@ Each layer depends only on the layers below it.
 11. a. History graphs: each meter keeps its last 60 readings (one minute) in `FractionHistory` and draws them as a filled area under its bar. (Done.)
     b. Memory pressure and the network interface name: Memory shows Used and Pressure, Network shows Interface (the connection that moved the most data) and Download / upload. (Done.)
     b2. Per-core CPU bars: one bar per core under the CPU graph (host_processor_info on macOS, the cpuN lines of /proc/stat on Linux, NtQuerySystemInformation on Windows). (Done.)
-    c. Settings: launch at login (SMAppService on macOS, the Run registry key on Windows, an autostart desktop file on Linux), which meters show in the macOS menu bar and whether they show icons, and which meter the Windows tray icon shows. Settings are a small text file read and written by stats-core. macOS keeps the menu bar order when you Command-drag an item. (Done.)
+    c. Settings: launch at login (SMAppService on macOS, the Run registry key on Windows, an autostart desktop file on Linux), which meters show in the macOS menu bar and whether they show icons, and which meter the Windows tray icon shows. Settings are a small text file read and written by swarx-core. macOS keeps the menu bar order when you Command-drag an item. (Done.)
     c2. Flash on big jumps: when CPU, GPU or Memory rises by 25 points or more in one second, the macOS menu bar item turns orange, the Windows tray icon turns orange, and the Linux tray icon asks for attention. A setting turns it off. (Done.)
-12. macOS widgets: the StatsWidgets extension (WidgetKit, sandboxed) shows CPU, Memory, Disk, Battery and GPU use in a small (four meters) or medium (two columns) widget. It reads the values itself through StatsKit's `SnapshotReader` and the Rust bridge, so it needs no App Group and no signing team, and asks for a new reading every 15 minutes. A meter that cannot be read in the sandbox is left out. (Done.)
+12. macOS widgets: the SwarxWidgets extension (WidgetKit, sandboxed) shows CPU, Memory, Disk, Battery and GPU use in a small (four meters) or medium (two columns) widget. It reads the values itself through SwarxKit's `SnapshotReader` and the Rust bridge, so it needs no App Group and no signing team, and asks for a new reading every 15 minutes. A meter that cannot be read in the sandbox is left out. (Done.)
 13. a. Accessibility: every bar, core chart and switch has a name a screen reader can read (VoiceOver, Narrator, Orca). The per-core chart also gives each core's use as text (`PercentList`), and the history graphs are hidden from screen readers because the headline already gives the value. (Done.)
     b. Energy: the Mac refresh sleeps with a 100 ms tolerance and the Linux refresh uses a whole-second GLib timer, so the system can group wake-ups. The macOS widget asks for a reading every 15 minutes, and device batteries are read at most every 30 seconds. The Linux lane prints the app's steady CPU use per second. (Done.)
-    c. Packaging: `scripts/package-macos.sh` builds a Release `Stats.app` (with the widget) and zips it, `scripts/package-linux.sh` builds a `.deb` (binary and desktop file, needs GTK 4.10 or newer), and `scripts/package-windows.ps1` publishes the Windows build for ARM64 with both .NET and the Windows App SDK inside it, checks that the .NET runtime is there, and zips it, so it starts on a PC with nothing else installed. Output goes to `dist/`. The Mac build is signed ad hoc, with the hardened runtime off, until a Developer ID certificate is added: the hardened runtime only loads frameworks from the same team, and ad hoc code has no team. The script starts the built app for 3 seconds to prove it launches. (Done.)
+    c. Packaging: `scripts/package-macos.sh` builds a Release `Swarx.app` (with the widget) and zips it, `scripts/package-linux.sh` builds a `.deb` (binary and desktop file, needs GTK 4.10 or newer), and `scripts/package-windows.ps1` publishes the Windows build for ARM64 with both .NET and the Windows App SDK inside it, checks that the .NET runtime is there, and zips it, so it starts on a PC with nothing else installed. Output goes to `dist/`. The Mac build is signed ad hoc, with the hardened runtime off, until a Developer ID certificate is added: the hardened runtime only loads frameworks from the same team, and ad hoc code has no team. The script starts the built app for 3 seconds to prove it launches. (Done.)
     d. Text tables. All text the user sees lives in one table per platform, in English for now:
-       1. The Rust text (shared messages, units and the whole Linux app) is in `crates/stats-core/locales/en.txt`, one `key = text` line per entry. `TextKey` names every key, and `UiText` picks the table for the system language (through `sys-locale`), falling back to English for any missing entry. (Done.)
-       2. The macOS app and widget: `apps/macos/Sources/StatsKit/Localizable.xcstrings`, a String Catalog keyed by the English text. `StatsText` looks each text up in the StatsKit bundle, and a test checks that every key is in the built table. (Done.)
-       3. The Windows app: `apps/windows/StatsKit/Strings.resx`. `StatsText` reads it through a `ResourceManager`, the XAML binds to `StatsText`, and a test checks that every `StatsText` member has an entry. (Done.)
+       1. The Rust text (shared messages, units and the whole Linux app) is in `crates/swarx-core/locales/en.txt`, one `key = text` line per entry. `TextKey` names every key, and `UiText` picks the table for the system language (through `sys-locale`), falling back to English for any missing entry. (Done.)
+       2. The macOS app and widget: `apps/macos/Sources/SwarxKit/Localizable.xcstrings`, a String Catalog keyed by the English text. `SwarxText` looks each text up in the SwarxKit bundle, and a test checks that every key is in the built table. (Done.)
+       3. The Windows app: `apps/windows/SwarxKit/Strings.resx`. `SwarxText` reads it through a `ResourceManager`, the XAML binds to `SwarxText`, and a test checks that every `SwarxText` member has an entry. (Done.)
        4. French: `fr.txt`, the French entries in the catalog, `Strings.fr.resx`, and `InfoPlist.xcstrings` in the app and the widget so macOS offers French for them. Decimal numbers use the table's `number.decimal_separator`. (Done.)
     e. Signing and notarization (waits for the owner's Developer ID certificate).
 
 ## Known platform limits
 
-- Memory pressure comes from `kern.memorystatus_vm_pressure_level` on macOS and from `/proc/pressure/memory` (some avg10: 10% or more is Warning, 30% or more is Critical) on Linux. Windows has no such value, so Stats judges it from available memory (under 20% is Warning, under 10% is Critical); Linux does the same when the pressure file is missing.
+- Memory pressure comes from `kern.memorystatus_vm_pressure_level` on macOS and from `/proc/pressure/memory` (some avg10: 10% or more is Warning, 30% or more is Critical) on Linux. Windows has no such value, so Swarx judges it from available memory (under 20% is Warning, under 10% is Critical); Linux does the same when the pressure file is missing.
 
-- Device batteries on macOS come only from devices that publish `BatteryPercent` (mostly Apple keyboards, mice and trackpads). Other Bluetooth LE devices, such as a Satechi mouse, would need CoreBluetooth and a Bluetooth permission prompt; Stats does not do that.
+- Device batteries on macOS come only from devices that publish `BatteryPercent` (mostly Apple keyboards, mice and trackpads). Other Bluetooth LE devices, such as a Satechi mouse, would need CoreBluetooth and a Bluetooth permission prompt; Swarx does not do that.
 - On Linux, device batteries come from the kernel's power supply list (HID devices with `scope` Device). BlueZ battery levels over D-Bus are not read.
 
 - GNOME shows no tray icons unless the user installs the AppIndicator extension.

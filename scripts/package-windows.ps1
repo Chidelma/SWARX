@@ -26,12 +26,12 @@ function Invoke-WindowsPackage {
     $root = Split-Path -Parent $PSScriptRoot
     Set-Location $root
     $version = Get-WorkspaceVersion $root
-    $library = Join-Path (Get-TargetDirectory $root) 'release\stats_ffi.dll'
-    $publish = Join-Path $root 'dist\windows\Stats'
-    $archive = Join-Path $root "dist\Stats-$version-windows-arm64.zip"
+    $library = Join-Path (Get-TargetDirectory $root) 'release\swarx_ffi.dll'
+    $publish = Join-Path $root 'dist\windows\Swarx'
+    $archive = Join-Path $root "dist\Swarx-$version-windows-arm64.zip"
     Remove-Item -Recurse -Force $publish, $archive -ErrorAction SilentlyContinue
-    Invoke-Step 'release-library' { cargo build -p stats-ffi --release --locked }
-    Invoke-Step 'publish' { dotnet publish apps\windows\Stats\Stats.csproj -c Release -r win-arm64 --self-contained -p:Platform=ARM64 "-p:StatsNativeLibrary=$library" -o $publish }
+    Invoke-Step 'release-library' { cargo build -p swarx-ffi --release --locked }
+    Invoke-Step 'publish' { dotnet publish apps\windows\Swarx\Swarx.csproj -c Release -r win-arm64 --self-contained -p:Platform=ARM64 "-p:SwarxNativeLibrary=$library" -o $publish }
     Invoke-Step 'self-contained' { Assert-BundledRuntime $publish }
     Invoke-Step 'archive' { Compress-Archive -Path "$publish\*" -DestinationPath $archive }
     Get-Item $archive | Format-List Name, Length

@@ -5,9 +5,11 @@ source "$(dirname "$0")/lib/steps.sh"
 stage_files() {
   local root="$1"
   local target="$2"
-  install -Dm755 "${target}/release/stats" "${root}/usr/bin/stats"
-  install -Dm644 packaging/linux/com.chidelma.Stats.desktop \
-    "${root}/usr/share/applications/com.chidelma.Stats.desktop"
+  install -Dm755 "${target}/release/swarx" "${root}/usr/bin/swarx"
+  install -Dm644 packaging/linux/com.chidelma.Swarx.desktop \
+    "${root}/usr/share/applications/com.chidelma.Swarx.desktop"
+  install -Dm644 packaging/linux/com.chidelma.Swarx.svg \
+    "${root}/usr/share/icons/hicolor/scalable/apps/com.chidelma.Swarx.svg"
 }
 
 write_control() {
@@ -25,10 +27,10 @@ main() {
   version="$(workspace_version)"
   architecture="$(dpkg --print-architecture)"
   target="${CARGO_TARGET_DIR:-target}"
-  root="dist/linux/stats_${version}_${architecture}"
-  package="dist/stats_${version}_${architecture}.deb"
+  root="dist/linux/swarx_${version}_${architecture}"
+  package="dist/swarx_${version}_${architecture}.deb"
   rm -rf "${root}" "${package}"
-  run_step release-build cargo build --release --locked -p stats-gtk --bin stats
+  run_step release-build cargo build --release --locked -p swarx-gtk --bin swarx
   run_step stage stage_files "${root}" "${target}"
   run_step control write_control "${root}" "${version}" "${architecture}"
   run_step deb dpkg-deb --build --root-owner-group "${root}" "${package}"

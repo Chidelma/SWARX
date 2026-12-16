@@ -1,4 +1,4 @@
-name: Stats
+name: Swarx
 options:
   bundleIdPrefix: com.chidelma
   deploymentTarget:
@@ -18,87 +18,89 @@ settings:
     MARKETING_VERSION: 0.1.0
     CURRENT_PROJECT_VERSION: 1
 targets:
-  StatsBridge:
+  SwarxBridge:
     type: framework
     platform: macOS
     sources:
-      - path: Generated/bindings/stats_ffi.swift
+      - path: Generated/bindings/swarx_ffi.swift
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.chidelma.Stats.Bridge
+        PRODUCT_BUNDLE_IDENTIFIER: com.chidelma.Swarx.Bridge
         SWIFT_VERSION: "5.0"
         LIBRARY_SEARCH_PATHS: $(SRCROOT)/Generated/lib
-        OTHER_LDFLAGS: -lstats_ffi
-  StatsKit:
+        OTHER_LDFLAGS: -lswarx_ffi
+  SwarxKit:
     type: framework
     platform: macOS
     sources:
-      - path: Sources/StatsKit
+      - path: Sources/SwarxKit
     dependencies:
-      - target: StatsBridge
+      - target: SwarxBridge
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.chidelma.Stats.Kit
+        PRODUCT_BUNDLE_IDENTIFIER: com.chidelma.Swarx.Kit
         SWIFT_VERSION: "6.0"
         SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
-  Stats:
+  Swarx:
     type: application
     platform: macOS
     sources:
-      - path: Sources/Stats
+      - path: Sources/Swarx
     dependencies:
-      - target: StatsKit
-      - target: StatsBridge
-      - target: StatsWidgets
+      - target: SwarxKit
+      - target: SwarxBridge
+      - target: SwarxWidgets
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.chidelma.Stats
-        PRODUCT_NAME: Stats
-        INFOPLIST_KEY_CFBundleDisplayName: Stats
+        PRODUCT_BUNDLE_IDENTIFIER: com.chidelma.Swarx
+        PRODUCT_NAME: Swarx
+        INFOPLIST_KEY_CFBundleDisplayName: Swarx
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         INFOPLIST_KEY_LSUIElement: YES
         INFOPLIST_KEY_LSApplicationCategoryType: public.app-category.utilities
         SWIFT_VERSION: "6.0"
         SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
-  StatsWidgets:
+  SwarxWidgets:
     type: app-extension
     platform: macOS
     sources:
-      - path: Sources/StatsWidgets
+      - path: Sources/SwarxWidgets
     dependencies:
-      - target: StatsKit
+      - target: SwarxKit
         embed: false
-      - target: StatsBridge
+      - target: SwarxBridge
         embed: false
       - sdk: WidgetKit.framework
       - sdk: SwiftUI.framework
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.chidelma.Stats.Widgets
-        PRODUCT_NAME: StatsWidgets
-        INFOPLIST_FILE: Support/StatsWidgets-Info.plist
-        INFOPLIST_KEY_CFBundleDisplayName: Stats
-        CODE_SIGN_ENTITLEMENTS: Support/StatsWidgets.entitlements
+        PRODUCT_BUNDLE_IDENTIFIER: com.chidelma.Swarx.Widgets
+        PRODUCT_NAME: SwarxWidgets
+        INFOPLIST_FILE: Support/SwarxWidgets-Info.plist
+        INFOPLIST_KEY_CFBundleDisplayName: Swarx
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        CODE_SIGN_ENTITLEMENTS: Support/SwarxWidgets.entitlements
         LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/../Frameworks @executable_path/../../../../Frameworks
         SWIFT_VERSION: "6.0"
         SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
-  StatsKitTests:
+  SwarxKitTests:
     type: bundle.unit-test
     platform: macOS
     sources:
-      - path: Tests/StatsKitTests
+      - path: Tests/SwarxKitTests
     dependencies:
-      - target: StatsKit
-      - target: StatsBridge
+      - target: SwarxKit
+      - target: SwarxBridge
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.chidelma.Stats.KitTests
+        PRODUCT_BUNDLE_IDENTIFIER: com.chidelma.Swarx.KitTests
         SWIFT_VERSION: "6.0"
 schemes:
-  Stats:
+  Swarx:
     build:
       targets:
-        Stats: all
-        StatsKitTests: [test]
+        Swarx: all
+        SwarxKitTests: [test]
     test:
       targets:
-        - StatsKitTests
+        - SwarxKitTests

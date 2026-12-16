@@ -1,11 +1,11 @@
-Package: stats
+Package: swarx
 Version: @VERSION@
 Architecture: @ARCHITECTURE@
 Maintainer: Chidelma
 Depends: libgtk-4-1 (>= 4.10)
 Section: utils
 Priority: optional
-Homepage: https://github.com/Chidelma/Stats
+Homepage: https://github.com/Chidelma/SWARX
 Description: system use in the tray
- Stats shows CPU, GPU, memory, network, disk and battery use in the
+ Swarx shows CPU, GPU, memory, network, disk and battery use in the
  system tray, with a window of details and history graphs.

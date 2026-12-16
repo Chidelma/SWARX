@@ -1,8 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Stats
-Comment=Show CPU, memory, disk, network and battery use
-Exec=stats
-Icon=utilities-system-monitor
-Categories=System;Monitor;
-Terminal=false

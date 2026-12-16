@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<root>
+  <resheader name="resmimetype">
+    <value>text/microsoft-resx</value>
+  </resheader>
+  <resheader name="version">
+    <value>2.0</value>
+  </resheader>
+  <resheader name="reader">
+    <value>System.Resources.ResXResourceReader, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <resheader name="writer">
+    <value>System.Resources.ResXResourceWriter, System.Windows.Forms, Version=4.0.0.0, Culture=neutral, PublicKeyToken=b77a5c561934e089</value>
+  </resheader>
+  <data name="Cpu" xml:space="preserve">
+    <value>CPU</value>
+  </data>
+  <data name="Gpu" xml:space="preserve">
+    <value>GPU</value>
+  </data>
+  <data name="Memory" xml:space="preserve">
+    <value>Mémoire</value>
+  </data>
+  <data name="Network" xml:space="preserve">
+    <value>Réseau</value>
+  </data>
+  <data name="Disk" xml:space="preserve">
+    <value>Disque</value>
+  </data>
+  <data name="Battery" xml:space="preserve">
+    <value>Batterie</value>
+  </data>
+  <data name="User" xml:space="preserve">
+    <value>Utilisateur</value>
+  </data>
+  <data name="System" xml:space="preserve">
+    <value>Système</value>
+  </data>
+  <data name="MemoryInUse" xml:space="preserve">
+    <value>Mémoire utilisée</value>
+  </data>
+  <data name="HighestThisSession" xml:space="preserve">
+    <value>Maximum de la session</value>
+  </data>
+  <data name="Used" xml:space="preserve">
+    <value>Utilisée</value>
+  </data>
+  <data name="Pressure" xml:space="preserve">
+    <value>Pression</value>
+  </data>
+  <data name="Download" xml:space="preserve">
+    <value>Réception</value>
+  </data>
+  <data name="Upload" xml:space="preserve">
+    <value>Envoi</value>
+  </data>
+  <data name="Free" xml:space="preserve">
+    <value>Libre</value>
+  </data>
+  <data name="Read" xml:space="preserve">
+    <value>Lecture</value>
+  </data>
+  <data name="Write" xml:space="preserve">
+    <value>Écriture</value>
+  </data>
+  <data name="Interface" xml:space="preserve">
+    <value>Interface</value>
+  </data>
+  <data name="State" xml:space="preserve">
+    <value>État</value>
+  </data>
+  <data name="TimeRemaining" xml:space="preserve">
+    <value>Temps restant</value>
+  </data>
+  <data name="Devices" xml:space="preserve">
+    <value>Appareils</value>
+  </data>
+  <data name="ProcessorCores" xml:space="preserve">
+    <value>Cœurs du processeur</value>
+  </data>
+  <data name="UsePerCore" xml:space="preserve">
+    <value>Utilisation par cœur</value>
+  </data>
+  <data name="LaunchAtLogin" xml:space="preserve">
+    <value>Ouvrir à la connexion</value>
+  </data>
+  <data name="FlashTray" xml:space="preserve">
+    <value>Faire clignoter l'icône lors des fortes hausses</value>
+  </data>
+  <data name="TrayIconShows" xml:space="preserve">
+    <value>L'icône affiche</value>
+  </data>
+  <data name="QuitSwarx" xml:space="preserve">
+    <value>Quitter Swarx</value>
+  </data>
+  <data name="ShowOrHideDetails" xml:space="preserve">
+    <value>Afficher ou masquer les détails</value>
+  </data>
+  <data name="MeterUse" xml:space="preserve">
+    <value>{0} : utilisation</value>
+  </data>
+  <data name="CoreCount" xml:space="preserve">
+    <value>{0} cœurs</value>
+  </data>
+</root>

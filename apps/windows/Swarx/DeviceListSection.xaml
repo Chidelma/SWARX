@@ -1,0 +1,48 @@
+<UserControl
+    x:Class="Swarx.DeviceListSection"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:kit="using:Swarx.Kit">
+    <Border
+        Padding="12"
+        Visibility="{x:Bind Model.Presentation.HasDevices, Mode=OneWay}"
+        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+        BorderThickness="1"
+        CornerRadius="8">
+    <StackPanel Spacing="8">
+        <Grid ColumnSpacing="24">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*" />
+                <ColumnDefinition Width="Auto" />
+            </Grid.ColumnDefinitions>
+            <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind kit:SwarxText.Devices}" />
+            <TextBlock Grid.Column="1" HorizontalAlignment="Right" Text="{x:Bind Model.Presentation.HeadlineText, Mode=OneWay}" />
+        </Grid>
+        <ItemsControl ItemsSource="{x:Bind Model.Presentation.Rows, Mode=OneWay}">
+            <ItemsControl.ItemsPanel>
+                <ItemsPanelTemplate>
+                    <StackPanel Spacing="8" />
+                </ItemsPanelTemplate>
+            </ItemsControl.ItemsPanel>
+            <ItemsControl.ItemTemplate>
+                <DataTemplate x:DataType="kit:DeviceRow">
+                    <Grid ColumnSpacing="24">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind Name}" />
+                        <TextBlock Grid.Column="1" HorizontalAlignment="Right" Text="{x:Bind PercentText}" />
+                    </Grid>
+                </DataTemplate>
+            </ItemsControl.ItemTemplate>
+        </ItemsControl>
+        <TextBlock
+            Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+            Text="{x:Bind Model.Presentation.Message, Mode=OneWay}"
+            TextWrapping="Wrap"
+            Visibility="{x:Bind Model.Presentation.ShowsMessage, Mode=OneWay}" />
+    </StackPanel>
+    </Border>
+</UserControl>

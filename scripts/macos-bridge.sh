@@ -3,15 +3,15 @@ set -euo pipefail
 source "$(dirname "$0")/lib/steps.sh"
 
 rust_profile() {
-  echo "${STATS_RUST_PROFILE:-debug}"
+  echo "${SWARX_RUST_PROFILE:-debug}"
 }
 
 build_library() {
   if [[ "$(rust_profile)" == release ]]; then
-    cargo build -p stats-ffi --locked --release
+    cargo build -p swarx-ffi --locked --release
     return
   fi
-  cargo build -p stats-ffi --locked
+  cargo build -p swarx-ffi --locked
 }
 
 generate_bindings() {
@@ -19,10 +19,10 @@ generate_bindings() {
   local output="$2"
   rm -rf "${output}"
   mkdir -p "${output}/bindings" "${output}/lib"
-  cargo run -p uniffi-bindgen --locked -- generate --library "${library}/libstats_ffi.dylib" \
+  cargo run -p uniffi-bindgen --locked -- generate --library "${library}/libswarx_ffi.dylib" \
     --language swift --out-dir "${output}/bindings"
-  mv "${output}/bindings/stats_ffiFFI.modulemap" "${output}/bindings/module.modulemap"
-  cp "${library}/libstats_ffi.a" "${output}/lib/"
+  mv "${output}/bindings/swarx_ffiFFI.modulemap" "${output}/bindings/module.modulemap"
+  cp "${library}/libswarx_ffi.a" "${output}/lib/"
 }
 
 main() {

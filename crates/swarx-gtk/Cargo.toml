@@ -1,0 +1,22 @@
+[package]
+name = "swarx-gtk"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[[bin]]
+name = "swarx"
+path = "src/main.rs"
+
+[dependencies]
+swarx-core.workspace = true
+swarx-probe.workspace = true
+
+[target.'cfg(target_os = "linux")'.dependencies]
+async-channel.workspace = true
+gtk.workspace = true
+ksni.workspace = true
+
+[lints]
+workspace = true
