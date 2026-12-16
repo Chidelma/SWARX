@@ -1,3 +1,4 @@
+use gtk::prelude::*;
 use stats_core::{BatterySummary, TextKey, UiText};
 
 use crate::linux::{DeviceListView, MeterReadings, MeterView, ReadingState};

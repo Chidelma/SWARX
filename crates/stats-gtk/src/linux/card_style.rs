@@ -15,7 +15,7 @@ impl CardStyle {
 
     pub fn install() {
         let provider = CssProvider::new();
-        provider.load_from_string(Self::RULES);
+        provider.load_from_data(Self::RULES);
         Self::add_to_display(&provider);
     }
 
