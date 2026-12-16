@@ -13,6 +13,9 @@ public sealed class TaskbarStrip
     private const string TaskbarClass = "Shell_TrayWnd";
     private const string TrayClass = "TrayNotifyWnd";
     private const string FontName = "Segoe UI";
+    private const double IconSize = 14;
+    private const double ColumnGap = 12;
+    private const double RowGap = 1;
     private const double BaseDpi = 96;
     private const double FontSize = 12;
     private const double Margin = 10;
@@ -32,12 +35,13 @@ public sealed class TaskbarStrip
     private readonly Action clicked;
     private readonly WindowProcedure procedure;
     private readonly nint instance = TaskbarNative.GetModuleHandle(null);
-    private IReadOnlyList<StripSegment> segments = [];
+    private IReadOnlyList<StripColumn> columns = [];
     private TaskbarPalette palette = TaskbarPalette.ForCurrentTheme();
     private nint window;
     private nint font;
+    private nint iconFont;
+    private double scale = 1;
     private nint background;
-    private int left;
 
     public TaskbarStrip(Action clicked)
     {
@@ -46,9 +50,9 @@ public sealed class TaskbarStrip
         RegisterWindowClass();
     }
 
-    public void Show(IReadOnlyList<StripSegment> next)
+    public void Show(IReadOnlyList<StripColumn> next)
     {
-        segments = next;
+        columns = next;
         var taskbar = TaskbarNative.FindWindow(TaskbarClass, null);
         EnsureWindow(taskbar);
         Place(taskbar);
@@ -79,8 +83,11 @@ public sealed class TaskbarStrip
     private nint CreateChild(nint taskbar)
     {
         palette = TaskbarPalette.ForCurrentTheme();
+        scale = Math.Max(TaskbarNative.GetDpiForWindow(taskbar), BaseDpi) / BaseDpi;
+        ReleaseDrawingObjects();
         background = TaskbarNative.CreateSolidBrush(palette.Background);
-        font = CreateFont(Scale(taskbar));
+        font = CreateFont(FontSize, FontName);
+        iconFont = CreateFont(IconSize, IconFontName.Installed());
         var created = TaskbarNative.CreateWindow(LayeredStyle | NoActivateStyle, ClassName, string.Empty, PopupStyle, 0, 0, 0, 0, 0, 0, instance, 0);
         TaskbarNative.SetParent(created, taskbar);
         TaskbarNative.SetWindowLong(created, StyleIndex, unchecked((nint)ChildStyle));
@@ -89,32 +96,41 @@ public sealed class TaskbarStrip
         return created;
     }
 
-    private static double Scale(nint taskbar) => Math.Max(TaskbarNative.GetDpiForWindow(taskbar), BaseDpi) / BaseDpi;
+    private void ReleaseDrawingObjects()
+    {
+        foreach (var drawingObject in new[] { background, font, iconFont })
+        {
+            TaskbarNative.DeleteObject(drawingObject);
+        }
+    }
 
-    private static nint CreateFont(double scale) =>
-        TaskbarNative.CreateFont(-(int)Math.Round(FontSize * scale), 0, 0, 0, NormalWeight, 0, 0, 0, DefaultCharacters, 0, 0, SmoothText, 0, FontName);
+    private int Scaled(double size) => (int)Math.Round(size * scale);
+
+    private nint CreateFont(double size, string faceName) =>
+        TaskbarNative.CreateFont(-Scaled(size), 0, 0, 0, NormalWeight, 0, 0, 0, DefaultCharacters, 0, 0, SmoothText, 0, faceName);
 
     private void Place(nint taskbar)
     {
         TaskbarNative.GetWindowRect(taskbar, out var bar);
         TaskbarNative.GetWindowRect(TaskbarNative.FindChildWindow(taskbar, 0, TrayClass, null), out var tray);
-        var margin = (int)Math.Round(Margin * Scale(taskbar));
-        var width = MeasureWidth() + (margin * 2);
-        left = margin;
+        var context = TaskbarNative.GetDC(window);
+        var width = StripWidth(context) + (Scaled(Margin) * 2);
+        TaskbarNative.ReleaseDC(window, context);
         TaskbarNative.SetWindowPos(window, 0, tray.Left - bar.Left - width, 0, width, bar.Bottom - bar.Top, PlaceFlags);
     }
 
-    private int MeasureWidth()
-    {
-        var context = TaskbarNative.GetDC(window);
-        TaskbarNative.SelectObject(context, font);
-        var width = segments.Sum(segment => Measure(context, segment.Text).Width);
-        TaskbarNative.ReleaseDC(window, context);
-        return width;
-    }
+    private int StripWidth(nint context) =>
+        columns.Sum(column => ColumnWidth(context, column)) + (Scaled(ColumnGap) * Math.Max(columns.Count - 1, 0));
 
-    private static NativeSize Measure(nint context, string text)
+    private int ColumnWidth(nint context, StripColumn column) =>
+        Math.Max(Measure(context, iconFont, column.Icon).Width, ValueWidth(context, column));
+
+    private int ValueWidth(nint context, StripColumn column) =>
+        column.Value.Sum(segment => Measure(context, font, segment.Text).Width);
+
+    private static NativeSize Measure(nint context, nint withFont, string text)
     {
+        TaskbarNative.SelectObject(context, withFont);
         TaskbarNative.MeasureText(context, text, text.Length, out var size);
         return size;
     }
@@ -139,20 +155,40 @@ public sealed class TaskbarStrip
         var context = TaskbarNative.BeginPaint(target, out var paint);
         TaskbarNative.GetClientRect(target, out var area);
         TaskbarNative.FillRect(context, area, background);
-        TaskbarNative.SelectObject(context, font);
         TaskbarNative.SetBkMode(context, TransparentText);
-        DrawSegments(context, area.Bottom);
+        DrawColumns(context, area.Bottom);
         TaskbarNative.EndPaint(target, paint);
     }
 
-    private void DrawSegments(nint context, int height)
+    private void DrawColumns(nint context, int height)
     {
-        var x = left;
-        foreach (var segment in segments)
+        var iconHeight = Measure(context, iconFont, MeterGlyph.Cpu).Height;
+        var valueHeight = Measure(context, font, FontName).Height;
+        var top = (height - iconHeight - Scaled(RowGap) - valueHeight) / 2;
+        var x = Scaled(Margin);
+        foreach (var column in columns)
         {
-            var size = Measure(context, segment.Text);
+            var width = ColumnWidth(context, column);
+            DrawIcon(context, column.Icon, x, width, top);
+            DrawValue(context, column, x + ((width - ValueWidth(context, column)) / 2), top + iconHeight + Scaled(RowGap));
+            x += width + Scaled(ColumnGap);
+        }
+    }
+
+    private void DrawIcon(nint context, string icon, int x, int width, int top)
+    {
+        var size = Measure(context, iconFont, icon);
+        TaskbarNative.SetTextColor(context, palette.ColorOf(StripTone.Label));
+        TaskbarNative.TextOut(context, x + ((width - size.Width) / 2), top, icon, icon.Length);
+    }
+
+    private void DrawValue(nint context, StripColumn column, int x, int top)
+    {
+        foreach (var segment in column.Value)
+        {
+            var size = Measure(context, font, segment.Text);
             TaskbarNative.SetTextColor(context, palette.ColorOf(segment.Tone));
-            TaskbarNative.TextOut(context, x, (height - size.Height) / 2, segment.Text, segment.Text.Length);
+            TaskbarNative.TextOut(context, x, top, segment.Text, segment.Text.Length);
             x += size.Width;
         }
     }

@@ -55,11 +55,11 @@ public partial class App : Application
         var batteryMonitor = new BatteryMonitor();
         return new MeterList(
         [
-            new(StatsText.Cpu, StatsText.User, StatsText.System, new ReadingModel(() => MeterPresentation.FromCpu(cpuMonitor.ReadLoad()))),
-            new(StatsText.Gpu, StatsText.MemoryInUse, StatsText.HighestThisSession, new ReadingModel(() => MeterPresentation.FromGpu(gpuMonitor.ReadLoad()))),
-            new(StatsText.Memory, StatsText.Used, StatsText.Pressure, new ReadingModel(() => MeterPresentation.FromMemory(memoryMonitor.ReadLoad()))),
-            new(StatsText.Network, StatsText.Download, StatsText.Upload, new ReadingModel(() => MeterPresentation.FromNetwork(networkMonitor.ReadLoad()))) { ThirdDetailName = StatsText.Interface },
-            new(StatsText.Disk, StatsText.Read, StatsText.Write, new ReadingModel(() => MeterPresentation.FromDisk(diskMonitor.ReadLoad()))) { ThirdDetailName = StatsText.Free },
+            new(StatsText.Cpu, StatsText.User, StatsText.System, new ReadingModel(() => MeterPresentation.FromCpu(cpuMonitor.ReadLoad()))) { Icon = MeterGlyph.Cpu },
+            new(StatsText.Gpu, StatsText.MemoryInUse, StatsText.HighestThisSession, new ReadingModel(() => MeterPresentation.FromGpu(gpuMonitor.ReadLoad()))) { Icon = MeterGlyph.Gpu },
+            new(StatsText.Memory, StatsText.Used, StatsText.Pressure, new ReadingModel(() => MeterPresentation.FromMemory(memoryMonitor.ReadLoad()))) { Icon = MeterGlyph.Memory },
+            new(StatsText.Network, StatsText.Download, StatsText.Upload, new ReadingModel(() => MeterPresentation.FromNetwork(networkMonitor.ReadLoad()))) { ThirdDetailName = StatsText.Interface, Icon = MeterGlyph.Network },
+            new(StatsText.Disk, StatsText.Read, StatsText.Write, new ReadingModel(() => MeterPresentation.FromDisk(diskMonitor.ReadLoad()))) { ThirdDetailName = StatsText.Free, Icon = MeterGlyph.Disk },
             .. BatteryMeters(batteryMonitor, HasBattery(batteryMonitor)),
         ]);
     }
@@ -70,7 +70,7 @@ public partial class App : Application
         {
             return [];
         }
-        return [new(StatsText.Battery, StatsText.State, StatsText.TimeRemaining, new ReadingModel(() => MeterPresentation.FromBattery(monitor.ReadLoad())))];
+        return [new(StatsText.Battery, StatsText.State, StatsText.TimeRemaining, new ReadingModel(() => MeterPresentation.FromBattery(monitor.ReadLoad()))) { Icon = MeterGlyph.Battery }];
     }
 
     private static bool HasBattery(BatteryMonitor monitor)

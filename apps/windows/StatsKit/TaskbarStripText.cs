@@ -8,33 +8,18 @@ namespace Stats.Kit;
 
 public static class TaskbarStripText
 {
-    private const string Gap = "   ";
-    private const string Space = " ";
     private const string DownArrow = "↓";
     private const string UpArrow = "↑";
-    private static readonly StripSegment GapSegment = new(Gap, StripTone.Label);
     private static readonly Regex ArrowPattern = new("([↓↑])");
 
-    public static IReadOnlyList<StripSegment> For(MeterList meters, Func<int, bool> isShown) =>
-        ShownMeters(meters, isShown).SelectMany(WithGap).Skip(1).ToList();
+    public static IReadOnlyList<StripColumn> For(MeterList meters, Func<int, bool> isShown) =>
+        ShownMeters(meters, isShown).Select(Column).ToList();
 
     private static IEnumerable<MeterDefinition> ShownMeters(MeterList meters, Func<int, bool> isShown) =>
         meters.Meters.Where((_, index) => isShown(index));
 
-    private static IEnumerable<StripSegment> WithGap(MeterDefinition meter) =>
-        MeterSegments(meter).Prepend(GapSegment);
-
-    private static IEnumerable<StripSegment> MeterSegments(MeterDefinition meter) =>
-        TitleSegments(meter).Concat(ValueSegments(meter.Model.Presentation));
-
-    private static IEnumerable<StripSegment> TitleSegments(MeterDefinition meter)
-    {
-        if (ArrowPattern.IsMatch(meter.Model.Presentation.HeadlineText))
-        {
-            return [];
-        }
-        return [new StripSegment(meter.Title + Space, StripTone.Label)];
-    }
+    private static StripColumn Column(MeterDefinition meter) =>
+        new(meter.Icon, ValueSegments(meter.Model.Presentation).ToList());
 
     private static IEnumerable<StripSegment> ValueSegments(MeterPresentation presentation) =>
         ArrowPattern.Split(presentation.HeadlineText)
