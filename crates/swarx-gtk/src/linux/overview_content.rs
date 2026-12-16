@@ -85,10 +85,7 @@ impl OverviewContent {
 
     fn footer(application: &gtk::Application, flash: FlashSetting) -> gtk::Box {
         let footer = gtk::Box::new(Orientation::Horizontal, Self::SPACING);
-        footer.append(&Self::settings_button(SettingsWindow::build(
-            application,
-            flash,
-        )));
+        footer.append(&Self::settings_button(SettingsWindow::build(flash)));
         footer.append(&Self::quit_button(application));
         footer
     }
