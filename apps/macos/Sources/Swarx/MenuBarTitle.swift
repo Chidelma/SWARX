@@ -6,10 +6,18 @@ enum MenuBarTitle {
     private static let upArrow = "\u{2191}"
 
     static func text(_ text: String, level: MeterLevel) -> NSAttributedString {
-        let title = NSMutableAttributedString(string: text, attributes: attributes(for: level))
+        let title = NSMutableAttributedString(string: text)
+        title.addAttributes(attributes(for: level), range: percentRange(in: text))
         color(downArrow, .systemBlue, in: title)
         color(upArrow, .systemPurple, in: title)
         return title
+    }
+
+    private static func percentRange(in text: String) -> NSRange {
+        let whole = text as NSString
+        let space = whole.range(of: " ")
+        guard space.location != NSNotFound else { return NSRange(location: 0, length: whole.length) }
+        return NSRange(location: 0, length: space.location)
     }
 
     private static func color(_ arrow: String, _ color: NSColor, in title: NSMutableAttributedString) {
