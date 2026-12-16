@@ -56,6 +56,8 @@ final class StatusItemController: NSObject {
         item.autosaveName = "Stats \(id)"
         item.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
         item.button?.imagePosition = .imageLeading
+        item.button?.imageHugsTitle = true
+        item.button?.alignment = .center
         item.button?.font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
         item.button?.target = self
         item.button?.action = #selector(togglePopover(_:))
