@@ -10,7 +10,7 @@ public sealed class MeterPresentationTests
     public void CpuDetailsAreUserThenSystem()
     {
         var presentation = MeterPresentation.FromCpu(new CpuLoad("37%", "25%", "12%", 0.37, [0.5, 0.25], "--"));
-        Assert.AreEqual(new MeterPresentation("37%", "25%", "12%", 0.37, string.Empty) { CoreFractions = [0.5, 0.25] }, presentation);
+        Assert.AreEqual(new MeterPresentation("37%", "25%", "12%", 0.37, string.Empty) { CoreFractions = [0.5, 0.25], BarDetail = "--" }, presentation);
         Assert.IsTrue(presentation.ShowsCores);
         Assert.AreEqual("37", presentation.IconText);
     }
