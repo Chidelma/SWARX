@@ -99,6 +99,8 @@ Each script writes its package to `dist/`:
 
 ## Add a language
 
+Stats ships in English and French. It follows the system language, and anything without a translation shows in English. The French text was written by Claude; a native speaker should review it.
+
 The Rust text table is `crates/stats-core/locales/en.txt`. To add a language, copy it to `<language>.txt` (for example `de.txt`) and translate the text after each `=`. Keep the key on the left and every `{name}` value as it is. The build finds the new file by itself, and any entry you leave out shows in English.
 
 The macOS text is in `apps/macos/Sources/StatsKit/Localizable.xcstrings`. Open it in Xcode, add the language, and fill in each entry.

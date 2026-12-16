@@ -49,11 +49,27 @@ struct StatsTextTests {
         #expect(bundle.localizedString(forKey: key, value: Self.missing, table: nil) != Self.missing)
     }
 
+    @Test(arguments: keys)
+    func theFrenchTableHasTheKey(_ key: String) {
+        #expect(Self.french().localizedString(forKey: key, value: Self.missing, table: nil) != Self.missing)
+    }
+
+    @Test func theFrenchTableTranslatesTheText() {
+        let text = Self.french().localizedString(forKey: "Launch at login", value: nil, table: nil)
+        #expect(text == "Ouvrir à la connexion")
+    }
+
     @Test func aFormatPutsTheValueIntoTheText() {
         #expect(StatsText.meterUse("CPU") == "CPU use")
     }
 
     @Test func aPlainTextComesBackInEnglish() {
         #expect(StatsText.launchAtLogin == "Launch at login")
+    }
+
+    private static func french() -> Bundle {
+        let base = Bundle(for: StatsText.self)
+        let path = base.path(forResource: "fr", ofType: "lproj") ?? ""
+        return Bundle(path: path) ?? base
     }
 }

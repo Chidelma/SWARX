@@ -11,6 +11,7 @@ impl RateFormatter {
     ];
     const STEP: f64 = 1024.0;
     const DECIMAL_LIMIT: f64 = 10.0;
+    const POINT: char = '.';
 
     #[must_use]
     pub fn rate(bytes_per_second: f64) -> String {
@@ -36,6 +37,6 @@ impl RateFormatter {
         if unit_index == 0 || value >= Self::DECIMAL_LIMIT {
             return format!("{value:.0}");
         }
-        format!("{value:.1}")
+        format!("{value:.1}").replace(Self::POINT, UiText::get(TextKey::NumberDecimalSeparator))
     }
 }

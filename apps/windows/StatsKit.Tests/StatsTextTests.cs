@@ -13,6 +13,8 @@ public sealed class StatsTextTests
 {
     private static readonly ResourceManager Table = new(StatsText.TableName, typeof(StatsText).Assembly);
 
+    private static readonly CultureInfo French = CultureInfo.GetCultureInfo("fr");
+
     public static IEnumerable<object[]> TextNames =>
         typeof(StatsText).GetMembers(BindingFlags.Public | BindingFlags.Static)
             .Where(member => member is PropertyInfo || (member is MethodInfo method && !method.IsSpecialName))
@@ -21,6 +23,15 @@ public sealed class StatsTextTests
     [TestMethod]
     [DynamicData(nameof(TextNames))]
     public void TheTableHasTheText(string name) => Assert.IsNotNull(Table.GetString(name, CultureInfo.InvariantCulture));
+
+    [TestMethod]
+    [DynamicData(nameof(TextNames))]
+    public void TheFrenchTableHasTheText(string name) =>
+        Assert.IsNotNull(Table.GetResourceSet(French, true, false)?.GetString(name));
+
+    [TestMethod]
+    public void FrenchTextComesFromTheFrenchTable() =>
+        Assert.AreEqual("Ouvrir à la connexion", Table.GetString(nameof(StatsText.LaunchAtLogin), French));
 
     [TestMethod]
     public void AFormatPutsTheValueIntoTheText() => Assert.AreEqual("CPU use", StatsText.MeterUse("CPU"));

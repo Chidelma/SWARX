@@ -36,6 +36,7 @@ meter.gpu = GPU
 meter.memory = Memory
 meter.network = Network
 meter.use_label = {title} use
+number.decimal_separator = .
 reading.unavailable = unavailable
 settings.flash_tray = Flash the tray icon on big jumps
 settings.launch_at_login = Launch at login

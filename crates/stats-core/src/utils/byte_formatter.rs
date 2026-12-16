@@ -42,6 +42,9 @@ impl ByteFormatter {
         if fraction == 0 {
             return whole.to_string();
         }
-        format!("{whole}.{fraction}")
+        format!(
+            "{whole}{}{fraction}",
+            UiText::get(TextKey::NumberDecimalSeparator)
+        )
     }
 }

@@ -4,27 +4,35 @@ fn english() -> TextTable {
     TextTable::parse(LocaleSources::find("en"))
 }
 
-#[test]
-fn english_table_has_every_key() {
-    let table = english();
-    let missing: Vec<&str> = TextKey::ALL
+fn french() -> TextTable {
+    TextTable::parse(LocaleSources::find("fr"))
+}
+
+fn missing_names(table: &TextTable) -> Vec<&'static str> {
+    TextKey::ALL
         .iter()
         .map(|key| key.name())
         .filter(|name| table.get(name).is_none())
-        .collect();
-    assert_eq!(missing, Vec::<&str>::new());
+        .collect()
+}
+
+fn unknown_names(table: &TextTable) -> Vec<&str> {
+    let known: Vec<&str> = TextKey::ALL.iter().map(|key| key.name()).collect();
+    table
+        .names()
+        .into_iter()
+        .filter(|name| !known.contains(name))
+        .collect()
+}
+
+#[test]
+fn english_table_has_every_key() {
+    assert_eq!(missing_names(&english()), Vec::<&str>::new());
 }
 
 #[test]
 fn english_table_has_no_unknown_names() {
-    let known: Vec<&str> = TextKey::ALL.iter().map(|key| key.name()).collect();
-    let table = english();
-    let unknown: Vec<&str> = table
-        .names()
-        .into_iter()
-        .filter(|name| !known.contains(name))
-        .collect();
-    assert_eq!(unknown, Vec::<&str>::new());
+    assert_eq!(unknown_names(&english()), Vec::<&str>::new());
 }
 
 #[test]
@@ -76,4 +84,34 @@ fn the_parser_keeps_equal_signs_inside_a_text() {
     let table = TextTable::parse("sample = a = b\n\nbroken line\n");
     assert_eq!(table.get("sample"), Some("a = b"));
     assert_eq!(table.names(), vec!["sample"]);
+}
+
+#[test]
+fn french_table_has_every_key() {
+    assert_eq!(missing_names(&french()), Vec::<&str>::new());
+}
+
+#[test]
+fn french_table_has_no_unknown_names() {
+    assert_eq!(unknown_names(&french()), Vec::<&str>::new());
+}
+
+#[test]
+fn french_is_one_of_the_built_in_languages() {
+    assert!(LocaleSources::languages().contains(&"fr"));
+}
+
+#[test]
+fn a_french_canadian_locale_uses_french() {
+    let catalog = TextCatalog::for_locale("fr_CA.UTF-8");
+    assert_eq!(catalog.text(TextKey::BatteryCharging), "En charge");
+}
+
+#[test]
+fn french_fills_its_own_templates() {
+    let catalog = TextCatalog::for_locale("fr-FR");
+    assert_eq!(
+        catalog.fill(TextKey::DevicesMany, &[("count", "3")]),
+        "3 appareils"
+    );
 }
