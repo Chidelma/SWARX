@@ -1,4 +1,6 @@
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
+using Stats.Bridge;
 using Stats.Kit;
 
 namespace Stats;
@@ -25,4 +27,6 @@ public sealed partial class MeterSection : UserControl
     public string SecondName { get; }
 
     public ReadingModel Model { get; }
+
+    public Brush ValueBrush(MeterLevel level) => LevelBrushes.Text(level);
 }

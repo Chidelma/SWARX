@@ -7,6 +7,7 @@ struct HistoryGraphView: View {
     private static var topOpacity: Double { 0.55 }
     private static var bottomOpacity: Double { 0.15 }
     let points: [GraphCoordinate]
+    let color: Color
 
     var body: some View {
         HistoryGraphShape(points: points)
@@ -23,7 +24,7 @@ struct HistoryGraphView: View {
 
     private var fill: LinearGradient {
         LinearGradient(
-            colors: [Color.accentColor.opacity(Self.topOpacity), Color.accentColor.opacity(Self.bottomOpacity)],
+            colors: [color.opacity(Self.topOpacity), color.opacity(Self.bottomOpacity)],
             startPoint: .top, endPoint: .bottom)
     }
 }

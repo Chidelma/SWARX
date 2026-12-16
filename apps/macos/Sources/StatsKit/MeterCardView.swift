@@ -1,3 +1,4 @@
+import StatsBridge
 import SwiftUI
 
 public struct MeterCardView<Value: MeterReading>: View {
@@ -18,7 +19,7 @@ public struct MeterCardView<Value: MeterReading>: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: Self.spacing) {
             header
-            HistoryGraphView(points: model.graphPoints)
+            HistoryGraphView(points: model.graphPoints, color: graphColor)
             content
         }
         .cardBackground()
@@ -33,10 +34,23 @@ public struct MeterCardView<Value: MeterReading>: View {
             Text(model.menuBarText)
                 .font(.title3.weight(.semibold))
                 .monospacedDigit()
+                .foregroundStyle(valueColor)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(StatsText.meterUse(title))
         .accessibilityValue(model.menuBarText)
+    }
+
+    private var tint: Color? {
+        LevelTint.color(for: model.level)
+    }
+
+    private var valueColor: Color {
+        tint ?? .primary
+    }
+
+    private var graphColor: Color {
+        tint ?? .accentColor
     }
 
     @ViewBuilder

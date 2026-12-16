@@ -5,11 +5,16 @@ public protocol MeterReading: Equatable, Sendable {
     var fraction: Double { get }
     var detailValues: [String] { get }
     var barFractions: [Double] { get }
+    var level: MeterLevel { get }
 }
 
 extension MeterReading {
     public var barFractions: [Double] {
         []
+    }
+
+    public var level: MeterLevel {
+        .normal
     }
 }
 
@@ -25,6 +30,10 @@ extension CpuLoad: MeterReading {
     public var barFractions: [Double] {
         coreFractions
     }
+
+    public var level: MeterLevel {
+        LevelScale.level(for: fraction)
+    }
 }
 
 extension MemoryLoad: MeterReading {
@@ -34,6 +43,10 @@ extension MemoryLoad: MeterReading {
 
     public var detailValues: [String] {
         [usedText, pressureText]
+    }
+
+    public var level: MeterLevel {
+        LevelScale.level(for: fraction)
     }
 }
 
@@ -50,6 +63,10 @@ extension DiskLoad: MeterReading {
 
     public var detailValues: [String] {
         [freeText, activityText]
+    }
+
+    public var level: MeterLevel {
+        LevelScale.level(for: fraction)
     }
 }
 
@@ -70,6 +87,10 @@ extension GpuLoad: MeterReading {
 
     public var detailValues: [String] {
         [memoryText, peakText]
+    }
+
+    public var level: MeterLevel {
+        LevelScale.level(for: fraction)
     }
 }
 

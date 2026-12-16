@@ -19,7 +19,7 @@ public sealed class MeterPresentationTests
     public void MemoryDetailsAreUsedThenPressure()
     {
         var presentation = MeterPresentation.FromMemory(new MemoryLoad("75%", "12 GB", "4 GB", "16 GB", "Normal", 0.75));
-        Assert.AreEqual(new MeterPresentation("75%", "12 GB", "Normal", 0.75, string.Empty), presentation);
+        Assert.AreEqual(new MeterPresentation("75%", "12 GB", "Normal", 0.75, string.Empty) { Level = MeterLevel.High }, presentation);
     }
 
     [TestMethod]
@@ -73,7 +73,7 @@ public sealed class MeterPresentationTests
     public void DiskDetailsAreFreeSpaceThenActivity()
     {
         var presentation = MeterPresentation.FromDisk(new DiskLoad("75%", "1 GB", "0 B/s / 2.0 KB/s", 0.75));
-        Assert.AreEqual(new MeterPresentation("75%", "1 GB", "0 B/s / 2.0 KB/s", 0.75, string.Empty), presentation);
+        Assert.AreEqual(new MeterPresentation("75%", "1 GB", "0 B/s / 2.0 KB/s", 0.75, string.Empty) { Level = MeterLevel.High }, presentation);
     }
 
     [TestMethod]
@@ -82,4 +82,20 @@ public sealed class MeterPresentationTests
         var presentation = MeterPresentation.FromNetwork(new NetworkLoad("in out", "2.0 KB/s", "512 B/s", "2.0 KB/s / 512 B/s", "Ethernet", 0.5));
         Assert.AreEqual(new MeterPresentation("in out", "Ethernet", "2.0 KB/s / 512 B/s", 0.5, string.Empty), presentation);
     }
+
+    [TestMethod]
+    public void ALightProcessorLoadIsNormal() =>
+        Assert.AreEqual(MeterLevel.Normal, MeterPresentation.FromCpu(new CpuLoad("20%", "10%", "10%", 0.2, [])).Level);
+
+    [TestMethod]
+    public void ABusyMemoryIsHigh() =>
+        Assert.AreEqual(MeterLevel.High, MeterPresentation.FromMemory(new MemoryLoad("80%", "19 GB", "5 GB", "24 GB", "Normal", 0.8)).Level);
+
+    [TestMethod]
+    public void ANearlyFullDiskIsCritical() =>
+        Assert.AreEqual(MeterLevel.Critical, MeterPresentation.FromDisk(new DiskLoad("95%", "5 GB", "0 B/s", 0.95)).Level);
+
+    [TestMethod]
+    public void AFullBatteryStaysNormal() =>
+        Assert.AreEqual(MeterLevel.Normal, MeterPresentation.FromBattery(new BatteryLoad("95%", "Charging", "--", 0.95)).Level);
 }

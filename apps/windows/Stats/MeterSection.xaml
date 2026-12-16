@@ -21,6 +21,7 @@
                 <TextBlock
                     Grid.Column="1"
                     AutomationProperties.Name="{x:Bind BarName}"
+                    Foreground="{x:Bind ValueBrush(Model.Presentation.Level), Mode=OneWay}"
                     Style="{StaticResource SubtitleTextBlockStyle}"
                     Text="{x:Bind Model.Presentation.HeadlineText, Mode=OneWay}" />
             </Grid>

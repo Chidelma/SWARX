@@ -144,4 +144,31 @@ struct ReadingModelTests {
             pressureText: "Normal", fraction: 0.75)
         #expect(load.detailValues == ["12 GB", "Normal"])
     }
+
+    @Test func aWaitingMeterHasANormalLevel() {
+        let model = ReadingModel { Self.load }
+        #expect(model.level == .normal)
+    }
+
+    @Test func aBusyProcessorIsHigh() {
+        let model = ReadingModel { Self.cpu(fraction: 0.8) }
+        model.refresh()
+        #expect(model.level == .high)
+    }
+
+    @Test func aNearlyFullProcessorIsCritical() {
+        let model = ReadingModel { Self.cpu(fraction: 0.95) }
+        model.refresh()
+        #expect(model.level == .critical)
+    }
+
+    @Test func aFullBatteryStaysNormal() {
+        let battery = BatteryLoad(
+            percentText: "95%", stateText: "Charging", timeText: "--", fraction: 0.95)
+        #expect(battery.level == .normal)
+    }
+
+    private static func cpu(fraction: Double) -> CpuLoad {
+        CpuLoad(percentText: "", userText: "", systemText: "", fraction: fraction, coreFractions: [])
+    }
 }

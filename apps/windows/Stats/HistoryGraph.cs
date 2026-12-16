@@ -13,7 +13,6 @@ namespace Stats;
 
 public sealed class HistoryGraph : UserControl
 {
-    private const string FillBrushName = "AccentFillColorDefaultBrush";
     private const double FillOpacity = 0.45;
     private readonly ReadingModel model;
     private readonly Polygon area = new() { Opacity = FillOpacity };
@@ -21,7 +20,6 @@ public sealed class HistoryGraph : UserControl
     public HistoryGraph(ReadingModel model)
     {
         this.model = model;
-        area.Fill = (Brush)Application.Current.Resources[FillBrushName];
         Content = area;
         AutomationProperties.SetAccessibilityView(this, AccessibilityView.Raw);
         model.PropertyChanged += (_, _) => Draw();
@@ -30,6 +28,7 @@ public sealed class HistoryGraph : UserControl
 
     private void Draw()
     {
+        area.Fill = LevelBrushes.Graph(model.Presentation.Level);
         var points = new PointCollection();
         foreach (var point in model.GraphPoints.Select(ToScreenPoint))
         {

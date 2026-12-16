@@ -69,11 +69,11 @@ final class StatusItemController: NSObject {
     }
 
     private func showReadings() {
-        show(meters.cpu.menuBarText, in: cpuItem, title: StatsText.cpu)
-        show(meters.gpu.menuBarText, in: gpuItem, title: StatsText.gpu)
-        show(meters.memory.menuBarText, in: memoryItem, title: StatsText.memory)
-        show(meters.network.menuBarText, in: networkItem, title: StatsText.network)
-        show(meters.disk.menuBarText, in: diskItem, title: StatsText.disk)
+        show(meters.cpu, in: cpuItem, title: StatsText.cpu)
+        show(meters.gpu, in: gpuItem, title: StatsText.gpu)
+        show(meters.memory, in: memoryItem, title: StatsText.memory)
+        show(meters.network, in: networkItem, title: StatsText.network)
+        show(meters.disk, in: diskItem, title: StatsText.disk)
         showBattery()
         applySettings()
         flashJumps()
@@ -123,11 +123,12 @@ final class StatusItemController: NSObject {
 
     private func showBattery() {
         guard let batteryItem else { return }
-        show(meters.battery.menuBarText, in: batteryItem, title: StatsText.battery)
+        show(meters.battery, in: batteryItem, title: StatsText.battery)
     }
 
-    private func show(_ text: String, in item: NSStatusItem, title: String) {
-        item.button?.title = text
+    private func show<Value: MeterReading>(_ model: ReadingModel<Value>, in item: NSStatusItem, title: String) {
+        let text = model.menuBarText
+        item.button?.attributedTitle = MenuBarTitle.text(text, level: model.level)
         item.button?.setAccessibilityValue("\(title) \(text)")
     }
 

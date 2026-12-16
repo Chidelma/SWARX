@@ -1,11 +1,11 @@
-use std::cell::RefCell;
+use std::cell::{Cell, RefCell};
 use std::f64::consts::{FRAC_PI_2, PI};
 use std::rc::Rc;
 
 use gtk::accessible::Property;
 use gtk::prelude::*;
 use gtk::{AccessibleRole, Align, DrawingArea, Grid, Label, Orientation, cairo};
-use stats_core::{FractionHistory, GraphPoint, PercentList, TextKey, UiText};
+use stats_core::{FractionHistory, GraphPoint, LoadLevel, PercentList, TextKey, UiText};
 
 use crate::linux::{CardStyle, MeterReading, ReadingState};
 
@@ -15,6 +15,7 @@ pub struct MeterView {
     headline: Label,
     graph: DrawingArea,
     history: Rc<RefCell<FractionHistory>>,
+    level: Rc<Cell<LoadLevel>>,
     cores: DrawingArea,
     core_fractions: Rc<RefCell<Vec<f64>>>,
     details: [Label; 2],
@@ -32,6 +33,8 @@ impl MeterView {
     const CORES_HEIGHT: i32 = 22;
     const GRAPH_RADIUS: f64 = 6.0;
     const GRAPH_COLOR: (f64, f64, f64, f64) = (0.21, 0.52, 0.89, 0.45);
+    const HIGH_GRAPH_COLOR: (f64, f64, f64, f64) = (0.90, 0.65, 0.04, 0.55);
+    const CRITICAL_GRAPH_COLOR: (f64, f64, f64, f64) = (0.88, 0.11, 0.16, 0.55);
     const BAR_COLOR: (f64, f64, f64, f64) = (0.21, 0.52, 0.89, 1.0);
     const TRACK_COLOR: (f64, f64, f64, f64) = (0.5, 0.5, 0.5, 0.15);
     const BAR_GAP: f64 = 2.0;
@@ -70,6 +73,7 @@ impl MeterView {
 
     fn show_reading<T: MeterReading>(&self, reading: &T) {
         self.history.borrow_mut().push(reading.fraction());
+        self.show_level(reading.level());
         self.graph.set_visible(true);
         self.graph.queue_draw();
         self.show_cores(reading.bar_fractions());
@@ -81,6 +85,7 @@ impl MeterView {
 
     fn show_message(&self, message: &str) {
         self.cores.set_visible(false);
+        self.show_level(LoadLevel::Normal);
         self.details[0].set_label(Self::EMPTY_VALUE);
         self.details[1].set_label(Self::EMPTY_VALUE);
         self.message.set_label(message);
@@ -97,6 +102,7 @@ impl MeterView {
                 .accessible_role(AccessibleRole::Img)
                 .build(),
             history: Rc::new(RefCell::new(FractionHistory::new())),
+            level: Rc::new(Cell::new(LoadLevel::Normal)),
             cores: DrawingArea::builder()
                 .content_height(Self::CORES_HEIGHT)
                 .hexpand(true)
@@ -188,18 +194,49 @@ impl MeterView {
 
     fn connect_graph(&self) {
         let history = Rc::clone(&self.history);
+        let level = Rc::clone(&self.level);
         self.graph.set_draw_func(move |_, context, width, height| {
-            Self::draw_graph(&history.borrow(), context, width, height);
+            let color = Self::graph_color(level.get());
+            Self::draw_graph(&history.borrow(), color, context, (width, height));
         });
     }
 
-    fn draw_graph(history: &FractionHistory, context: &cairo::Context, width: i32, height: i32) {
+    fn show_level(&self, level: LoadLevel) {
+        self.level.set(level);
+        self.headline
+            .set_css_classes(&Self::headline_classes(level));
+    }
+
+    fn headline_classes(level: LoadLevel) -> Vec<&'static str> {
+        let base = [Self::NUMBER_STYLE, CardStyle::VALUE];
+        match level {
+            LoadLevel::Normal => base.to_vec(),
+            LoadLevel::High => [base.as_slice(), &[CardStyle::HIGH]].concat(),
+            LoadLevel::Critical => [base.as_slice(), &[CardStyle::CRITICAL]].concat(),
+        }
+    }
+
+    fn graph_color(level: LoadLevel) -> (f64, f64, f64, f64) {
+        match level {
+            LoadLevel::Normal => Self::GRAPH_COLOR,
+            LoadLevel::High => Self::HIGH_GRAPH_COLOR,
+            LoadLevel::Critical => Self::CRITICAL_GRAPH_COLOR,
+        }
+    }
+
+    fn draw_graph(
+        history: &FractionHistory,
+        color: (f64, f64, f64, f64),
+        context: &cairo::Context,
+        size: (i32, i32),
+    ) {
+        let (width, height) = size;
         let (width, height) = (f64::from(width), f64::from(height));
         Self::trace_track(context, width, height);
         Self::clip(context);
         let points = history.area_points(width, height);
         Self::trace_area(context, &points);
-        let (red, green, blue, alpha) = Self::GRAPH_COLOR;
+        let (red, green, blue, alpha) = color;
         context.set_source_rgba(red, green, blue, alpha);
         Self::fill(context);
     }

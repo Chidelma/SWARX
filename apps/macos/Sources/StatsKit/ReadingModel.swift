@@ -19,6 +19,10 @@ public final class ReadingModel<Value: MeterReading> {
         Self.menuBarText(for: state)
     }
 
+    public var level: MeterLevel {
+        Self.level(for: state)
+    }
+
     public func refresh() {
         state = readState()
         recordHistory()
@@ -39,6 +43,15 @@ public final class ReadingModel<Value: MeterReading> {
             return .loaded(try read())
         } catch {
             return .failed(BridgeErrorText.message(for: error))
+        }
+    }
+
+    private static func level(for state: ReadingState<Value>) -> MeterLevel {
+        switch state {
+        case .loaded(let value):
+            return value.level
+        case .waiting, .failed:
+            return .normal
         }
     }
 

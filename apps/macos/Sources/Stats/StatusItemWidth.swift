@@ -12,9 +12,9 @@ enum StatusItemWidth {
 
     static func fit(_ item: NSStatusItem, widest: String) {
         guard let button = item.button else { return }
-        let title = button.title
+        let title = button.attributedTitle
         button.title = widest
         item.length = button.fittingSize.width.rounded(.up)
-        button.title = title
+        button.attributedTitle = title
     }
 }

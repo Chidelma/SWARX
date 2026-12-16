@@ -1,5 +1,5 @@
 use stats_core::{
-    BatterySummary, CpuSummary, DiskSummary, GpuSummary, MemorySummary, NetworkSummary,
+    BatterySummary, CpuSummary, DiskSummary, GpuSummary, LoadLevel, MemorySummary, NetworkSummary,
 };
 
 pub trait MeterReading {
@@ -9,12 +9,20 @@ pub trait MeterReading {
 
     fn detail_values(&self) -> [&str; 2];
 
+    fn level(&self) -> LoadLevel {
+        LoadLevel::Normal
+    }
+
     fn bar_fractions(&self) -> &[f64] {
         &[]
     }
 }
 
 impl MeterReading for CpuSummary {
+    fn level(&self) -> LoadLevel {
+        LoadLevel::for_fraction(self.fraction())
+    }
+
     fn headline_text(&self) -> &str {
         self.percent_text()
     }
@@ -33,6 +41,10 @@ impl MeterReading for CpuSummary {
 }
 
 impl MeterReading for MemorySummary {
+    fn level(&self) -> LoadLevel {
+        LoadLevel::for_fraction(self.fraction())
+    }
+
     fn headline_text(&self) -> &str {
         self.percent_text()
     }
@@ -61,6 +73,10 @@ impl MeterReading for NetworkSummary {
 }
 
 impl MeterReading for DiskSummary {
+    fn level(&self) -> LoadLevel {
+        LoadLevel::for_fraction(self.fraction())
+    }
+
     fn headline_text(&self) -> &str {
         self.percent_text()
     }
@@ -89,6 +105,10 @@ impl MeterReading for BatterySummary {
 }
 
 impl MeterReading for GpuSummary {
+    fn level(&self) -> LoadLevel {
+        LoadLevel::for_fraction(self.fraction())
+    }
+
     fn headline_text(&self) -> &str {
         self.percent_text()
     }

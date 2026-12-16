@@ -14,6 +14,8 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
 
     public IReadOnlyList<double> CoreFractions { get; init; } = [];
 
+    public MeterLevel Level { get; init; } = MeterLevel.Normal;
+
     public bool ShowsCores => CoreFractions.Count > 0;
 
     public bool ShowsDetails => Message.Length == 0;
@@ -23,22 +25,22 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
     public string IconText => HeadlineText.TrimEnd(PercentSign);
 
     public static MeterPresentation FromCpu(CpuLoad load) =>
-        new(load.PercentText, load.UserText, load.SystemText, load.Fraction, string.Empty) { CoreFractions = load.CoreFractions };
+        new(load.PercentText, load.UserText, load.SystemText, load.Fraction, string.Empty) { CoreFractions = load.CoreFractions, Level = LevelScale.Of(load.Fraction) };
 
     public static MeterPresentation FromMemory(MemoryLoad load) =>
-        new(load.PercentText, load.UsedText, load.PressureText, load.Fraction, string.Empty);
+        new(load.PercentText, load.UsedText, load.PressureText, load.Fraction, string.Empty) { Level = LevelScale.Of(load.Fraction) };
 
     public static MeterPresentation FromNetwork(NetworkLoad load) =>
         new(load.HeadlineText, load.InterfaceText, load.ActivityText, load.Fraction, string.Empty);
 
     public static MeterPresentation FromDisk(DiskLoad load) =>
-        new(load.PercentText, load.FreeText, load.ActivityText, load.Fraction, string.Empty);
+        new(load.PercentText, load.FreeText, load.ActivityText, load.Fraction, string.Empty) { Level = LevelScale.Of(load.Fraction) };
 
     public static MeterPresentation FromBattery(BatteryLoad load) =>
         new(load.PercentText, load.StateText, load.TimeText, load.Fraction, string.Empty);
 
     public static MeterPresentation FromGpu(GpuLoad load) =>
-        new(load.PercentText, load.MemoryText, load.PeakText, load.Fraction, string.Empty);
+        new(load.PercentText, load.MemoryText, load.PeakText, load.Fraction, string.Empty) { Level = LevelScale.Of(load.Fraction) };
 
     public static MeterPresentation FromFailure(string message) =>
         new(EmptyText, EmptyText, EmptyText, 0, message);
@@ -49,5 +51,6 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
 
     private bool SameValues(MeterPresentation other) =>
         (HeadlineText, FirstDetail, SecondDetail, Fraction, Message) == (other.HeadlineText, other.FirstDetail, other.SecondDetail, other.Fraction, other.Message)
+        && Level == other.Level
         && CoreFractions.SequenceEqual(other.CoreFractions);
 }

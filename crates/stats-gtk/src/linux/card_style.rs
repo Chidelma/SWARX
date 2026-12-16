@@ -6,11 +6,15 @@ impl CardStyle {
     pub const CARD: &'static str = "stats-card";
     pub const VALUE: &'static str = "stats-value";
     pub const DETAIL: &'static str = "stats-detail";
+    pub const HIGH: &'static str = "stats-high";
+    pub const CRITICAL: &'static str = "stats-critical";
     const PRIORITY: u32 = gtk::STYLE_PROVIDER_PRIORITY_APPLICATION;
     const RULES: &'static str = "
         .stats-card { background-color: alpha(currentColor, 0.06); border-radius: 10px; padding: 12px; }
         .stats-value { font-size: 1.3em; font-weight: 600; }
         .stats-detail { font-size: 0.9em; }
+        .stats-high { color: @warning_color; }
+        .stats-critical { color: @error_color; }
     ";
 
     pub fn install() {
