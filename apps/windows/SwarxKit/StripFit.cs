@@ -10,13 +10,13 @@ public sealed record StripFit(int Count, int Gap, int Width)
     {
         var count = FittingCount(widths, gaps.Smallest, room);
         var gap = GapFor(widths.Take(count).Sum(), count, gaps, room);
-        return new StripFit(count, gap, Width(widths, count, gap));
+        return new StripFit(count, gap, TotalWidth(widths, count, gap));
     }
 
     private static int FittingCount(IReadOnlyList<int> widths, int smallestGap, int room)
     {
         var count = widths.Count;
-        while (count > 1 && Width(widths, count, smallestGap) > room)
+        while (count > 1 && TotalWidth(widths, count, smallestGap) > room)
         {
             count--;
         }
@@ -32,6 +32,6 @@ public sealed record StripFit(int Count, int Gap, int Width)
         return Math.Clamp((room - columnsWidth) / (count - 1), gaps.Smallest, gaps.Wanted);
     }
 
-    private static int Width(IReadOnlyList<int> widths, int count, int gap) =>
+    private static int TotalWidth(IReadOnlyList<int> widths, int count, int gap) =>
         widths.Take(count).Sum() + (gap * Math.Max(count - 1, 0));
 }
