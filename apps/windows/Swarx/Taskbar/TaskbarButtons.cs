@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Threading;
@@ -7,19 +8,19 @@ using Interop.UIAutomationClient;
 
 namespace Swarx.Taskbar;
 
-public sealed class WidgetsButton
+public sealed class TaskbarButtons
 {
-    private const int AutomationIdProperty = 30011;
-    private const string AutomationId = "WidgetsButton";
+    private const int ControlTypeProperty = 30003;
+    private const int ButtonControlType = 50000;
     private static readonly TimeSpan LookupInterval = TimeSpan.FromSeconds(10);
     private readonly Stopwatch sinceLookup = new();
-    private NativeRect? bounds;
+    private IReadOnlyList<TaskbarButton> buttons = [];
     private int looking;
 
-    public NativeRect? Bounds(nint taskbar)
+    public IReadOnlyList<TaskbarButton> All(nint taskbar)
     {
         StartLookupWhenDue(taskbar);
-        return bounds;
+        return buttons;
     }
 
     private void StartLookupWhenDue(nint taskbar)
@@ -45,12 +46,12 @@ public sealed class WidgetsButton
     {
         try
         {
-            bounds = Find(taskbar);
+            buttons = Find(taskbar);
         }
         catch (COMException error)
         {
-            Trace.TraceWarning("Swarx could not find the Widgets button on the taskbar: {0}", error.Message);
-            bounds = null;
+            Trace.TraceWarning("Swarx could not read the taskbar buttons: {0}", error.Message);
+            buttons = [];
         }
         finally
         {
@@ -58,12 +59,22 @@ public sealed class WidgetsButton
         }
     }
 
-    private static NativeRect? Find(nint taskbar)
+    private static List<TaskbarButton> Find(nint taskbar)
     {
         var automation = new CUIAutomation();
-        var condition = automation.CreatePropertyCondition(AutomationIdProperty, AutomationId);
-        var button = automation.ElementFromHandle(taskbar).FindFirst(TreeScope.TreeScope_Descendants, condition);
-        return button is null ? null : ToRect(button.CurrentBoundingRectangle);
+        var condition = automation.CreatePropertyCondition(ControlTypeProperty, ButtonControlType);
+        return Read(automation.ElementFromHandle(taskbar).FindAll(TreeScope.TreeScope_Descendants, condition));
+    }
+
+    private static List<TaskbarButton> Read(IUIAutomationElementArray found)
+    {
+        var read = new List<TaskbarButton>();
+        for (var index = 0; index < found.Length; index++)
+        {
+            var element = found.GetElement(index);
+            read.Add(new TaskbarButton(element.CurrentAutomationId ?? string.Empty, ToRect(element.CurrentBoundingRectangle)));
+        }
+        return read;
     }
 
     private static NativeRect ToRect(tagRECT rect) =>
