@@ -40,9 +40,9 @@
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind FirstName}" />
-                <TextBlock Grid.Column="1" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind Model.Presentation.FirstDetail, Mode=OneWay}" />
+                <TextBlock Grid.Column="1" Style="{StaticResource CaptionTextBlockStyle}" HorizontalAlignment="Right" Text="{x:Bind Model.Presentation.FirstDetail, Mode=OneWay}" />
                 <TextBlock Grid.Row="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind SecondName}" />
-                <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind Model.Presentation.SecondDetail, Mode=OneWay}" />
+                <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource CaptionTextBlockStyle}" HorizontalAlignment="Right" Text="{x:Bind Model.Presentation.SecondDetail, Mode=OneWay}" />
             </Grid>
             <TextBlock
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"
