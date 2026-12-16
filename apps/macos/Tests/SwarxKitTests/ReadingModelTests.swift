@@ -123,7 +123,8 @@ struct ReadingModelTests {
 
     @Test func listsDiskDetailsAsReadThenWriteThenFree() {
         let load = DiskLoad(
-            percentText: "75%", freeText: "1 GB", usedText: "3 GB", activityText: "0 B/s / 2.0 KB/s", readText: "0 B/s",
+            percentText: "75%", freeText: "1 GB", ratesText: "\u{2193}0.00 \u{2191}0.00 MB/s",
+            activityText: "0 B/s / 2.0 KB/s", readText: "0 B/s",
             writeText: "2.0 KB/s", fraction: 0.75, readFraction: 0, writeFraction: 1)
         #expect(load.detailValues == ["0 B/s", "2.0 KB/s", "1 GB"])
         #expect(load.historyFraction == 0)

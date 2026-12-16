@@ -13,8 +13,6 @@ pub struct NetworkSummary {
 }
 
 impl NetworkSummary {
-    const DOWN_ARROW: char = '\u{2193}';
-    const UP_ARROW: char = '\u{2191}';
     const UNKNOWN_TEXT: &'static str = "--";
 
     #[must_use]
@@ -38,13 +36,9 @@ impl NetworkSummary {
     }
 
     fn headline(rates: &NetworkRates) -> String {
-        format!(
-            "{}{} {}{} {}",
-            Self::DOWN_ARROW,
-            RateFormatter::megabyte_number(rates.download_bytes_per_second()),
-            Self::UP_ARROW,
-            RateFormatter::megabyte_number(rates.upload_bytes_per_second()),
-            RateFormatter::megabyte_unit()
+        RateFormatter::arrow_pair(
+            rates.download_bytes_per_second(),
+            rates.upload_bytes_per_second(),
         )
     }
 

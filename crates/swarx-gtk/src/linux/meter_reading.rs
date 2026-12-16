@@ -152,7 +152,7 @@ impl MeterReading for DiskSummary {
     }
 
     fn bar_detail(&self) -> String {
-        self.used_text().to_owned()
+        RateNumber::without_unit(self.rates_text())
     }
 }
 

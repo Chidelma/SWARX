@@ -6,7 +6,7 @@ use crate::{ByteFormatter, DiskRates, PercentFormatter, RateFormatter};
 pub struct DiskSummary {
     percent_text: String,
     free_text: String,
-    used_text: String,
+    rates_text: String,
     activity_text: String,
     read_text: String,
     write_text: String,
@@ -22,7 +22,10 @@ impl DiskSummary {
         Self {
             percent_text: PercentFormatter::percent(fraction),
             free_text: ByteFormatter::gigabytes(space.available_bytes()),
-            used_text: ByteFormatter::gigabytes(space.used_bytes()),
+            rates_text: RateFormatter::arrow_pair(
+                rates.read_bytes_per_second(),
+                rates.write_bytes_per_second(),
+            ),
             activity_text: format!(
                 "{} / {}",
                 RateFormatter::rate(rates.read_bytes_per_second()),
@@ -71,8 +74,8 @@ impl DiskSummary {
     }
 
     #[must_use]
-    pub fn used_text(&self) -> &str {
-        &self.used_text
+    pub fn rates_text(&self) -> &str {
+        &self.rates_text
     }
 
     #[must_use]

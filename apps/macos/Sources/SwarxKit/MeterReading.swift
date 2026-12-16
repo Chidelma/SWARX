@@ -93,7 +93,7 @@ extension DiskLoad: MeterReading {
     }
 
     public var barText: String {
-        "\(percentText) \(usedText)"
+        "\(percentText) \(ratesText)"
     }
 
     public var detailValues: [String] {

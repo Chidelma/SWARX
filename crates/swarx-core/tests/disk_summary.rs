@@ -35,3 +35,12 @@ fn shows_flat_graphs_before_any_disk_activity() {
     assert!(summary.read_fraction().abs() < f64::EPSILON);
     assert!(summary.write_fraction().abs() < f64::EPSILON);
 }
+
+#[test]
+fn shows_read_and_write_speeds_with_arrows() {
+    let summary = DiskSummary::from_reading(
+        &DiskSpace::new(100 * 1_073_741_824, 25 * 1_073_741_824),
+        DiskRates::new(2_097_152.0, 524_288.0).with_peak(4_194_304.0),
+    );
+    assert_eq!(summary.rates_text(), "\u{2193}2.00 \u{2191}0.50 MB/s");
+}

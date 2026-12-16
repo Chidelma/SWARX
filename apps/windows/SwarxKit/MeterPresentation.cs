@@ -52,7 +52,7 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
         new(load.HeadlineText, load.DownloadText, load.UploadText, load.Fraction, string.Empty) { ThirdDetail = load.InterfaceText, FirstFraction = load.DownloadFraction, SecondFraction = load.UploadFraction, BarValue = DownArrow + load.DownloadText, BarDetail = UpArrow + load.UploadText };
 
     public static MeterPresentation FromDisk(DiskLoad load) =>
-        new(load.PercentText, load.ReadText, load.WriteText, load.Fraction, string.Empty) { ThirdDetail = load.FreeText, Level = LevelScale.Of(load.Fraction), FirstFraction = load.ReadFraction, SecondFraction = load.WriteFraction, BarDetail = load.UsedText };
+        new(load.PercentText, load.ReadText, load.WriteText, load.Fraction, string.Empty) { ThirdDetail = load.FreeText, Level = LevelScale.Of(load.Fraction), FirstFraction = load.ReadFraction, SecondFraction = load.WriteFraction, BarDetail = load.RatesText };
 
     public static MeterPresentation FromBattery(BatteryLoad load) =>
         new(load.PercentText, load.StateText, load.TimeText, load.Fraction, string.Empty);

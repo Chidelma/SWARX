@@ -3,6 +3,8 @@ use crate::{TextKey, UiText};
 pub struct RateFormatter;
 
 impl RateFormatter {
+    const DOWN_ARROW: char = '\u{2193}';
+    const UP_ARROW: char = '\u{2191}';
     const UNITS: [TextKey; 4] = [
         TextKey::UnitBytesPerSecond,
         TextKey::UnitKilobytesPerSecond,
@@ -63,5 +65,17 @@ impl RateFormatter {
             return format!("{value:.0}");
         }
         Self::localized(&format!("{value:.1}"))
+    }
+
+    #[must_use]
+    pub fn arrow_pair(down_bytes_per_second: f64, up_bytes_per_second: f64) -> String {
+        format!(
+            "{}{} {}{} {}",
+            Self::DOWN_ARROW,
+            Self::megabyte_number(down_bytes_per_second),
+            Self::UP_ARROW,
+            Self::megabyte_number(up_bytes_per_second),
+            Self::megabyte_unit()
+        )
     }
 }
