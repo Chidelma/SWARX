@@ -34,6 +34,7 @@ public sealed class TaskbarStrip
     private const int NormalWeight = 400;
     private readonly Action clicked;
     private readonly WindowProcedure procedure;
+    private readonly WidgetsButton widgets = new();
     private readonly nint instance = TaskbarNative.GetModuleHandle(null);
     private IReadOnlyList<StripColumn> columns = [];
     private TaskbarPalette palette = TaskbarPalette.ForCurrentTheme();
@@ -116,8 +117,21 @@ public sealed class TaskbarStrip
         var context = TaskbarNative.GetDC(window);
         var width = StripWidth(context) + (Scaled(Margin) * 2);
         TaskbarNative.ReleaseDC(window, context);
-        TaskbarNative.SetWindowPos(window, 0, tray.Left - bar.Left - width, 0, width, bar.Bottom - bar.Top, PlaceFlags);
+        var right = RightEdge(bar, tray, widgets.Bounds(taskbar));
+        TaskbarNative.SetWindowPos(window, 0, right - bar.Left - width, 0, width, bar.Bottom - bar.Top, PlaceFlags);
     }
+
+    private static int RightEdge(NativeRect bar, NativeRect tray, NativeRect? button)
+    {
+        if (button is not { } found || !IsBesideTray(bar, tray, found))
+        {
+            return tray.Left;
+        }
+        return found.Left;
+    }
+
+    private static bool IsBesideTray(NativeRect bar, NativeRect tray, NativeRect button) =>
+        button.Right <= tray.Left && button.Left > (bar.Left + bar.Right) / 2;
 
     private int StripWidth(nint context) =>
         columns.Sum(column => ColumnWidth(context, column)) + (Scaled(ColumnGap) * Math.Max(columns.Count - 1, 0));
