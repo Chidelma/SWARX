@@ -5,6 +5,7 @@ using System.IO;
 using Microsoft.UI.Xaml;
 using Stats.Bridge;
 using Stats.Kit;
+using Stats.Taskbar;
 
 namespace Stats;
 
@@ -17,6 +18,8 @@ public partial class App : Application
     public TrayIconController? Tray { get; private set; }
 
     public MeterRefreshTimer? Timer { get; private set; }
+
+    public TaskbarStrip? Strip { get; private set; }
 
     public App()
     {
@@ -33,6 +36,7 @@ public partial class App : Application
         traySetting.Apply();
         window = new OverviewWindow(new OverviewLoader(service).Load(), meters, devices, traySetting);
         Tray = StartTray(window, meters);
+        Strip = new TaskbarStrip(window.Toggle);
         Timer = new MeterRefreshTimer(() => Refresh(meters, devices, traySetting));
         Timer.Start();
         window.ShowOverview();
@@ -87,6 +91,7 @@ public partial class App : Application
         meters.Refresh();
         devices.Refresh();
         Tray?.ShowStatus(meters, traySetting.FlashOnJump);
+        Strip?.Show(TaskbarStripText.For(meters, traySetting.IsShown));
     }
 
     private static TrayIconController? StartTray(OverviewWindow window, MeterList meters)

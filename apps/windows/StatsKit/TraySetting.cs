@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Linq;
 using Stats.Bridge;
 
 namespace Stats.Kit;
@@ -12,6 +13,8 @@ public sealed class TraySetting(SettingsStore store, MeterList meters)
     public bool FlashOnJump => settings.FlashOnJump;
 
     public void Apply() => meters.TrayIndex = SelectedIndex;
+
+    public bool IsShown(int index) => !settings.HiddenMeters.Contains((MeterChoice)index);
 
     public void SetFlashOnJump(bool flashOnJump)
     {
