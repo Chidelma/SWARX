@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Automation;
@@ -16,11 +17,12 @@ public sealed class HistoryGraph : UserControl
     private const double FillOpacity = 0.45;
     private readonly ReadingModel model;
     private readonly Polygon area = new() { Opacity = FillOpacity };
+    private readonly Polygon secondArea = new() { Opacity = FillOpacity, Fill = SeriesBrushes.Upload };
 
     public HistoryGraph(ReadingModel model)
     {
         this.model = model;
-        Content = area;
+        Content = new Grid { Children = { area, secondArea } };
         AutomationProperties.SetAccessibilityView(this, AccessibilityView.Raw);
         model.PropertyChanged += (_, _) => Draw();
         SizeChanged += (_, _) => Draw();
@@ -28,13 +30,21 @@ public sealed class HistoryGraph : UserControl
 
     private void Draw()
     {
-        area.Fill = LevelBrushes.Graph(model.Presentation.Level);
+        area.Fill = FirstBrush();
+        area.Points = ScreenPoints(model.GraphPoints);
+        secondArea.Points = ScreenPoints(model.SecondGraphPoints);
+    }
+
+    private Brush FirstBrush() => model.Presentation.ShowsSeries ? SeriesBrushes.Download : LevelBrushes.Graph(model.Presentation.Level);
+
+    private PointCollection ScreenPoints(IEnumerable<GraphCoordinate> coordinates)
+    {
         var points = new PointCollection();
-        foreach (var point in model.GraphPoints.Select(ToScreenPoint))
+        foreach (var point in coordinates.Select(ToScreenPoint))
         {
             points.Add(point);
         }
-        area.Points = points;
+        return points;
     }
 
     private Point ToScreenPoint(GraphCoordinate coordinate) => new(coordinate.X * ActualWidth, coordinate.Y * ActualHeight);

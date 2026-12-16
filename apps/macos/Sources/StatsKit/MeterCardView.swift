@@ -4,6 +4,7 @@ import SwiftUI
 public struct MeterCardView<Value: MeterReading>: View {
     private static var spacing: CGFloat { 8 }
     private static var detailSpacing: CGFloat { 4 }
+    private static var dotSize: CGFloat { 7 }
     private let title: String
     private let symbol: String
     private let detailNames: [String]
@@ -19,7 +20,7 @@ public struct MeterCardView<Value: MeterReading>: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: Self.spacing) {
             header
-            HistoryGraphView(points: model.graphPoints, color: graphColor)
+            HistoryGraphView(points: model.graphPoints, color: graphColor, secondPoints: model.secondGraphPoints)
             content
         }
         .cardBackground()
@@ -50,7 +51,19 @@ public struct MeterCardView<Value: MeterReading>: View {
     }
 
     private var graphColor: Color {
-        tint ?? .accentColor
+        model.secondGraphPoints.isEmpty ? tint ?? .accentColor : SeriesColor.download
+    }
+
+    private func rowName(_ name: String, index: Int, showsDot: Bool) -> some View {
+        HStack(spacing: Self.detailSpacing) {
+            if showsDot {
+                Circle()
+                    .fill(SeriesColor.rows[index])
+                    .frame(width: Self.dotSize, height: Self.dotSize)
+            }
+            Text(name)
+                .foregroundStyle(.secondary)
+        }
     }
 
     @ViewBuilder
@@ -72,13 +85,12 @@ public struct MeterCardView<Value: MeterReading>: View {
             if !value.barFractions.isEmpty {
                 CoreBarsView(fractions: value.barFractions)
             }
-            ForEach(Array(zip(detailNames, value.detailValues)), id: \.0) { name, detail in
+            ForEach(Array(zip(detailNames, value.detailValues).enumerated()), id: \.offset) { index, row in
                 LabeledContent {
-                    Text(detail)
+                    Text(row.1)
                         .monospacedDigit()
                 } label: {
-                    Text(name)
-                        .foregroundStyle(.secondary)
+                    rowName(row.0, index: index, showsDot: value.secondHistoryFraction != nil)
                 }
             }
         }

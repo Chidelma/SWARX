@@ -126,13 +126,28 @@ struct ReadingModelTests {
         #expect(load.headlineText == "75%")
     }
 
-    @Test func listsNetworkDetailsAsInterfaceThenActivity() {
-        let load = NetworkLoad(
-            headlineText: "in out", downloadText: "2.0 KB/s", uploadText: "512 B/s",
-            activityText: "2.0 KB/s / 512 B/s", interfaceText: "en0", fraction: 0.5)
-        #expect(load.detailValues == ["en0", "2.0 KB/s / 512 B/s"])
-        #expect(load.headlineText == "in out")
+    @Test func listsNetworkDetailsAsDownloadThenUpload() {
+        #expect(Self.network.detailValues == ["2.00 MB/s", "0.50 MB/s"])
+        #expect(Self.network.headlineText == "in out")
     }
+
+    @Test func graphsDownloadThenUpload() {
+        let model = ReadingModel { Self.network }
+        model.refresh()
+        #expect(model.graphPoints.isEmpty == false)
+        #expect(model.secondGraphPoints.isEmpty == false)
+    }
+
+    @Test func graphsOnlyOneSeriesForTheProcessor() {
+        let model = ReadingModel { Self.load }
+        model.refresh()
+        #expect(model.secondGraphPoints.isEmpty)
+    }
+
+    private static let network = NetworkLoad(
+        headlineText: "in out", downloadText: "2.00 MB/s", uploadText: "0.50 MB/s",
+        activityText: "2.00 MB/s / 0.50 MB/s", interfaceText: "en0", fraction: 0.5,
+        downloadFraction: 0.4, uploadFraction: 0.1)
 
     @Test func listsCpuDetailsAsUserThenSystem() {
         #expect(Self.load.detailValues == ["30%", "12%"])

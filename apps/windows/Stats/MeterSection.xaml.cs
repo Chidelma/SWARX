@@ -29,4 +29,8 @@ public sealed partial class MeterSection : UserControl
     public ReadingModel Model { get; }
 
     public Brush ValueBrush(MeterLevel level) => LevelBrushes.Text(level);
+
+    public Brush DownloadBrush => SeriesBrushes.Download;
+
+    public Brush UploadBrush => SeriesBrushes.Upload;
 }

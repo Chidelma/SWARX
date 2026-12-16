@@ -77,10 +77,20 @@ public sealed class MeterPresentationTests
     }
 
     [TestMethod]
-    public void NetworkDetailsAreInterfaceThenActivity()
+    public void NetworkDetailsAreDownloadThenUpload()
     {
-        var presentation = MeterPresentation.FromNetwork(new NetworkLoad("in out", "2.0 KB/s", "512 B/s", "2.0 KB/s / 512 B/s", "Ethernet", 0.5));
-        Assert.AreEqual(new MeterPresentation("in out", "Ethernet", "2.0 KB/s / 512 B/s", 0.5, string.Empty), presentation);
+        var presentation = MeterPresentation.FromNetwork(new NetworkLoad("in out", "2.00 MB/s", "0.50 MB/s", "2.00 MB/s / 0.50 MB/s", "Ethernet", 0.5, 0.4, 0.1));
+        Assert.AreEqual(new MeterPresentation("in out", "2.00 MB/s", "0.50 MB/s", 0.5, string.Empty) { FirstFraction = 0.4, SecondFraction = 0.1 }, presentation);
+        Assert.IsTrue(presentation.ShowsSeries);
+        Assert.AreEqual(0.4, presentation.HistoryFraction);
+    }
+
+    [TestMethod]
+    public void AProcessorGraphsOneSeries()
+    {
+        var presentation = MeterPresentation.FromCpu(new CpuLoad("20%", "10%", "10%", 0.2, []));
+        Assert.IsFalse(presentation.ShowsSeries);
+        Assert.AreEqual(0.2, presentation.HistoryFraction);
     }
 
     [TestMethod]

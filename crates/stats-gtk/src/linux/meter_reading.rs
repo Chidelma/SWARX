@@ -13,6 +13,14 @@ pub trait MeterReading {
         LoadLevel::Normal
     }
 
+    fn history_fraction(&self) -> f64 {
+        self.fraction()
+    }
+
+    fn second_fraction(&self) -> Option<f64> {
+        None
+    }
+
     fn bar_fractions(&self) -> &[f64] {
         &[]
     }
@@ -68,7 +76,15 @@ impl MeterReading for NetworkSummary {
     }
 
     fn detail_values(&self) -> [&str; 2] {
-        [self.interface_text(), self.activity_text()]
+        [self.download_text(), self.upload_text()]
+    }
+
+    fn history_fraction(&self) -> f64 {
+        self.download_fraction()
+    }
+
+    fn second_fraction(&self) -> Option<f64> {
+        Some(self.upload_fraction())
     }
 }
 

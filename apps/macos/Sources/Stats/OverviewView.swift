@@ -27,7 +27,7 @@ struct OverviewView: View {
                         detailNames: [StatsText.used, StatsText.pressure], model: meters.memory)
                     MeterCardView(
                         title: StatsText.network, symbol: MeterSymbol.network,
-                        detailNames: [StatsText.interface, StatsText.downloadUpload], model: meters.network)
+                        detailNames: [StatsText.download, StatsText.upload], model: meters.network)
                 }
                 GridRow {
                     MeterCardView(

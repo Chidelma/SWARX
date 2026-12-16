@@ -33,9 +33,9 @@ public static class StatsText
 
     public static string Pressure => Text(nameof(Pressure));
 
-    public static string Interface => Text(nameof(Interface));
+    public static string Download => Text(nameof(Download));
 
-    public static string DownloadUpload => Text(nameof(DownloadUpload));
+    public static string Upload => Text(nameof(Upload));
 
     public static string Free => Text(nameof(Free));
 

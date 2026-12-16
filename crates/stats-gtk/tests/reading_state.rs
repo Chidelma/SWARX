@@ -43,16 +43,19 @@ fn memory_details_are_used_then_pressure() {
 }
 
 #[test]
-fn network_details_are_interface_then_activity() {
-    let summary = NetworkSummary::from_rates(NetworkRates::new(2048.0, 512.0, 2560.0))
-        .with_interface(Some("eth0"));
+fn network_details_are_download_then_upload() {
+    let summary =
+        NetworkSummary::from_rates(NetworkRates::new(2_097_152.0, 524_288.0, 2_621_440.0))
+            .with_interface(Some("eth0"));
     assert_eq!(
         MeterReading::detail_values(&summary),
-        ["eth0", "2.0 KB/s / 512 B/s"]
+        ["2.00 MB/s", "0.50 MB/s"]
     );
+    assert!((MeterReading::history_fraction(&summary) - 0.8).abs() < f64::EPSILON);
+    assert!(MeterReading::second_fraction(&summary).is_some());
     assert_eq!(
         ReadingState::Loaded(summary).headline_text(),
-        "\u{2193}2.0 KB/s \u{2191}512 B/s"
+        "\u{2193}2.00 \u{2191}0.50 MB/s"
     );
 }
 

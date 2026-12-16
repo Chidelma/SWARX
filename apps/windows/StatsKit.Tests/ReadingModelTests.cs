@@ -110,4 +110,13 @@ public sealed class ReadingModelTests
         Assert.AreEqual(3, model.GraphPoints.Count);
         Assert.AreEqual(1.0, model.GraphPoints[1].X);
     }
+
+    [TestMethod]
+    public void ANetworkGraphsDownloadAndUpload()
+    {
+        var model = new ReadingModel(() => MeterPresentation.FromNetwork(new NetworkLoad("in out", "2.00 MB/s", "0.50 MB/s", "", "Ethernet", 0.5, 0.4, 0.1)));
+        model.Refresh();
+        Assert.AreNotEqual(0, model.GraphPoints.Count);
+        Assert.AreNotEqual(0, model.SecondGraphPoints.Count);
+    }
 }

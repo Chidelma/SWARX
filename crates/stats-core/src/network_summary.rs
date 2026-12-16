@@ -8,6 +8,8 @@ pub struct NetworkSummary {
     activity_text: String,
     interface_text: String,
     fraction: f64,
+    download_fraction: f64,
+    upload_fraction: f64,
 }
 
 impl NetworkSummary {
@@ -25,10 +27,14 @@ impl NetworkSummary {
             interface_text: Self::UNKNOWN_TEXT.to_owned(),
             download_text,
             upload_text,
-            fraction: PercentFormatter::clamp(
-                rates.total_bytes_per_second() / rates.peak_bytes_per_second(),
-            ),
+            fraction: Self::share(rates.total_bytes_per_second(), &rates),
+            download_fraction: Self::share(rates.download_bytes_per_second(), &rates),
+            upload_fraction: Self::share(rates.upload_bytes_per_second(), &rates),
         }
+    }
+
+    fn share(bytes_per_second: f64, rates: &NetworkRates) -> f64 {
+        PercentFormatter::clamp(bytes_per_second / rates.peak_bytes_per_second())
     }
 
     fn headline(rates: &NetworkRates) -> String {
@@ -78,5 +84,15 @@ impl NetworkSummary {
     #[must_use]
     pub const fn fraction(&self) -> f64 {
         self.fraction
+    }
+
+    #[must_use]
+    pub const fn download_fraction(&self) -> f64 {
+        self.download_fraction
+    }
+
+    #[must_use]
+    pub const fn upload_fraction(&self) -> f64 {
+        self.upload_fraction
     }
 }

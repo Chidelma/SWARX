@@ -13,8 +13,8 @@ public final class StatsText {
     public static var highestThisSession: String { text("Highest this session") }
     public static var used: String { text("Used") }
     public static var pressure: String { text("Pressure") }
-    public static var interface: String { text("Interface") }
-    public static var downloadUpload: String { text("Download / upload") }
+    public static var download: String { text("Download") }
+    public static var upload: String { text("Upload") }
     public static var free: String { text("Free") }
     public static var readWrite: String { text("Read / write") }
     public static var state: String { text("State") }

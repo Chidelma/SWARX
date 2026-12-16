@@ -16,6 +16,14 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
 
     public MeterLevel Level { get; init; } = MeterLevel.Normal;
 
+    public double? FirstFraction { get; init; }
+
+    public double? SecondFraction { get; init; }
+
+    public double HistoryFraction => FirstFraction ?? Fraction;
+
+    public bool ShowsSeries => SecondFraction is not null;
+
     public bool ShowsCores => CoreFractions.Count > 0;
 
     public bool ShowsDetails => Message.Length == 0;
@@ -31,7 +39,7 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
         new(load.PercentText, load.UsedText, load.PressureText, load.Fraction, string.Empty) { Level = LevelScale.Of(load.Fraction) };
 
     public static MeterPresentation FromNetwork(NetworkLoad load) =>
-        new(load.HeadlineText, load.InterfaceText, load.ActivityText, load.Fraction, string.Empty);
+        new(load.HeadlineText, load.DownloadText, load.UploadText, load.Fraction, string.Empty) { FirstFraction = load.DownloadFraction, SecondFraction = load.UploadFraction };
 
     public static MeterPresentation FromDisk(DiskLoad load) =>
         new(load.PercentText, load.FreeText, load.ActivityText, load.Fraction, string.Empty) { Level = LevelScale.Of(load.Fraction) };
@@ -52,5 +60,7 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
     private bool SameValues(MeterPresentation other) =>
         (HeadlineText, FirstDetail, SecondDetail, Fraction, Message) == (other.HeadlineText, other.FirstDetail, other.SecondDetail, other.Fraction, other.Message)
         && Level == other.Level
+        && FirstFraction == other.FirstFraction
+        && SecondFraction == other.SecondFraction
         && CoreFractions.SequenceEqual(other.CoreFractions);
 }

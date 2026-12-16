@@ -48,11 +48,11 @@
   <data name="Pressure" xml:space="preserve">
     <value>Pressure</value>
   </data>
-  <data name="Interface" xml:space="preserve">
-    <value>Interface</value>
+  <data name="Download" xml:space="preserve">
+    <value>Download</value>
   </data>
-  <data name="DownloadUpload" xml:space="preserve">
-    <value>Download / upload</value>
+  <data name="Upload" xml:space="preserve">
+    <value>Upload</value>
   </data>
   <data name="Free" xml:space="preserve">
     <value>Free</value>

@@ -6,6 +6,8 @@ public protocol MeterReading: Equatable, Sendable {
     var detailValues: [String] { get }
     var barFractions: [Double] { get }
     var level: MeterLevel { get }
+    var historyFraction: Double { get }
+    var secondHistoryFraction: Double? { get }
 }
 
 extension MeterReading {
@@ -15,6 +17,14 @@ extension MeterReading {
 
     public var level: MeterLevel {
         .normal
+    }
+
+    public var historyFraction: Double {
+        fraction
+    }
+
+    public var secondHistoryFraction: Double? {
+        nil
     }
 }
 
@@ -52,7 +62,15 @@ extension MemoryLoad: MeterReading {
 
 extension NetworkLoad: MeterReading {
     public var detailValues: [String] {
-        [interfaceText, activityText]
+        [downloadText, uploadText]
+    }
+
+    public var historyFraction: Double {
+        downloadFraction
+    }
+
+    public var secondHistoryFraction: Double? {
+        uploadFraction
     }
 }
 

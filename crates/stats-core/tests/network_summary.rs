@@ -35,3 +35,10 @@ fn shows_dashes_when_no_interface_is_known() {
             .with_interface(None);
     assert_eq!(summary.interface_text(), "--");
 }
+
+#[test]
+fn splits_the_graph_into_download_and_upload() {
+    let summary = NetworkSummary::from_rates(NetworkRates::new(3072.0, 1024.0, 4096.0));
+    assert!((summary.download_fraction() - 0.75).abs() < f64::EPSILON);
+    assert!((summary.upload_fraction() - 0.25).abs() < f64::EPSILON);
+}

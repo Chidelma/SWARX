@@ -19,6 +19,8 @@ pub enum TextKey {
     DetailMemoryUsed,
     DetailNetworkActivity,
     DetailNetworkInterface,
+    DetailNetworkDownload,
+    DetailNetworkUpload,
     DevicesEmpty,
     DevicesMany,
     DevicesNone,
@@ -54,7 +56,7 @@ pub enum TextKey {
 }
 
 impl TextKey {
-    pub const ALL: [Self; 51] = [
+    pub const ALL: [Self; 53] = [
         Self::AppQuit,
         Self::BatteryCharging,
         Self::BatteryDischarging,
@@ -74,6 +76,8 @@ impl TextKey {
         Self::DetailMemoryUsed,
         Self::DetailNetworkActivity,
         Self::DetailNetworkInterface,
+        Self::DetailNetworkDownload,
+        Self::DetailNetworkUpload,
         Self::DevicesEmpty,
         Self::DevicesMany,
         Self::DevicesNone,
@@ -130,6 +134,8 @@ impl TextKey {
             Self::DetailMemoryUsed => "detail.memory.used",
             Self::DetailNetworkActivity => "detail.network.activity",
             Self::DetailNetworkInterface => "detail.network.interface",
+            Self::DetailNetworkDownload => "detail.network.download",
+            Self::DetailNetworkUpload => "detail.network.upload",
             Self::DevicesEmpty => "devices.empty",
             Self::DevicesMany => "devices.many",
             Self::DevicesNone => "devices.none",

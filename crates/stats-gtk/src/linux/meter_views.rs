@@ -22,10 +22,8 @@ impl MeterViews {
     const MEMORY_TITLE: TextKey = TextKey::MeterMemory;
     const MEMORY_DETAILS: [TextKey; 2] = [TextKey::DetailMemoryUsed, TextKey::DetailMemoryPressure];
     const NETWORK_TITLE: TextKey = TextKey::MeterNetwork;
-    const NETWORK_DETAILS: [TextKey; 2] = [
-        TextKey::DetailNetworkInterface,
-        TextKey::DetailNetworkActivity,
-    ];
+    const NETWORK_DETAILS: [TextKey; 2] =
+        [TextKey::DetailNetworkDownload, TextKey::DetailNetworkUpload];
     const DISK_TITLE: TextKey = TextKey::MeterDisk;
     const DISK_DETAILS: [TextKey; 2] = [TextKey::DetailDiskFree, TextKey::DetailDiskActivity];
     const BATTERY_TITLE: TextKey = TextKey::MeterBattery;

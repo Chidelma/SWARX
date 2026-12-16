@@ -40,9 +40,15 @@
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
-                <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind FirstName}" />
+                <StackPanel Orientation="Horizontal" Spacing="6">
+                    <Ellipse Width="7" Height="7" VerticalAlignment="Center" Fill="{x:Bind DownloadBrush}" Visibility="{x:Bind Model.Presentation.ShowsSeries, Mode=OneWay}" />
+                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind FirstName}" />
+                </StackPanel>
                 <TextBlock Grid.Column="1" Style="{StaticResource CaptionTextBlockStyle}" HorizontalAlignment="Right" Text="{x:Bind Model.Presentation.FirstDetail, Mode=OneWay}" />
-                <TextBlock Grid.Row="1" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind SecondName}" />
+                <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6">
+                    <Ellipse Width="7" Height="7" VerticalAlignment="Center" Fill="{x:Bind UploadBrush}" Visibility="{x:Bind Model.Presentation.ShowsSeries, Mode=OneWay}" />
+                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind SecondName}" />
+                </StackPanel>
                 <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource CaptionTextBlockStyle}" HorizontalAlignment="Right" Text="{x:Bind Model.Presentation.SecondDetail, Mode=OneWay}" />
             </Grid>
             <TextBlock

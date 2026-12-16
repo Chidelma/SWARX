@@ -15,10 +15,13 @@ pub struct MeterView {
     headline: Label,
     graph: DrawingArea,
     history: Rc<RefCell<FractionHistory>>,
+    second_history: Rc<RefCell<FractionHistory>>,
+    shows_series: Rc<Cell<bool>>,
     level: Rc<Cell<LoadLevel>>,
     cores: DrawingArea,
     core_fractions: Rc<RefCell<Vec<f64>>>,
     details: [Label; 2],
+    dots: [Label; 2],
     message: Label,
 }
 
@@ -35,6 +38,9 @@ impl MeterView {
     const GRAPH_COLOR: (f64, f64, f64, f64) = (0.21, 0.52, 0.89, 0.45);
     const HIGH_GRAPH_COLOR: (f64, f64, f64, f64) = (0.90, 0.65, 0.04, 0.55);
     const CRITICAL_GRAPH_COLOR: (f64, f64, f64, f64) = (0.88, 0.11, 0.16, 0.55);
+    const DOWNLOAD_COLOR: (f64, f64, f64, f64) = (0.0, 0.47, 0.83, 0.55);
+    const UPLOAD_COLOR: (f64, f64, f64, f64) = (0.53, 0.09, 0.6, 0.55);
+    const DOT: &'static str = "\u{25CF}";
     const BAR_COLOR: (f64, f64, f64, f64) = (0.21, 0.52, 0.89, 1.0);
     const TRACK_COLOR: (f64, f64, f64, f64) = (0.5, 0.5, 0.5, 0.15);
     const BAR_GAP: f64 = 2.0;
@@ -72,7 +78,8 @@ impl MeterView {
     }
 
     fn show_reading<T: MeterReading>(&self, reading: &T) {
-        self.history.borrow_mut().push(reading.fraction());
+        self.history.borrow_mut().push(reading.history_fraction());
+        self.record_second(reading.second_fraction());
         self.show_level(reading.level());
         self.graph.set_visible(true);
         self.graph.queue_draw();
@@ -102,6 +109,8 @@ impl MeterView {
                 .accessible_role(AccessibleRole::Img)
                 .build(),
             history: Rc::new(RefCell::new(FractionHistory::new())),
+            second_history: Rc::new(RefCell::new(FractionHistory::new())),
+            shows_series: Rc::new(Cell::new(false)),
             level: Rc::new(Cell::new(LoadLevel::Normal)),
             cores: DrawingArea::builder()
                 .content_height(Self::CORES_HEIGHT)
@@ -111,6 +120,10 @@ impl MeterView {
                 .build(),
             core_fractions: Rc::new(RefCell::new(Vec::new())),
             details: [Self::value_label(), Self::value_label()],
+            dots: [
+                Self::dot_label(CardStyle::DOWNLOAD),
+                Self::dot_label(CardStyle::UPLOAD),
+            ],
             message: Self::message_label(),
         }
     }
@@ -194,11 +207,30 @@ impl MeterView {
 
     fn connect_graph(&self) {
         let history = Rc::clone(&self.history);
+        let second_history = Rc::clone(&self.second_history);
         let level = Rc::clone(&self.level);
+        let shows_series = Rc::clone(&self.shows_series);
         self.graph.set_draw_func(move |_, context, width, height| {
-            let color = Self::graph_color(level.get());
-            Self::draw_graph(&history.borrow(), color, context, (width, height));
+            let color = Self::first_color(level.get(), shows_series.get());
+            let histories = (&*history.borrow(), &*second_history.borrow());
+            Self::draw_graph(histories, color, context, (width, height));
         });
+    }
+
+    fn record_second(&self, fraction: Option<f64>) {
+        self.shows_series.set(fraction.is_some());
+        self.dots[0].set_visible(fraction.is_some());
+        self.dots[1].set_visible(fraction.is_some());
+        if let Some(fraction) = fraction {
+            self.second_history.borrow_mut().push(fraction);
+        }
+    }
+
+    fn first_color(level: LoadLevel, shows_series: bool) -> (f64, f64, f64, f64) {
+        if shows_series {
+            return Self::DOWNLOAD_COLOR;
+        }
+        Self::graph_color(level)
     }
 
     fn show_level(&self, level: LoadLevel) {
@@ -225,17 +257,22 @@ impl MeterView {
     }
 
     fn draw_graph(
-        history: &FractionHistory,
+        histories: (&FractionHistory, &FractionHistory),
         color: (f64, f64, f64, f64),
         context: &cairo::Context,
         size: (i32, i32),
     ) {
-        let (width, height) = size;
-        let (width, height) = (f64::from(width), f64::from(height));
+        let (width, height) = (f64::from(size.0), f64::from(size.1));
         Self::trace_track(context, width, height);
         Self::clip(context);
-        let points = history.area_points(width, height);
-        Self::trace_area(context, &points);
+        Self::draw_area(context, &histories.0.area_points(width, height), color);
+        let second = histories.1.area_points(width, height);
+        Self::draw_area(context, &second, Self::UPLOAD_COLOR);
+    }
+
+    fn draw_area(context: &cairo::Context, points: &[GraphPoint], color: (f64, f64, f64, f64)) {
+        context.new_path();
+        Self::trace_area(context, points);
         let (red, green, blue, alpha) = color;
         context.set_source_rgba(red, green, blue, alpha);
         Self::fill(context);
@@ -296,6 +333,8 @@ impl MeterView {
             .column_spacing(Self::COLUMN_SPACING)
             .build();
         grid.add_css_class(CardStyle::DETAIL);
+        grid.attach(&self.dots[0], 0, 0, 1, 1);
+        grid.attach(&self.dots[1], 0, 1, 1, 1);
         Self::add_row(&grid, 0, detail_names[0], &self.details[0]);
         Self::add_row(&grid, 1, detail_names[1], &self.details[1]);
         grid
@@ -304,8 +343,14 @@ impl MeterView {
     fn add_row(grid: &Grid, row: i32, name: &str, value: &Label) {
         let name_label = Label::builder().label(name).halign(Align::Start).build();
         name_label.add_css_class(Self::NAME_STYLE);
-        grid.attach(&name_label, 0, row, 1, 1);
-        grid.attach(value, 1, row, 1, 1);
+        grid.attach(&name_label, 1, row, 1, 1);
+        grid.attach(value, 2, row, 1, 1);
+    }
+
+    fn dot_label(style: &str) -> Label {
+        let label = Label::builder().label(Self::DOT).visible(false).build();
+        label.add_css_class(style);
+        label
     }
 
     fn headline_label() -> Label {
