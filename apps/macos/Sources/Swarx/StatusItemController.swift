@@ -29,11 +29,11 @@ final class StatusItemController: NSObject {
         self.settings = settings
         super.init()
         configurePopover(state: state)
-        configure(cpuItem, symbol: MeterSymbol.cpu, id: "CPU", title: SwarxText.cpu)
-        configure(gpuItem, symbol: MeterSymbol.gpu, id: "GPU", title: SwarxText.gpu)
-        configure(memoryItem, symbol: MeterSymbol.memory, id: "Memory", title: SwarxText.memory)
-        configure(networkItem, symbol: MeterSymbol.network, id: "Network", title: SwarxText.network)
-        configure(diskItem, symbol: MeterSymbol.disk, id: "Disk", title: SwarxText.disk)
+        configure(cpuItem, icon: MeterIcon.cpu, id: "CPU", title: SwarxText.cpu)
+        configure(gpuItem, icon: MeterIcon.gpu, id: "GPU", title: SwarxText.gpu)
+        configure(memoryItem, icon: MeterIcon.memory, id: "Memory", title: SwarxText.memory)
+        configure(networkItem, icon: MeterIcon.network, id: "Network", title: SwarxText.network)
+        configure(diskItem, icon: MeterIcon.disk, id: "Disk", title: SwarxText.disk)
         showReadings()
         startRefreshing()
     }
@@ -43,9 +43,9 @@ final class StatusItemController: NSObject {
         popover.contentViewController = NSHostingController(rootView: OverviewView(state: state, meters: meters))
     }
 
-    private func configure(_ item: NSStatusItem, symbol: String, id: String, title: String) {
+    private func configure(_ item: NSStatusItem, icon: [IconShape], id: String, title: String) {
         item.autosaveName = "Swarx \(id)"
-        item.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
+        item.button?.image = MeterIconImage.image(icon, description: title)
         item.button?.imagePosition = .imageLeading
         item.button?.imageHugsTitle = true
         item.button?.alignment = .center

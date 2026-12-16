@@ -2,4 +2,4 @@ using System.Collections.Generic;
 
 namespace Swarx.Kit;
 
-public sealed record StripColumn(string Icon, IReadOnlyList<StripSegment> Top, IReadOnlyList<StripSegment> Bottom);
+public sealed record StripColumn(IReadOnlyList<IconShape> Icon, IReadOnlyList<StripSegment> Top, IReadOnlyList<StripSegment> Bottom);

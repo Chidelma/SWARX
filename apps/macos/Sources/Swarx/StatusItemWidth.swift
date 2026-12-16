@@ -5,7 +5,8 @@ import SwarxBridge
 enum StatusItemWidth {
     private static let widestPercent = "100%"
     private static let widestRate = "\u{2193}99.99 \u{2191}99.99 MB/s"
-    private static let widestUsage = "100% 99.9/999 GB"
+    private static let widestUsage = "100% 999.9 GB"
+    private static let widestCores = "100% 99.9 cores"
 
     static func widest(for meter: MeterChoice) -> String {
         switch meter {
@@ -13,7 +14,9 @@ enum StatusItemWidth {
             widestRate
         case .memory, .disk:
             widestUsage
-        case .cpu, .gpu, .battery:
+        case .cpu, .gpu:
+            widestCores
+        case .battery:
             widestPercent
         }
     }

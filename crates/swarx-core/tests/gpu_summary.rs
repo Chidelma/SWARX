@@ -15,3 +15,16 @@ fn shows_dashes_for_unknown_memory() {
     let summary = GpuSummary::from_usage(&GpuUsage::new(0.0, None), 0.0);
     assert_eq!(summary.memory_text(), "--");
 }
+
+#[test]
+fn shows_gpu_cores_in_use_when_the_core_count_is_known() {
+    let summary =
+        GpuSummary::from_usage(&GpuUsage::new(0.5, Some(322_158_592)).with_cores(10), 0.5);
+    assert_eq!(summary.in_use_text(), "5 cores");
+}
+
+#[test]
+fn shows_gpu_memory_in_use_when_the_core_count_is_unknown() {
+    let summary = GpuSummary::from_usage(&GpuUsage::new(0.13, Some(322_158_592)), 0.4);
+    assert_eq!(summary.in_use_text(), "307 MB");
+}

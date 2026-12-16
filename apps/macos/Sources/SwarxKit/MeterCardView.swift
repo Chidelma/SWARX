@@ -6,13 +6,13 @@ public struct MeterCardView<Value: MeterReading>: View {
     private static var detailSpacing: CGFloat { 4 }
     private static var dotSize: CGFloat { 7 }
     private let title: String
-    private let symbol: String
+    private let icon: Image
     private let detailNames: [String]
     private let model: ReadingModel<Value>
 
-    public init(title: String, symbol: String, detailNames: [String], model: ReadingModel<Value>) {
+    public init(title: String, icon: Image, detailNames: [String], model: ReadingModel<Value>) {
         self.title = title
-        self.symbol = symbol
+        self.icon = icon
         self.detailNames = detailNames
         self.model = model
     }
@@ -28,9 +28,13 @@ public struct MeterCardView<Value: MeterReading>: View {
 
     private var header: some View {
         HStack(alignment: .firstTextBaseline) {
-            Label(title, systemImage: symbol)
-                .font(.subheadline)
-                .foregroundStyle(.secondary)
+            Label {
+                Text(title)
+            } icon: {
+                icon
+            }
+            .font(.subheadline)
+            .foregroundStyle(.secondary)
             Spacer()
             Text(model.menuBarText)
                 .font(.title3.weight(.semibold))

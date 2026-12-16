@@ -13,6 +13,7 @@ impl MacosGpuReader {
     const STATISTICS_KEY: &'static CStr = c"PerformanceStatistics";
     const UTILIZATION_KEY: &'static CStr = c"Device Utilization %";
     const MEMORY_KEY: &'static CStr = c"In use system memory";
+    const CORE_COUNT_KEY: &'static CStr = c"gpu-core-count";
     const PERCENT: f64 = 100.0;
 
     pub(crate) const fn start() -> Self {
@@ -28,10 +29,18 @@ impl MacosGpuReader {
 
     fn read_service(service: u32) -> Option<GpuUsage> {
         let statistics = MacosIoRegistry::copy_property(service, Self::STATISTICS_KEY);
-        let usage = Self::usage_of(statistics.cast());
+        let cores = MacosIoRegistry::property_number_if_present(service, Self::CORE_COUNT_KEY);
+        let usage = Self::usage_of(statistics.cast()).map(|usage| Self::with_cores(usage, cores));
         MacosIoRegistry::release_value(statistics);
         MacosIoRegistry::release(service);
         usage
+    }
+
+    fn with_cores(usage: GpuUsage, cores: Option<i64>) -> GpuUsage {
+        match cores.and_then(|count| u32::try_from(count).ok()) {
+            Some(count) => usage.with_cores(count),
+            None => usage,
+        }
     }
 
     fn usage_of(statistics: CFDictionaryRef) -> Option<GpuUsage> {

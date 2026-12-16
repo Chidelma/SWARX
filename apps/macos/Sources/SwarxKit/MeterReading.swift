@@ -46,6 +46,10 @@ extension CpuLoad: MeterReading {
         coreFractions
     }
 
+    public var barText: String {
+        "\(percentText) \(coresText)"
+    }
+
     public var level: MeterLevel {
         LevelScale.level(for: fraction)
     }
@@ -57,7 +61,7 @@ extension MemoryLoad: MeterReading {
     }
 
     public var barText: String {
-        "\(percentText) \(usageText)"
+        "\(percentText) \(usedText)"
     }
 
     public var detailValues: [String] {
@@ -89,7 +93,7 @@ extension DiskLoad: MeterReading {
     }
 
     public var barText: String {
-        "\(percentText) \(usageText)"
+        "\(percentText) \(usedText)"
     }
 
     public var detailValues: [String] {
@@ -126,6 +130,10 @@ extension GpuLoad: MeterReading {
 
     public var detailValues: [String] {
         [memoryText, peakText]
+    }
+
+    public var barText: String {
+        "\(percentText) \(inUseText)"
     }
 
     public var level: MeterLevel {

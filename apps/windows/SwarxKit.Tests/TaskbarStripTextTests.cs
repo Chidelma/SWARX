@@ -11,14 +11,14 @@ public sealed class TaskbarStripTextTests
     public void AMeterShowsItsIconAndPercentage()
     {
         var column = TaskbarStripText.For(List(Cpu(0.12)), _ => true)[0];
-        Assert.AreEqual(MeterGlyph.Cpu, column.Icon);
+        Assert.AreEqual(MeterIcon.Cpu, column.Icon);
         CollectionAssert.AreEqual(new List<StripSegment> { new("12%", StripTone.Normal) }, (System.Collections.ICollection)column.Top);
     }
 
     [TestMethod]
-    public void ACpuHasNoSecondRow()
+    public void ACpuShowsItsCoresInUseUnderThePercentage()
     {
-        Assert.AreEqual(0, TaskbarStripText.For(List(Cpu(0.12)), _ => true)[0].Bottom.Count);
+        CollectionAssert.AreEqual(new List<StripSegment> { new("1.4 cores", StripTone.Normal) }, (System.Collections.ICollection)TaskbarStripText.For(List(Cpu(0.12)), _ => true)[0].Bottom);
     }
 
     [TestMethod]
@@ -57,7 +57,7 @@ public sealed class TaskbarStripTextTests
     public void AHiddenMeterIsLeftOut()
     {
         var columns = TaskbarStripText.For(List(Cpu(0.12), Network()), index => index == 1);
-        Assert.AreEqual(MeterGlyph.Network, columns[0].Icon);
+        Assert.AreEqual(MeterIcon.Network, columns[0].Icon);
     }
 
     [TestMethod]
@@ -75,14 +75,14 @@ public sealed class TaskbarStripTextTests
     }
 
     private static MeterDefinition Cpu(double fraction) =>
-        new("CPU", "User", "System", new ReadingModel(() => MeterPresentation.FromCpu(new CpuLoad($"{fraction * 100:0}%", "", "", fraction, [])))) { Icon = MeterGlyph.Cpu };
+        new("CPU", "User", "System", new ReadingModel(() => MeterPresentation.FromCpu(new CpuLoad($"{fraction * 100:0}%", "", "", fraction, [], "1.4 cores")))) { Icon = MeterIcon.Cpu };
 
     private static MeterDefinition Memory() =>
-        new("Memory", "Used", "Pressure", new ReadingModel(() => MeterPresentation.FromMemory(new MemoryLoad("65%", "10.4 GB", "5.6 GB", "16 GB", "10.4/16 GB", "Normal", 0.65)))) { Icon = MeterGlyph.Memory };
+        new("Memory", "Used", "Pressure", new ReadingModel(() => MeterPresentation.FromMemory(new MemoryLoad("65%", "10.4 GB", "5.6 GB", "16 GB", "10.4/16 GB", "Normal", 0.65)))) { Icon = MeterIcon.Memory };
 
     private static MeterDefinition Battery() =>
-        new("Battery", "State", "Time", new ReadingModel(() => MeterPresentation.FromBattery(new BatteryLoad("80%", "Charging", "1:00", 0.8)))) { Icon = MeterGlyph.Battery, ShowsOnBar = false };
+        new("Battery", "State", "Time", new ReadingModel(() => MeterPresentation.FromBattery(new BatteryLoad("80%", "Charging", "1:00", 0.8)))) { Icon = MeterIcon.Battery, ShowsOnBar = false };
 
     private static MeterDefinition Network() =>
-        new("Network", "Download", "Upload", new ReadingModel(() => MeterPresentation.FromNetwork(new NetworkLoad("↓0.25 ↑0.03 MB/s", "0.25 MB/s", "0.03 MB/s", "", "Ethernet", 0.1, 0.1, 0.01)))) { Icon = MeterGlyph.Network };
+        new("Network", "Download", "Upload", new ReadingModel(() => MeterPresentation.FromNetwork(new NetworkLoad("↓0.25 ↑0.03 MB/s", "0.25 MB/s", "0.03 MB/s", "", "Ethernet", 0.1, 0.1, 0.01)))) { Icon = MeterIcon.Network };
 }

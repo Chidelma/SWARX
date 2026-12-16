@@ -73,6 +73,8 @@ pub use text_key::TextKey;
 pub use text_table::TextTable;
 pub use ui_text::UiText;
 pub use utils::byte_formatter::ByteFormatter;
+pub use utils::core_formatter::CoreFormatter;
+pub use utils::decimal_formatter::DecimalFormatter;
 pub use utils::duration_formatter::DurationFormatter;
 pub use utils::percent_formatter::PercentFormatter;
 pub use utils::rate_calculator::RateCalculator;

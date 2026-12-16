@@ -5,7 +5,8 @@ import Testing
 @MainActor
 struct ReadingModelTests {
     private static let load = CpuLoad(
-        percentText: "42%", userText: "30%", systemText: "12%", fraction: 0.42, coreFractions: [0.5, 0.25])
+        percentText: "42%", userText: "30%", systemText: "12%", fraction: 0.42, coreFractions: [0.5, 0.25],
+        coresText: "--")
 
     @Test func waitsForTheFirstReading() {
         let model = ReadingModel { Self.load }
@@ -63,7 +64,7 @@ struct ReadingModelTests {
     }
 
     @Test func listsGpuDetailsAsMemoryThenPeak() {
-        let load = GpuLoad(percentText: "25%", memoryText: "--", peakText: "50%", fraction: 0.25)
+        let load = GpuLoad(percentText: "25%", memoryText: "--", inUseText: "--", peakText: "50%", fraction: 0.25)
         #expect(load.detailValues == ["--", "50%"])
     }
 
@@ -78,7 +79,7 @@ struct ReadingModelTests {
 
     @Test func reportsAJumpInTheReading() {
         let busy = CpuLoad(
-            percentText: "90%", userText: "80%", systemText: "10%", fraction: 0.9, coreFractions: [])
+            percentText: "90%", userText: "80%", systemText: "10%", fraction: 0.9, coreFractions: [], coresText: "--")
         var loads = [Self.load, busy]
         let model = ReadingModel(read: { loads.removeFirst() })
         model.refresh()
@@ -122,8 +123,7 @@ struct ReadingModelTests {
 
     @Test func listsDiskDetailsAsReadThenWriteThenFree() {
         let load = DiskLoad(
-            percentText: "75%", freeText: "1 GB", usedText: "3 GB", usageText: "3/4 GB",
-            activityText: "0 B/s / 2.0 KB/s", readText: "0 B/s",
+            percentText: "75%", freeText: "1 GB", usedText: "3 GB", activityText: "0 B/s / 2.0 KB/s", readText: "0 B/s",
             writeText: "2.0 KB/s", fraction: 0.75, readFraction: 0, writeFraction: 1)
         #expect(load.detailValues == ["0 B/s", "2.0 KB/s", "1 GB"])
         #expect(load.historyFraction == 0)
@@ -161,24 +161,27 @@ struct ReadingModelTests {
     @Test func listsMemoryDetailsAsUsedThenPressure() {
         let load = MemoryLoad(
             percentText: "75%", usedText: "12 GB", availableText: "4 GB", totalText: "16 GB",
-            usageText: "12/16 GB", pressureText: "Normal", fraction: 0.75)
+            pressureText: "Normal", fraction: 0.75)
         #expect(load.detailValues == ["12 GB", "Normal"])
     }
 
-    @Test func showsMemoryInUseAndTotalInTheMenuBar() {
+    @Test func showsOnlyTheMemoryInUseInTheMenuBar() {
         let load = MemoryLoad(
             percentText: "65%", usedText: "10.4 GB", availableText: "5.6 GB", totalText: "16 GB",
-            usageText: "10.4/16 GB", pressureText: "Normal", fraction: 0.65)
+            pressureText: "Normal", fraction: 0.65)
         let model = ReadingModel { load }
         model.refresh()
-        #expect(model.statusBarText == "65% 10.4/16 GB")
+        #expect(model.statusBarText == "65% 10.4 GB")
         #expect(model.menuBarText == "65%")
     }
 
-    @Test func showsOnlyThePercentageOfTheProcessorInTheMenuBar() {
-        let model = ReadingModel { Self.load }
+    @Test func showsTheProcessorCoresInUseInTheMenuBar() {
+        let load = CpuLoad(
+            percentText: "42%", userText: "30%", systemText: "12%", fraction: 0.42, coreFractions: [],
+            coresText: "5 cores")
+        let model = ReadingModel { load }
         model.refresh()
-        #expect(model.statusBarText == "42%")
+        #expect(model.statusBarText == "42% 5 cores")
     }
 
     @Test func aWaitingMeterHasANormalLevel() {
@@ -205,6 +208,6 @@ struct ReadingModelTests {
     }
 
     private static func cpu(fraction: Double) -> CpuLoad {
-        CpuLoad(percentText: "", userText: "", systemText: "", fraction: fraction, coreFractions: [])
+        CpuLoad(percentText: "", userText: "", systemText: "", fraction: fraction, coreFractions: [], coresText: "--")
     }
 }

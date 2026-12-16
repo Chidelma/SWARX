@@ -60,6 +60,10 @@ impl MeterReading for CpuSummary {
     fn bar_fractions(&self) -> &[f64] {
         self.core_fractions()
     }
+
+    fn bar_detail(&self) -> String {
+        self.cores_text().to_owned()
+    }
 }
 
 impl MeterReading for MemorySummary {
@@ -184,6 +188,6 @@ impl MeterReading for GpuSummary {
     }
 
     fn bar_detail(&self) -> String {
-        self.memory_text().to_owned()
+        self.in_use_text().to_owned()
     }
 }

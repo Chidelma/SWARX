@@ -43,7 +43,7 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
     public string IconText => HeadlineText.TrimEnd(PercentSign);
 
     public static MeterPresentation FromCpu(CpuLoad load) =>
-        new(load.PercentText, load.UserText, load.SystemText, load.Fraction, string.Empty) { CoreFractions = load.CoreFractions, Level = LevelScale.Of(load.Fraction) };
+        new(load.PercentText, load.UserText, load.SystemText, load.Fraction, string.Empty) { CoreFractions = load.CoreFractions, Level = LevelScale.Of(load.Fraction), BarDetail = load.CoresText };
 
     public static MeterPresentation FromMemory(MemoryLoad load) =>
         new(load.PercentText, load.UsedText, load.PressureText, load.Fraction, string.Empty) { Level = LevelScale.Of(load.Fraction), BarDetail = load.UsedText };
@@ -58,7 +58,7 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
         new(load.PercentText, load.StateText, load.TimeText, load.Fraction, string.Empty);
 
     public static MeterPresentation FromGpu(GpuLoad load) =>
-        new(load.PercentText, load.MemoryText, load.PeakText, load.Fraction, string.Empty) { Level = LevelScale.Of(load.Fraction), BarDetail = load.MemoryText };
+        new(load.PercentText, load.MemoryText, load.PeakText, load.Fraction, string.Empty) { Level = LevelScale.Of(load.Fraction), BarDetail = load.InUseText };
 
     public static MeterPresentation FromFailure(string message) =>
         new(EmptyText, EmptyText, EmptyText, 0, message);

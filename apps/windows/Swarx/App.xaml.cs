@@ -57,11 +57,11 @@ public partial class App : Application
         var batteryMonitor = new BatteryMonitor();
         return new MeterList(
         [
-            new(SwarxText.Cpu, SwarxText.User, SwarxText.System, new ReadingModel(() => MeterPresentation.FromCpu(cpuMonitor.ReadLoad()))) { Icon = MeterGlyph.Cpu },
-            new(SwarxText.Gpu, SwarxText.MemoryInUse, SwarxText.HighestThisSession, new ReadingModel(() => MeterPresentation.FromGpu(gpuMonitor.ReadLoad()))) { Icon = MeterGlyph.Gpu },
-            new(SwarxText.Memory, SwarxText.Used, SwarxText.Pressure, new ReadingModel(() => MeterPresentation.FromMemory(memoryMonitor.ReadLoad()))) { Icon = MeterGlyph.Memory },
-            new(SwarxText.Network, SwarxText.Download, SwarxText.Upload, new ReadingModel(() => MeterPresentation.FromNetwork(networkMonitor.ReadLoad()))) { ThirdDetailName = SwarxText.Interface, Icon = MeterGlyph.Network },
-            new(SwarxText.Disk, SwarxText.Read, SwarxText.Write, new ReadingModel(() => MeterPresentation.FromDisk(diskMonitor.ReadLoad()))) { ThirdDetailName = SwarxText.Free, Icon = MeterGlyph.Disk },
+            new(SwarxText.Cpu, SwarxText.User, SwarxText.System, new ReadingModel(() => MeterPresentation.FromCpu(cpuMonitor.ReadLoad()))) { Icon = MeterIcon.Cpu },
+            new(SwarxText.Gpu, SwarxText.MemoryInUse, SwarxText.HighestThisSession, new ReadingModel(() => MeterPresentation.FromGpu(gpuMonitor.ReadLoad()))) { Icon = MeterIcon.Gpu },
+            new(SwarxText.Memory, SwarxText.Used, SwarxText.Pressure, new ReadingModel(() => MeterPresentation.FromMemory(memoryMonitor.ReadLoad()))) { Icon = MeterIcon.Memory },
+            new(SwarxText.Network, SwarxText.Download, SwarxText.Upload, new ReadingModel(() => MeterPresentation.FromNetwork(networkMonitor.ReadLoad()))) { ThirdDetailName = SwarxText.Interface, Icon = MeterIcon.Network },
+            new(SwarxText.Disk, SwarxText.Read, SwarxText.Write, new ReadingModel(() => MeterPresentation.FromDisk(diskMonitor.ReadLoad()))) { ThirdDetailName = SwarxText.Free, Icon = MeterIcon.Disk },
             .. BatteryMeters(batteryMonitor, HasBattery(batteryMonitor)),
         ]);
     }
@@ -72,7 +72,7 @@ public partial class App : Application
         {
             return [];
         }
-        return [new(SwarxText.Battery, SwarxText.State, SwarxText.TimeRemaining, new ReadingModel(() => MeterPresentation.FromBattery(monitor.ReadLoad()))) { Icon = MeterGlyph.Battery, ShowsOnBar = false }];
+        return [new(SwarxText.Battery, SwarxText.State, SwarxText.TimeRemaining, new ReadingModel(() => MeterPresentation.FromBattery(monitor.ReadLoad()))) { ShowsOnBar = false }];
     }
 
     private static bool HasBattery(BatteryMonitor monitor)

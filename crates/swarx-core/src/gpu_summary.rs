@@ -1,11 +1,12 @@
 use swarx_probe::GpuUsage;
 
-use crate::{ByteFormatter, PercentFormatter};
+use crate::{ByteFormatter, CoreFormatter, PercentFormatter};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct GpuSummary {
     percent_text: String,
     memory_text: String,
+    in_use_text: String,
     peak_text: String,
     fraction: f64,
 }
@@ -16,11 +17,13 @@ impl GpuSummary {
     #[must_use]
     pub fn from_usage(usage: &GpuUsage, peak_fraction: f64) -> Self {
         let fraction = PercentFormatter::clamp(usage.fraction());
+        let memory_text = usage
+            .memory_bytes()
+            .map_or_else(|| Self::UNKNOWN_TEXT.to_owned(), ByteFormatter::size);
         Self {
             percent_text: PercentFormatter::percent(fraction),
-            memory_text: usage
-                .memory_bytes()
-                .map_or_else(|| Self::UNKNOWN_TEXT.to_owned(), ByteFormatter::size),
+            in_use_text: Self::in_use(usage, fraction, &memory_text),
+            memory_text,
             peak_text: PercentFormatter::percent(PercentFormatter::clamp(peak_fraction)),
             fraction,
         }
@@ -29,6 +32,18 @@ impl GpuSummary {
     #[must_use]
     pub fn percent_text(&self) -> &str {
         &self.percent_text
+    }
+
+    fn in_use(usage: &GpuUsage, fraction: f64, memory_text: &str) -> String {
+        usage.core_count().map_or_else(
+            || memory_text.to_owned(),
+            |count| CoreFormatter::in_use(fraction, count as usize),
+        )
+    }
+
+    #[must_use]
+    pub fn in_use_text(&self) -> &str {
+        &self.in_use_text
     }
 
     #[must_use]

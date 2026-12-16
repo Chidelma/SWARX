@@ -10,10 +10,10 @@ struct MeterCardViewTests {
     private static let width: CGFloat = 600
     private static let cpu = CpuLoad(
         percentText: "23%", userText: "15%", systemText: "8%", fraction: 0.23,
-        coreFractions: [0.4, 0.1, 0.3, 0.05, 0.2, 0.6, 0.1, 0.0])
+        coreFractions: [0.4, 0.1, 0.3, 0.05, 0.2, 0.6, 0.1, 0.0], coresText: "--")
     private static let memory = MemoryLoad(
         percentText: "61%", usedText: "14.6 GB", availableText: "9.4 GB", totalText: "24 GB",
-        usageText: "14.6/24 GB", pressureText: "Normal", fraction: 0.61)
+        pressureText: "Normal", fraction: 0.61)
 
     private static let readingCount = 40
 
@@ -21,7 +21,7 @@ struct MeterCardViewTests {
         let fraction = 0.3 + 0.25 * sin(Double(index) / 4)
         return CpuLoad(
             percentText: cpu.percentText, userText: cpu.userText, systemText: cpu.systemText, fraction: fraction,
-            coreFractions: cpu.coreFractions)
+            coreFractions: cpu.coreFractions, coresText: cpu.coresText)
     }
 
     @Test func rendersTwoCardsSideBySide() throws {
@@ -34,9 +34,12 @@ struct MeterCardViewTests {
         }
         let view = Grid(horizontalSpacing: 12) {
             GridRow {
-                MeterCardView(title: "CPU", symbol: MeterSymbol.cpu, detailNames: ["User", "System"], model: cpuModel)
                 MeterCardView(
-                    title: "Memory", symbol: MeterSymbol.memory, detailNames: ["Used", "Pressure"], model: memoryModel)
+                    title: "CPU", icon: MeterIconImage.view(MeterIcon.cpu, description: "CPU"),
+                    detailNames: ["User", "System"], model: cpuModel)
+                MeterCardView(
+                    title: "Memory", icon: MeterIconImage.view(MeterIcon.memory, description: "Memory"),
+                    detailNames: ["Used", "Pressure"], model: memoryModel)
             }
         }
         .padding()

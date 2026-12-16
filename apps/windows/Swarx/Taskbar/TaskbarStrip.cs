@@ -13,9 +13,9 @@ public sealed class TaskbarStrip
     private const string TaskbarClass = "Shell_TrayWnd";
     private const string TrayClass = "TrayNotifyWnd";
     private const string FontName = "Segoe UI";
-    private const double IconSize = 22;
+    private const double IconSize = 20;
     private const double IconGap = 6;
-    private const double ColumnGap = 12;
+    private const double ColumnGap = 22;
     private const double RowGap = 1;
     private const double BaseDpi = 96;
     private const double FontSize = 12;
@@ -41,7 +41,6 @@ public sealed class TaskbarStrip
     private TaskbarPalette palette = TaskbarPalette.ForCurrentTheme();
     private nint window;
     private nint font;
-    private nint iconFont;
     private double scale = 1;
     private nint background;
 
@@ -89,7 +88,6 @@ public sealed class TaskbarStrip
         ReleaseDrawingObjects();
         background = TaskbarNative.CreateSolidBrush(palette.Background);
         font = CreateFont(FontSize, FontName);
-        iconFont = CreateFont(IconSize, IconFontName.Installed());
         var created = TaskbarNative.CreateWindow(LayeredStyle | NoActivateStyle, ClassName, string.Empty, PopupStyle, 0, 0, 0, 0, 0, 0, instance, 0);
         TaskbarNative.SetParent(created, taskbar);
         TaskbarNative.SetWindowLong(created, StyleIndex, unchecked((nint)ChildStyle));
@@ -100,7 +98,7 @@ public sealed class TaskbarStrip
 
     private void ReleaseDrawingObjects()
     {
-        foreach (var drawingObject in new[] { background, font, iconFont })
+        foreach (var drawingObject in new[] { background, font })
         {
             TaskbarNative.DeleteObject(drawingObject);
         }
@@ -138,7 +136,7 @@ public sealed class TaskbarStrip
         columns.Sum(column => ColumnWidth(context, column)) + (Scaled(ColumnGap) * Math.Max(columns.Count - 1, 0));
 
     private int ColumnWidth(nint context, StripColumn column) =>
-        Measure(context, iconFont, column.Icon).Width + Scaled(IconGap) + ValuesWidth(context, column);
+        Scaled(IconSize) + Scaled(IconGap) + ValuesWidth(context, column);
 
     private int ValuesWidth(nint context, StripColumn column) =>
         Math.Max(RowWidth(context, column.Top), RowWidth(context, column.Bottom));
@@ -190,10 +188,9 @@ public sealed class TaskbarStrip
 
     private void DrawColumn(nint context, StripColumn column, int x, int height)
     {
-        var icon = Measure(context, iconFont, column.Icon);
-        TaskbarNative.SetTextColor(context, palette.ColorOf(StripTone.Label));
-        TaskbarNative.TextOut(context, x, (height - icon.Height) / 2, column.Icon, column.Icon.Length);
-        DrawValues(context, column, x + icon.Width + Scaled(IconGap), height);
+        var size = Scaled(IconSize);
+        IconPainter.Draw(context, column.Icon, new IconPlacement(x, (height - size) / 2, size / MeterIcon.GridSize), palette.ColorOf(StripTone.Label));
+        DrawValues(context, column, x + size + Scaled(IconGap), height);
     }
 
     private void DrawValues(nint context, StripColumn column, int x, int height)

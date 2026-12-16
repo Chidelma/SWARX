@@ -15,23 +15,25 @@ struct OverviewView: View {
             Grid(alignment: .topLeading, horizontalSpacing: Self.spacing, verticalSpacing: Self.spacing) {
                 GridRow {
                     MeterCardView(
-                        title: SwarxText.cpu, symbol: MeterSymbol.cpu,
+                        title: SwarxText.cpu, icon: MeterIconImage.view(MeterIcon.cpu, description: SwarxText.cpu),
                         detailNames: [SwarxText.user, SwarxText.system], model: meters.cpu)
                     MeterCardView(
-                        title: SwarxText.gpu, symbol: MeterSymbol.gpu,
+                        title: SwarxText.gpu, icon: MeterIconImage.view(MeterIcon.gpu, description: SwarxText.gpu),
                         detailNames: [SwarxText.memoryInUse, SwarxText.highestThisSession], model: meters.gpu)
                 }
                 GridRow {
                     MeterCardView(
-                        title: SwarxText.memory, symbol: MeterSymbol.memory,
+                        title: SwarxText.memory,
+                        icon: MeterIconImage.view(MeterIcon.memory, description: SwarxText.memory),
                         detailNames: [SwarxText.used, SwarxText.pressure], model: meters.memory)
                     MeterCardView(
-                        title: SwarxText.network, symbol: MeterSymbol.network,
+                        title: SwarxText.network,
+                        icon: MeterIconImage.view(MeterIcon.network, description: SwarxText.network),
                         detailNames: [SwarxText.download, SwarxText.upload, SwarxText.interface], model: meters.network)
                 }
                 GridRow {
                     MeterCardView(
-                        title: SwarxText.disk, symbol: MeterSymbol.disk,
+                        title: SwarxText.disk, icon: MeterIconImage.view(MeterIcon.disk, description: SwarxText.disk),
                         detailNames: [SwarxText.read, SwarxText.write, SwarxText.free], model: meters.disk)
                     batteryCard
                 }
@@ -47,7 +49,7 @@ struct OverviewView: View {
     private var batteryCard: some View {
         if meters.hasBattery {
             MeterCardView(
-                title: SwarxText.battery, symbol: MeterSymbol.battery,
+                title: SwarxText.battery, icon: Image(systemName: MeterSymbol.battery),
                 detailNames: [SwarxText.state, SwarxText.timeRemaining], model: meters.battery)
         } else {
             Color.clear
