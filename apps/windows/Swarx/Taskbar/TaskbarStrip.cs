@@ -2,9 +2,8 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
-using System.Runtime.InteropServices;
-using Microsoft.UI.Dispatching;
 using Swarx.Kit;
+using Swarx.Utils;
 
 namespace Swarx.Taskbar;
 
@@ -23,24 +22,16 @@ public sealed class TaskbarStrip
     private const double BaseDpi = 96;
     private const double FontSize = 12;
     private const double Margin = 10;
-    private const uint PopupStyle = 0x80000000;
-    private const uint ChildStyle = 0x40000000 | 0x10000000 | 0x04000000;
-    private const uint LayeredStyle = 0x00080000;
-    private const uint NoActivateStyle = 0x08000000;
-    private const int StyleIndex = -16;
     private const uint ColorKey = 1;
     private const uint PlaceFlags = 0x0010 | 0x0040;
     private const uint PaintMessage = 0x000F;
-    private const uint ClickMessage = 0x0202;
     private const int TransparentText = 1;
     private const uint SmoothText = 4;
     private const uint DefaultCharacters = 1;
     private const int NormalWeight = 400;
-    private readonly Action clicked;
-    private readonly DispatcherQueue queue = DispatcherQueue.GetForCurrentThread();
+    private readonly TaskbarClickLayer clickLayer;
     private readonly WindowProcedure procedure;
     private readonly TaskbarButtons buttons = new();
-    private readonly nint instance = TaskbarNative.GetModuleHandle(null);
     private IReadOnlyList<StripColumn> columns = [];
     private StripFit fit = new(0, 0, 0);
     private TaskbarPalette palette = TaskbarPalette.ForCurrentTheme();
@@ -51,9 +42,9 @@ public sealed class TaskbarStrip
 
     public TaskbarStrip(Action clicked)
     {
-        this.clicked = clicked;
+        clickLayer = new TaskbarClickLayer(clicked);
         procedure = HandleMessage;
-        RegisterWindowClass();
+        TaskbarChildWindow.Register(ClassName, procedure, 0);
     }
 
     public bool CanShow() => TaskbarNative.FindWindow(TaskbarClass, null) != 0;
@@ -67,17 +58,6 @@ public sealed class TaskbarStrip
         TaskbarNative.InvalidateRect(window, 0, 1);
     }
 
-    private void RegisterWindowClass()
-    {
-        var windowClass = new WindowClass
-        {
-            Size = (uint)Marshal.SizeOf<WindowClass>(),
-            Procedure = Marshal.GetFunctionPointerForDelegate(procedure),
-            Instance = instance,
-            ClassName = Marshal.StringToHGlobalUni(ClassName),
-        };
-        TaskbarNative.RegisterClass(windowClass);
-    }
 
     private void EnsureWindow(nint taskbar)
     {
@@ -95,9 +75,7 @@ public sealed class TaskbarStrip
         ReleaseDrawingObjects();
         background = TaskbarNative.CreateSolidBrush(palette.Background);
         font = CreateFont(FontSize, FontName);
-        var created = TaskbarNative.CreateWindow(LayeredStyle | NoActivateStyle, ClassName, string.Empty, PopupStyle, 0, 0, 0, 0, 0, 0, instance, 0);
-        TaskbarNative.SetParent(created, taskbar);
-        TaskbarNative.SetWindowLong(created, StyleIndex, unchecked((nint)ChildStyle));
+        var created = TaskbarChildWindow.Create(taskbar, ClassName);
         TaskbarNative.SetLayeredWindowAttributes(created, palette.Background, 0, ColorKey);
         Trace.TraceInformation("Swarx taskbar strip created under the taskbar {0}", taskbar);
         return created;
@@ -126,7 +104,9 @@ public sealed class TaskbarStrip
         fit = Fit(context, right - LeftLimit(found, bar, right));
         TaskbarNative.ReleaseDC(window, context);
         var width = fit.Width + (Scaled(Margin) * 2);
-        TaskbarNative.SetWindowPos(window, 0, right - bar.Left - width, 0, width, bar.Bottom - bar.Top, PlaceFlags);
+        var area = new NativeRect { Left = right - bar.Left - width, Top = 0, Right = right - bar.Left, Bottom = bar.Bottom - bar.Top };
+        TaskbarNative.SetWindowPos(window, 0, area.Left, area.Top, width, area.Bottom, PlaceFlags);
+        clickLayer.Cover(taskbar, area);
     }
 
     private static int RightEdge(NativeRect bar, NativeRect tray, NativeRect? button)
@@ -171,17 +151,12 @@ public sealed class TaskbarStrip
 
     private nint HandleMessage(nint target, uint message, nint wordParameter, nint longParameter)
     {
-        switch (message)
+        if (message != PaintMessage)
         {
-            case PaintMessage:
-                Paint(target);
-                return 0;
-            case ClickMessage:
-                queue.TryEnqueue(() => clicked());
-                return 0;
-            default:
-                return TaskbarNative.DefaultProcedure(target, message, wordParameter, longParameter);
+            return TaskbarNative.DefaultProcedure(target, message, wordParameter, longParameter);
         }
+        Paint(target);
+        return 0;
     }
 
     private void Paint(nint target)
