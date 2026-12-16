@@ -65,7 +65,7 @@ public sealed class MeterPresentationTests
     [TestMethod]
     public void BatteryDetailsAreStateThenTime()
     {
-        var presentation = MeterPresentation.FromBattery(new BatteryLoad("50%", "Charging", "45 min", 0.5));
+        var presentation = MeterPresentation.FromBattery(new BatteryLoad("50%", "Charging", "45 min", 0.5, null));
         Assert.AreEqual(new MeterPresentation("50%", "Charging", "45 min", 0.5, string.Empty), presentation);
     }
 
@@ -107,5 +107,5 @@ public sealed class MeterPresentationTests
 
     [TestMethod]
     public void AFullBatteryStaysNormal() =>
-        Assert.AreEqual(MeterLevel.Normal, MeterPresentation.FromBattery(new BatteryLoad("95%", "Charging", "--", 0.95)).Level);
+        Assert.AreEqual(MeterLevel.Normal, MeterPresentation.FromBattery(new BatteryLoad("95%", "Charging", "--", 0.95, null)).Level);
 }

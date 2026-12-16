@@ -1,6 +1,6 @@
 use swarx_probe::{BatteryInfo, BatteryState};
 
-use crate::{GraphPoint, PercentFormatter};
+use crate::{GraphPoint, PercentFormatter, TextKey, UiText};
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct BatteryForecast {
@@ -12,6 +12,7 @@ pub struct BatteryForecast {
 impl BatteryForecast {
     const EMPTY: f64 = 0.0;
     const FULL: f64 = 1.0;
+    const TIME_FIELD: &'static str = "time";
 
     #[must_use]
     pub fn from_info(info: &BatteryInfo) -> Option<Self> {
@@ -30,6 +31,18 @@ impl BatteryForecast {
     #[must_use]
     pub fn filling(&self) -> bool {
         self.end >= Self::FULL
+    }
+
+    #[must_use]
+    pub fn end_text(&self, clock_text: &str) -> String {
+        UiText::fill(self.end_key(), &[(Self::TIME_FIELD, clock_text)])
+    }
+
+    fn end_key(&self) -> TextKey {
+        if self.filling() {
+            return TextKey::BatteryFullAt;
+        }
+        TextKey::BatteryEmptyAt
     }
 
     #[must_use]

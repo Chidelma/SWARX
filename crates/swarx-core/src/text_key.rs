@@ -45,6 +45,7 @@ pub enum TextKey {
     ReadingUnavailable,
     SettingsFlashTray,
     SettingsLaunchAtLogin,
+    SettingsTitle,
     TrayStatus,
     TrayToggle,
     UnitBytesPerSecond,
@@ -56,7 +57,7 @@ pub enum TextKey {
 }
 
 impl TextKey {
-    pub const ALL: [Self; 53] = [
+    pub const ALL: [Self; 54] = [
         Self::AppQuit,
         Self::BatteryCharging,
         Self::BatteryDischarging,
@@ -102,6 +103,7 @@ impl TextKey {
         Self::ReadingUnavailable,
         Self::SettingsFlashTray,
         Self::SettingsLaunchAtLogin,
+        Self::SettingsTitle,
         Self::TrayStatus,
         Self::TrayToggle,
         Self::UnitBytesPerSecond,
@@ -160,6 +162,7 @@ impl TextKey {
             Self::ReadingUnavailable => "reading.unavailable",
             Self::SettingsFlashTray => "settings.flash_tray",
             Self::SettingsLaunchAtLogin => "settings.launch_at_login",
+            Self::SettingsTitle => "settings.title",
             Self::TrayStatus => "tray.status",
             Self::TrayToggle => "tray.toggle",
             Self::UnitBytesPerSecond => "unit.bytes_per_second",

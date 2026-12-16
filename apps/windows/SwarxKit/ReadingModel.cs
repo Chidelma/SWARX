@@ -20,10 +20,13 @@ public sealed class ReadingModel(Func<MeterPresentation> read)
     protected override void Record(MeterPresentation presentation)
     {
         history.Push(presentation.HistoryFraction);
-        GraphPoints = history.AreaPoints(1, 1);
+        GraphPoints = FirstPoints(presentation, history.AreaPoints(1, 1));
         Jumped = jumps.Observe(presentation.Fraction);
         RecordSecond(presentation.SecondFraction);
     }
+
+    private static IReadOnlyList<GraphCoordinate> FirstPoints(MeterPresentation presentation, IReadOnlyList<GraphCoordinate> history) =>
+        presentation.Forecast?.Points ?? history;
 
     private void RecordSecond(double? fraction)
     {

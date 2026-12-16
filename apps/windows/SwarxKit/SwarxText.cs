@@ -67,6 +67,12 @@ public static class SwarxText
 
     public static string ShowOrHideDetails => Text(nameof(ShowOrHideDetails));
 
+    public static string Now => Text(nameof(Now));
+
+    public static string EmptyAt(string time) => string.Format(CultureInfo.CurrentCulture, Text(nameof(EmptyAt)), time);
+
+    public static string FullAt(string time) => string.Format(CultureInfo.CurrentCulture, Text(nameof(FullAt)), time);
+
     public static string CoreCount(string count) => string.Format(CultureInfo.CurrentCulture, Text(nameof(CoreCount)), count);
 
     public static string MeterUse(string title) => string.Format(CultureInfo.CurrentCulture, Text(nameof(MeterUse)), title);

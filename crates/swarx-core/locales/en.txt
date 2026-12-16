@@ -43,6 +43,7 @@ number.decimal_separator = .
 reading.unavailable = unavailable
 settings.flash_tray = Flash the tray icon on big jumps
 settings.launch_at_login = Launch at login
+settings.title = Settings
 tray.status = CPU {cpu}, GPU {gpu}, Memory {memory}, Network {network}, Disk {disk}, Battery {battery}
 tray.toggle = Show or Hide Details
 unit.bytes_per_second = B/s

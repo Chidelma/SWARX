@@ -43,6 +43,7 @@ number.decimal_separator = ,
 reading.unavailable = indisponible
 settings.flash_tray = Faire clignoter l'icône lors des fortes hausses
 settings.launch_at_login = Ouvrir à la connexion
+settings.title = Paramètres
 tray.status = CPU {cpu}, GPU {gpu}, Mémoire {memory}, Réseau {network}, Disque {disk}, Batterie {battery}
 tray.toggle = Afficher ou masquer les détails
 unit.bytes_per_second = o/s

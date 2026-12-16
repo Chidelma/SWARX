@@ -25,11 +25,24 @@
                     Style="{StaticResource SubtitleTextBlockStyle}"
                     Text="{x:Bind Model.Presentation.HeadlineText, Mode=OneWay}" />
             </Grid>
-            <Border
-                x:Name="GraphHost"
-                Height="36"
-                Background="{ThemeResource SubtleFillColorSecondaryBrush}"
-                CornerRadius="6" />
+            <StackPanel Spacing="2">
+                <Border
+                    x:Name="GraphHost"
+                    Height="36"
+                    Background="{ThemeResource SubtleFillColorSecondaryBrush}"
+                    CornerRadius="6" />
+                <Grid Visibility="{x:Bind Model.Presentation.ShowsForecast, Mode=OneWay}">
+                    <TextBlock
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{x:Bind NowText}" />
+                    <TextBlock
+                        HorizontalAlignment="Right"
+                        Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                        Style="{StaticResource CaptionTextBlockStyle}"
+                        Text="{x:Bind Model.Presentation.ForecastEnd, Mode=OneWay}" />
+                </Grid>
+            </StackPanel>
             <Border x:Name="CoresHost" Visibility="{x:Bind Model.Presentation.ShowsCores, Mode=OneWay}" />
             <Grid ColumnSpacing="12" RowSpacing="4" Visibility="{x:Bind Model.Presentation.ShowsDetails, Mode=OneWay}">
                 <Grid.ColumnDefinitions>

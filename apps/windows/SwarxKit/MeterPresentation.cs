@@ -30,6 +30,12 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
 
     public double? SecondFraction { get; init; }
 
+    public ChargeForecast? Forecast { get; init; }
+
+    public string ForecastEnd { get; init; } = string.Empty;
+
+    public bool ShowsForecast => Forecast is not null;
+
     public double HistoryFraction => FirstFraction ?? Fraction;
 
     public bool ShowsSeries => SecondFraction is not null;
@@ -55,7 +61,7 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
         new(load.PercentText, load.ReadText, load.WriteText, load.Fraction, string.Empty) { ThirdDetail = load.FreeText, Level = LevelScale.Of(load.Fraction), FirstFraction = load.ReadFraction, SecondFraction = load.WriteFraction, BarDetail = load.RatesText };
 
     public static MeterPresentation FromBattery(BatteryLoad load) =>
-        new(load.PercentText, load.StateText, load.TimeText, load.Fraction, string.Empty);
+        new(load.PercentText, load.StateText, load.TimeText, load.Fraction, string.Empty) { Forecast = load.Forecast, ForecastEnd = ForecastLabel.EndText(load.Forecast, DateTime.Now) };
 
     public static MeterPresentation FromGpu(GpuLoad load) =>
         new(load.PercentText, load.MemoryText, load.PeakText, load.Fraction, string.Empty) { Level = LevelScale.Of(load.Fraction), BarDetail = load.InUseText };
@@ -75,5 +81,7 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
         && BarDetail == other.BarDetail
         && FirstFraction == other.FirstFraction
         && SecondFraction == other.SecondFraction
+        && ShowsForecast == other.ShowsForecast
+        && ForecastEnd == other.ForecastEnd
         && CoreFractions.SequenceEqual(other.CoreFractions);
 }

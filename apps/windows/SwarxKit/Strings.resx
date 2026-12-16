@@ -72,6 +72,15 @@
   <data name="TimeRemaining" xml:space="preserve">
     <value>Time remaining</value>
   </data>
+  <data name="Now" xml:space="preserve">
+    <value>Now</value>
+  </data>
+  <data name="EmptyAt" xml:space="preserve">
+    <value>Empty at {0}</value>
+  </data>
+  <data name="FullAt" xml:space="preserve">
+    <value>Full at {0}</value>
+  </data>
   <data name="ProcessorCores" xml:space="preserve">
     <value>Processor cores</value>
   </data>

@@ -23,6 +23,8 @@ public sealed partial class MeterSection : UserControl
 
     public string BarName => SwarxText.MeterUse(Title);
 
+    public string NowText => SwarxText.Now;
+
     public string FirstName { get; }
 
     public string SecondName { get; }

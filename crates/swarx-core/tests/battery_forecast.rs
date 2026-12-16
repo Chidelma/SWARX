@@ -42,3 +42,15 @@ fn has_no_forecast_when_full_or_not_charging() {
     assert_eq!(forecast(1.0, BatteryState::Full, Some(10)), None);
     assert_eq!(forecast(0.8, BatteryState::NotCharging, Some(10)), None);
 }
+
+#[test]
+fn names_the_clock_time_it_runs_out() {
+    let forecast = forecast(0.5, BatteryState::Discharging, Some(60)).expect("a forecast");
+    assert_eq!(forecast.end_text("14:30"), "Empty at 14:30");
+}
+
+#[test]
+fn names_the_clock_time_it_is_full() {
+    let forecast = forecast(0.5, BatteryState::Charging, Some(60)).expect("a forecast");
+    assert_eq!(forecast.end_text("09:05"), "Full at 09:05");
+}

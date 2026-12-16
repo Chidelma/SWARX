@@ -81,7 +81,7 @@ public sealed class TaskbarStripTextTests
         new("Memory", "Used", "Pressure", new ReadingModel(() => MeterPresentation.FromMemory(new MemoryLoad("65%", "10.4 GB", "5.6 GB", "16 GB", "Normal", 0.65)))) { Icon = MeterIcon.Memory };
 
     private static MeterDefinition Battery() =>
-        new("Battery", "State", "Time", new ReadingModel(() => MeterPresentation.FromBattery(new BatteryLoad("80%", "Charging", "1:00", 0.8)))) { ShowsOnBar = false };
+        new("Battery", "State", "Time", new ReadingModel(() => MeterPresentation.FromBattery(new BatteryLoad("80%", "Charging", "1:00", 0.8, null)))) { ShowsOnBar = false };
 
     private static MeterDefinition Network() =>
         new("Network", "Download", "Upload", new ReadingModel(() => MeterPresentation.FromNetwork(new NetworkLoad("↓0.25 ↑0.03 MB/s", "0.25 MB/s", "0.03 MB/s", "", "Ethernet", 0.1, 0.1, 0.01)))) { Icon = MeterIcon.Network };

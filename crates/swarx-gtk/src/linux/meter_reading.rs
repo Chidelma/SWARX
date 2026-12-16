@@ -1,5 +1,6 @@
 use swarx_core::{
-    BatterySummary, CpuSummary, DiskSummary, GpuSummary, LoadLevel, MemorySummary, NetworkSummary,
+    BatteryForecast, BatterySummary, CpuSummary, DiskSummary, GpuSummary, LoadLevel, MemorySummary,
+    NetworkSummary,
 };
 
 use crate::linux::RateNumber;
@@ -37,6 +38,10 @@ pub trait MeterReading {
 
     fn shows_rates(&self) -> bool {
         false
+    }
+
+    fn forecast(&self) -> Option<BatteryForecast> {
+        None
     }
 }
 
@@ -167,6 +172,10 @@ impl MeterReading for BatterySummary {
 
     fn detail_values(&self) -> Vec<&str> {
         vec![self.state_text(), self.time_text()]
+    }
+
+    fn forecast(&self) -> Option<BatteryForecast> {
+        self.forecast()
     }
 }
 

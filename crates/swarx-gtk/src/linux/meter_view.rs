@@ -5,9 +5,11 @@ use std::rc::Rc;
 use gtk::accessible::Property;
 use gtk::prelude::*;
 use gtk::{AccessibleRole, Align, DrawingArea, Grid, Label, Orientation, cairo};
-use swarx_core::{FractionHistory, GraphPoint, LoadLevel, PercentList, TextKey, UiText};
+use swarx_core::{
+    BatteryForecast, FractionHistory, GraphPoint, LoadLevel, PercentList, TextKey, UiText,
+};
 
-use crate::linux::{CardStyle, MeterReading, ReadingState};
+use crate::linux::{CardStyle, ForecastRow, MeterReading, ReadingState};
 
 #[derive(Clone, Debug)]
 pub struct MeterView {
@@ -16,6 +18,8 @@ pub struct MeterView {
     graph: DrawingArea,
     history: Rc<RefCell<FractionHistory>>,
     second_history: Rc<RefCell<FractionHistory>>,
+    forecast: Rc<Cell<Option<BatteryForecast>>>,
+    forecast_row: ForecastRow,
     shows_series: Rc<Cell<bool>>,
     level: Rc<Cell<LoadLevel>>,
     cores: DrawingArea,
@@ -80,6 +84,7 @@ impl MeterView {
     fn show_reading<T: MeterReading>(&self, reading: &T) {
         self.history.borrow_mut().push(reading.history_fraction());
         self.record_second(reading.second_fraction());
+        self.show_forecast(reading.forecast());
         self.show_level(reading.level());
         self.graph.set_visible(true);
         self.graph.queue_draw();
@@ -90,6 +95,7 @@ impl MeterView {
 
     fn show_message(&self, message: &str) {
         self.cores.set_visible(false);
+        self.show_forecast(None);
         self.show_level(LoadLevel::Normal);
         self.show_details(&vec![Self::EMPTY_VALUE; self.details.len()]);
         self.message.set_label(message);
@@ -113,6 +119,8 @@ impl MeterView {
                 .build(),
             history: Rc::new(RefCell::new(FractionHistory::new())),
             second_history: Rc::new(RefCell::new(FractionHistory::new())),
+            forecast: Rc::new(Cell::new(None)),
+            forecast_row: ForecastRow::new(),
             shows_series: Rc::new(Cell::new(false)),
             level: Rc::new(Cell::new(LoadLevel::Normal)),
             cores: DrawingArea::builder()
@@ -135,6 +143,7 @@ impl MeterView {
         self.root.add_css_class(CardStyle::CARD);
         self.root.append(&self.title_row(title));
         self.root.append(&self.graph);
+        self.root.append(self.forecast_row.widget());
         self.root.append(&self.cores);
         self.root.append(&self.details_grid(detail_names));
         self.root.append(&self.message);
@@ -213,11 +222,30 @@ impl MeterView {
         let second_history = Rc::clone(&self.second_history);
         let level = Rc::clone(&self.level);
         let shows_series = Rc::clone(&self.shows_series);
+        let forecast = Rc::clone(&self.forecast);
         self.graph.set_draw_func(move |_, context, width, height| {
             let color = Self::first_color(level.get(), shows_series.get());
-            let histories = (&*history.borrow(), &*second_history.borrow());
-            Self::draw_graph(histories, color, context, (width, height));
+            let size = (f64::from(width), f64::from(height));
+            let first = Self::first_points(forecast.get(), &history.borrow(), size);
+            let second = second_history.borrow().area_points(size.0, size.1);
+            Self::draw_graph((&first, &second), color, context, size);
         });
+    }
+
+    fn first_points(
+        forecast: Option<BatteryForecast>,
+        history: &FractionHistory,
+        size: (f64, f64),
+    ) -> Vec<GraphPoint> {
+        match forecast {
+            Some(forecast) => forecast.area_points(size.0, size.1),
+            None => history.area_points(size.0, size.1),
+        }
+    }
+
+    fn show_forecast(&self, forecast: Option<BatteryForecast>) {
+        self.forecast.set(forecast);
+        self.forecast_row.show(forecast);
     }
 
     fn record_second(&self, fraction: Option<f64>) {
@@ -260,17 +288,15 @@ impl MeterView {
     }
 
     fn draw_graph(
-        histories: (&FractionHistory, &FractionHistory),
+        areas: (&[GraphPoint], &[GraphPoint]),
         color: (f64, f64, f64, f64),
         context: &cairo::Context,
-        size: (i32, i32),
+        size: (f64, f64),
     ) {
-        let (width, height) = (f64::from(size.0), f64::from(size.1));
-        Self::trace_track(context, width, height);
+        Self::trace_track(context, size.0, size.1);
         Self::clip(context);
-        Self::draw_area(context, &histories.0.area_points(width, height), color);
-        let second = histories.1.area_points(width, height);
-        Self::draw_area(context, &second, Self::UPLOAD_COLOR);
+        Self::draw_area(context, areas.0, color);
+        Self::draw_area(context, areas.1, Self::UPLOAD_COLOR);
     }
 
     fn draw_area(context: &cairo::Context, points: &[GraphPoint], color: (f64, f64, f64, f64)) {
