@@ -16,3 +16,22 @@ fn an_empty_disk_report_shows_zero() {
     let summary = DiskSummary::from_reading(&DiskSpace::new(0, 0), DiskRates::default());
     assert_eq!(summary.percent_text(), "0%");
 }
+
+#[test]
+fn graphs_read_and_write_against_the_busiest_moment() {
+    let space = DiskSpace::new(100, 40);
+    let rates = DiskRates::new(3072.0, 1024.0).with_peak(4096.0);
+    let summary = DiskSummary::from_reading(&space, rates);
+    assert_eq!(summary.read_text(), "3.0 KB/s");
+    assert_eq!(summary.write_text(), "1.0 KB/s");
+    assert!((summary.read_fraction() - 0.75).abs() < f64::EPSILON);
+    assert!((summary.write_fraction() - 0.25).abs() < f64::EPSILON);
+}
+
+#[test]
+fn shows_flat_graphs_before_any_disk_activity() {
+    let space = DiskSpace::new(100, 40);
+    let summary = DiskSummary::from_reading(&space, DiskRates::default());
+    assert!(summary.read_fraction().abs() < f64::EPSILON);
+    assert!(summary.write_fraction().abs() < f64::EPSILON);
+}

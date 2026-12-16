@@ -15,8 +15,10 @@ public final class StatsText {
     public static var pressure: String { text("Pressure") }
     public static var download: String { text("Download") }
     public static var upload: String { text("Upload") }
+    public static var interface: String { text("Interface") }
+    public static var read: String { text("Read") }
+    public static var write: String { text("Write") }
     public static var free: String { text("Free") }
-    public static var readWrite: String { text("Read / write") }
     public static var state: String { text("State") }
     public static var timeRemaining: String { text("Time remaining") }
     public static var devices: String { text("Devices") }

@@ -96,7 +96,7 @@ public sealed partial class OverviewWindow : Window
 
     private MeterSection PlacedSection(MeterDefinition meter, int index)
     {
-        var section = new MeterSection(meter.Title, meter.FirstDetailName, meter.SecondDetailName, meter.Model);
+        var section = new MeterSection(meter.Title, [meter.FirstDetailName, meter.SecondDetailName, meter.ThirdDetailName], meter.Model);
         AddRowFor(index);
         Grid.SetRow(section, index / ColumnCount);
         Grid.SetColumn(section, index % ColumnCount);

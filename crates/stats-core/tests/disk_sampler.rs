@@ -11,7 +11,7 @@ fn divides_the_new_bytes_by_the_time_between_readings() {
         DiskCounters::new(3000, 4000),
         start + Duration::from_secs(2),
     );
-    assert_eq!(rates, DiskRates::new(1000.0, 2000.0));
+    assert_eq!(rates, DiskRates::new(1000.0, 2000.0).with_peak(2000.0));
 }
 
 #[test]
@@ -20,7 +20,7 @@ fn measures_from_the_latest_reading() {
     let mut sampler = DiskSampler::new(DiskCounters::new(0, 0), start);
     sampler.next(DiskCounters::new(500, 500), start + Duration::from_secs(1));
     let rates = sampler.next(DiskCounters::new(600, 500), start + Duration::from_secs(2));
-    assert_eq!(rates, DiskRates::new(100.0, 0.0));
+    assert_eq!(rates, DiskRates::new(100.0, 0.0).with_peak(500.0));
 }
 
 #[test]

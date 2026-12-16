@@ -17,7 +17,7 @@ fn measures_activity_since_the_first_reading() {
         .expect("the reading should succeed");
     assert_eq!(
         summary,
-        DiskSummary::from_reading(&space, DiskRates::new(2048.0, 1024.0))
+        DiskSummary::from_reading(&space, DiskRates::new(2048.0, 1024.0).with_peak(2048.0))
     );
 }
 

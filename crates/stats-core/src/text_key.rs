@@ -13,6 +13,8 @@ pub enum TextKey {
     DetailCpuUser,
     DetailDiskActivity,
     DetailDiskFree,
+    DetailDiskRead,
+    DetailDiskWrite,
     DetailGpuMemory,
     DetailGpuPeak,
     DetailMemoryPressure,
@@ -56,7 +58,7 @@ pub enum TextKey {
 }
 
 impl TextKey {
-    pub const ALL: [Self; 53] = [
+    pub const ALL: [Self; 55] = [
         Self::AppQuit,
         Self::BatteryCharging,
         Self::BatteryDischarging,
@@ -70,6 +72,8 @@ impl TextKey {
         Self::DetailCpuUser,
         Self::DetailDiskActivity,
         Self::DetailDiskFree,
+        Self::DetailDiskRead,
+        Self::DetailDiskWrite,
         Self::DetailGpuMemory,
         Self::DetailGpuPeak,
         Self::DetailMemoryPressure,
@@ -128,6 +132,8 @@ impl TextKey {
             Self::DetailCpuUser => "detail.cpu.user",
             Self::DetailDiskActivity => "detail.disk.activity",
             Self::DetailDiskFree => "detail.disk.free",
+            Self::DetailDiskRead => "detail.disk.read",
+            Self::DetailDiskWrite => "detail.disk.write",
             Self::DetailGpuMemory => "detail.gpu.memory",
             Self::DetailGpuPeak => "detail.gpu.peak",
             Self::DetailMemoryPressure => "detail.memory.pressure",

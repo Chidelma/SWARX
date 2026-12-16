@@ -54,8 +54,8 @@ public partial class App : Application
             new(StatsText.Cpu, StatsText.User, StatsText.System, new ReadingModel(() => MeterPresentation.FromCpu(cpuMonitor.ReadLoad()))),
             new(StatsText.Gpu, StatsText.MemoryInUse, StatsText.HighestThisSession, new ReadingModel(() => MeterPresentation.FromGpu(gpuMonitor.ReadLoad()))),
             new(StatsText.Memory, StatsText.Used, StatsText.Pressure, new ReadingModel(() => MeterPresentation.FromMemory(memoryMonitor.ReadLoad()))),
-            new(StatsText.Network, StatsText.Download, StatsText.Upload, new ReadingModel(() => MeterPresentation.FromNetwork(networkMonitor.ReadLoad()))),
-            new(StatsText.Disk, StatsText.Free, StatsText.ReadWrite, new ReadingModel(() => MeterPresentation.FromDisk(diskMonitor.ReadLoad()))),
+            new(StatsText.Network, StatsText.Download, StatsText.Upload, new ReadingModel(() => MeterPresentation.FromNetwork(networkMonitor.ReadLoad()))) { ThirdDetailName = StatsText.Interface },
+            new(StatsText.Disk, StatsText.Read, StatsText.Write, new ReadingModel(() => MeterPresentation.FromDisk(diskMonitor.ReadLoad()))) { ThirdDetailName = StatsText.Free },
             .. BatteryMeters(batteryMonitor, HasBattery(batteryMonitor)),
         ]);
     }

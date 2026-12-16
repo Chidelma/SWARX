@@ -39,17 +39,20 @@
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto" />
                     <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
                 </Grid.RowDefinitions>
                 <StackPanel Orientation="Horizontal" Spacing="6">
-                    <Ellipse Width="7" Height="7" VerticalAlignment="Center" Fill="{x:Bind DownloadBrush}" Visibility="{x:Bind Model.Presentation.ShowsSeries, Mode=OneWay}" />
+                    <Ellipse Width="7" Height="7" VerticalAlignment="Center" Fill="{x:Bind FirstSeriesBrush}" Visibility="{x:Bind Model.Presentation.ShowsSeries, Mode=OneWay}" />
                     <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind FirstName}" />
                 </StackPanel>
                 <TextBlock Grid.Column="1" Style="{StaticResource CaptionTextBlockStyle}" HorizontalAlignment="Right" Text="{x:Bind Model.Presentation.FirstDetail, Mode=OneWay}" />
                 <StackPanel Grid.Row="1" Orientation="Horizontal" Spacing="6">
-                    <Ellipse Width="7" Height="7" VerticalAlignment="Center" Fill="{x:Bind UploadBrush}" Visibility="{x:Bind Model.Presentation.ShowsSeries, Mode=OneWay}" />
+                    <Ellipse Width="7" Height="7" VerticalAlignment="Center" Fill="{x:Bind SecondSeriesBrush}" Visibility="{x:Bind Model.Presentation.ShowsSeries, Mode=OneWay}" />
                     <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind SecondName}" />
                 </StackPanel>
                 <TextBlock Grid.Row="1" Grid.Column="1" Style="{StaticResource CaptionTextBlockStyle}" HorizontalAlignment="Right" Text="{x:Bind Model.Presentation.SecondDetail, Mode=OneWay}" />
+                <TextBlock Grid.Row="2" Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind ThirdName}" Visibility="{x:Bind ShowsThirdRow}" />
+                <TextBlock Grid.Row="2" Grid.Column="1" Style="{StaticResource CaptionTextBlockStyle}" HorizontalAlignment="Right" Text="{x:Bind Model.Presentation.ThirdDetail, Mode=OneWay}" Visibility="{x:Bind ShowsThirdRow}" />
             </Grid>
             <TextBlock
                 Foreground="{ThemeResource TextFillColorSecondaryBrush}"

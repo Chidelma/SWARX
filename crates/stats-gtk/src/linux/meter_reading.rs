@@ -7,7 +7,7 @@ pub trait MeterReading {
 
     fn fraction(&self) -> f64;
 
-    fn detail_values(&self) -> [&str; 2];
+    fn detail_values(&self) -> Vec<&str>;
 
     fn level(&self) -> LoadLevel {
         LoadLevel::Normal
@@ -39,8 +39,8 @@ impl MeterReading for CpuSummary {
         self.fraction()
     }
 
-    fn detail_values(&self) -> [&str; 2] {
-        [self.user_text(), self.system_text()]
+    fn detail_values(&self) -> Vec<&str> {
+        vec![self.user_text(), self.system_text()]
     }
 
     fn bar_fractions(&self) -> &[f64] {
@@ -61,8 +61,8 @@ impl MeterReading for MemorySummary {
         self.fraction()
     }
 
-    fn detail_values(&self) -> [&str; 2] {
-        [self.used_text(), self.pressure_text()]
+    fn detail_values(&self) -> Vec<&str> {
+        vec![self.used_text(), self.pressure_text()]
     }
 }
 
@@ -75,8 +75,12 @@ impl MeterReading for NetworkSummary {
         self.fraction()
     }
 
-    fn detail_values(&self) -> [&str; 2] {
-        [self.download_text(), self.upload_text()]
+    fn detail_values(&self) -> Vec<&str> {
+        vec![
+            self.download_text(),
+            self.upload_text(),
+            self.interface_text(),
+        ]
     }
 
     fn history_fraction(&self) -> f64 {
@@ -93,6 +97,14 @@ impl MeterReading for DiskSummary {
         LoadLevel::for_fraction(self.fraction())
     }
 
+    fn history_fraction(&self) -> f64 {
+        self.read_fraction()
+    }
+
+    fn second_fraction(&self) -> Option<f64> {
+        Some(self.write_fraction())
+    }
+
     fn headline_text(&self) -> &str {
         self.percent_text()
     }
@@ -101,8 +113,8 @@ impl MeterReading for DiskSummary {
         self.fraction()
     }
 
-    fn detail_values(&self) -> [&str; 2] {
-        [self.free_text(), self.activity_text()]
+    fn detail_values(&self) -> Vec<&str> {
+        vec![self.read_text(), self.write_text(), self.free_text()]
     }
 }
 
@@ -115,8 +127,8 @@ impl MeterReading for BatterySummary {
         self.fraction()
     }
 
-    fn detail_values(&self) -> [&str; 2] {
-        [self.state_text(), self.time_text()]
+    fn detail_values(&self) -> Vec<&str> {
+        vec![self.state_text(), self.time_text()]
     }
 }
 
@@ -133,7 +145,7 @@ impl MeterReading for GpuSummary {
         self.fraction()
     }
 
-    fn detail_values(&self) -> [&str; 2] {
-        [self.memory_text(), self.peak_text()]
+    fn detail_values(&self) -> Vec<&str> {
+        vec![self.memory_text(), self.peak_text()]
     }
 }

@@ -9,7 +9,7 @@ struct HistoryGraphView: View {
     let points: [GraphCoordinate]
     let color: Color
     var secondPoints: [GraphCoordinate] = []
-    var secondColor = SeriesColor.upload
+    var secondColor = SeriesColor.second
 
     var body: some View {
         ZStack {

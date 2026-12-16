@@ -120,14 +120,18 @@ struct ReadingModelTests {
         #expect(load.headlineText == "50%")
     }
 
-    @Test func listsDiskDetailsAsFreeSpaceThenActivity() {
-        let load = DiskLoad(percentText: "75%", freeText: "1 GB", activityText: "0 B/s / 2.0 KB/s", fraction: 0.75)
-        #expect(load.detailValues == ["1 GB", "0 B/s / 2.0 KB/s"])
+    @Test func listsDiskDetailsAsReadThenWriteThenFree() {
+        let load = DiskLoad(
+            percentText: "75%", freeText: "1 GB", activityText: "0 B/s / 2.0 KB/s", readText: "0 B/s",
+            writeText: "2.0 KB/s", fraction: 0.75, readFraction: 0, writeFraction: 1)
+        #expect(load.detailValues == ["0 B/s", "2.0 KB/s", "1 GB"])
+        #expect(load.historyFraction == 0)
+        #expect(load.secondHistoryFraction == 1)
         #expect(load.headlineText == "75%")
     }
 
     @Test func listsNetworkDetailsAsDownloadThenUpload() {
-        #expect(Self.network.detailValues == ["2.00 MB/s", "0.50 MB/s"])
+        #expect(Self.network.detailValues == ["2.00 MB/s", "0.50 MB/s", "en0"])
         #expect(Self.network.headlineText == "in out")
     }
 

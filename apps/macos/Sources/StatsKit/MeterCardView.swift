@@ -51,14 +51,14 @@ public struct MeterCardView<Value: MeterReading>: View {
     }
 
     private var graphColor: Color {
-        model.secondGraphPoints.isEmpty ? tint ?? .accentColor : SeriesColor.download
+        model.secondGraphPoints.isEmpty ? tint ?? .accentColor : SeriesColor.first
     }
 
     private func rowName(_ name: String, index: Int, showsDot: Bool) -> some View {
         HStack(spacing: Self.detailSpacing) {
-            if showsDot {
+            if showsDot, let color = SeriesColor.row(index) {
                 Circle()
-                    .fill(SeriesColor.rows[index])
+                    .fill(color)
                     .frame(width: Self.dotSize, height: Self.dotSize)
             }
             Text(name)

@@ -17,7 +17,7 @@ public sealed class HistoryGraph : UserControl
     private const double FillOpacity = 0.45;
     private readonly ReadingModel model;
     private readonly Polygon area = new() { Opacity = FillOpacity };
-    private readonly Polygon secondArea = new() { Opacity = FillOpacity, Fill = SeriesBrushes.Upload };
+    private readonly Polygon secondArea = new() { Opacity = FillOpacity, Fill = SeriesBrushes.Second };
 
     public HistoryGraph(ReadingModel model)
     {
@@ -35,7 +35,7 @@ public sealed class HistoryGraph : UserControl
         secondArea.Points = ScreenPoints(model.SecondGraphPoints);
     }
 
-    private Brush FirstBrush() => model.Presentation.ShowsSeries ? SeriesBrushes.Download : LevelBrushes.Graph(model.Presentation.Level);
+    private Brush FirstBrush() => model.Presentation.ShowsSeries ? SeriesBrushes.First : LevelBrushes.Graph(model.Presentation.Level);
 
     private PointCollection ScreenPoints(IEnumerable<GraphCoordinate> coordinates)
     {

@@ -49,7 +49,7 @@ fn network_details_are_download_then_upload() {
             .with_interface(Some("eth0"));
     assert_eq!(
         MeterReading::detail_values(&summary),
-        ["2.00 MB/s", "0.50 MB/s"]
+        ["2.00 MB/s", "0.50 MB/s", "eth0"]
     );
     assert!((MeterReading::history_fraction(&summary) - 0.8).abs() < f64::EPSILON);
     assert!(MeterReading::second_fraction(&summary).is_some());
@@ -60,15 +60,17 @@ fn network_details_are_download_then_upload() {
 }
 
 #[test]
-fn disk_details_are_free_space_then_activity() {
+fn disk_details_are_read_then_write_then_free_space() {
     let summary = DiskSummary::from_reading(
         &DiskSpace::new(4_294_967_296, 1_073_741_824),
-        DiskRates::new(0.0, 2048.0),
+        DiskRates::new(0.0, 2048.0).with_peak(2048.0),
     );
     assert_eq!(
         MeterReading::detail_values(&summary),
-        ["1 GB", "0 B/s / 2.0 KB/s"]
+        ["0 B/s", "2.0 KB/s", "1 GB"]
     );
+    assert!(MeterReading::history_fraction(&summary).abs() < f64::EPSILON);
+    assert_eq!(MeterReading::second_fraction(&summary), Some(1.0));
     assert_eq!(ReadingState::Loaded(summary).headline_text(), "75%");
 }
 

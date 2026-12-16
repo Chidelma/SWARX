@@ -20,7 +20,7 @@ pub struct MeterView {
     level: Rc<Cell<LoadLevel>>,
     cores: DrawingArea,
     core_fractions: Rc<RefCell<Vec<f64>>>,
-    details: [Label; 2],
+    details: Vec<Label>,
     dots: [Label; 2],
     message: Label,
 }
@@ -47,8 +47,8 @@ impl MeterView {
     const CORES_LABEL: TextKey = TextKey::CpuCoresLabel;
 
     #[must_use]
-    pub fn new(title: &str, detail_names: [&str; 2]) -> Self {
-        let view = Self::create();
+    pub fn new(title: &str, detail_names: &[&str]) -> Self {
+        let view = Self::create(detail_names.len());
         view.assemble(title, detail_names);
         view.label_for_screen_readers(title);
         view.connect_graph();
@@ -84,22 +84,25 @@ impl MeterView {
         self.graph.set_visible(true);
         self.graph.queue_draw();
         self.show_cores(reading.bar_fractions());
-        let [first, second] = reading.detail_values();
-        self.details[0].set_label(first);
-        self.details[1].set_label(second);
+        self.show_details(&reading.detail_values());
         self.message.set_visible(false);
     }
 
     fn show_message(&self, message: &str) {
         self.cores.set_visible(false);
         self.show_level(LoadLevel::Normal);
-        self.details[0].set_label(Self::EMPTY_VALUE);
-        self.details[1].set_label(Self::EMPTY_VALUE);
+        self.show_details(&vec![Self::EMPTY_VALUE; self.details.len()]);
         self.message.set_label(message);
         self.message.set_visible(!message.is_empty());
     }
 
-    fn create() -> Self {
+    fn show_details(&self, values: &[&str]) {
+        for (label, value) in self.details.iter().zip(values) {
+            label.set_label(value);
+        }
+    }
+
+    fn create(detail_count: usize) -> Self {
         Self {
             root: gtk::Box::new(Orientation::Vertical, Self::SPACING),
             headline: Self::headline_label(),
@@ -119,7 +122,7 @@ impl MeterView {
                 .accessible_role(AccessibleRole::Img)
                 .build(),
             core_fractions: Rc::new(RefCell::new(Vec::new())),
-            details: [Self::value_label(), Self::value_label()],
+            details: (0..detail_count).map(|_| Self::value_label()).collect(),
             dots: [
                 Self::dot_label(CardStyle::DOWNLOAD),
                 Self::dot_label(CardStyle::UPLOAD),
@@ -128,7 +131,7 @@ impl MeterView {
         }
     }
 
-    fn assemble(&self, title: &str, detail_names: [&str; 2]) {
+    fn assemble(&self, title: &str, detail_names: &[&str]) {
         self.root.add_css_class(CardStyle::CARD);
         self.root.append(&self.title_row(title));
         self.root.append(&self.graph);
@@ -327,7 +330,7 @@ impl MeterView {
         row
     }
 
-    fn details_grid(&self, detail_names: [&str; 2]) -> Grid {
+    fn details_grid(&self, detail_names: &[&str]) -> Grid {
         let grid = Grid::builder()
             .row_spacing(Self::DETAIL_SPACING)
             .column_spacing(Self::COLUMN_SPACING)
@@ -335,8 +338,9 @@ impl MeterView {
         grid.add_css_class(CardStyle::DETAIL);
         grid.attach(&self.dots[0], 0, 0, 1, 1);
         grid.attach(&self.dots[1], 0, 1, 1, 1);
-        Self::add_row(&grid, 0, detail_names[0], &self.details[0]);
-        Self::add_row(&grid, 1, detail_names[1], &self.details[1]);
+        for (row, (name, value)) in (0..).zip(detail_names.iter().zip(&self.details)) {
+            Self::add_row(&grid, row, name, value);
+        }
         grid
     }
 

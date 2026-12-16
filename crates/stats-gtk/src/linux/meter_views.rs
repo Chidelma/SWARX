@@ -16,18 +16,24 @@ pub struct MeterViews {
 
 impl MeterViews {
     const CPU_TITLE: TextKey = TextKey::MeterCpu;
-    const CPU_DETAILS: [TextKey; 2] = [TextKey::DetailCpuUser, TextKey::DetailCpuSystem];
+    const CPU_DETAILS: &'static [TextKey] = &[TextKey::DetailCpuUser, TextKey::DetailCpuSystem];
     const GPU_TITLE: TextKey = TextKey::MeterGpu;
-    const GPU_DETAILS: [TextKey; 2] = [TextKey::DetailGpuMemory, TextKey::DetailGpuPeak];
+    const GPU_DETAILS: &'static [TextKey] = &[TextKey::DetailGpuMemory, TextKey::DetailGpuPeak];
     const MEMORY_TITLE: TextKey = TextKey::MeterMemory;
-    const MEMORY_DETAILS: [TextKey; 2] = [TextKey::DetailMemoryUsed, TextKey::DetailMemoryPressure];
+    const MEMORY_DETAILS: &'static [TextKey] =
+        &[TextKey::DetailMemoryUsed, TextKey::DetailMemoryPressure];
     const NETWORK_TITLE: TextKey = TextKey::MeterNetwork;
-    const NETWORK_DETAILS: [TextKey; 2] =
-        [TextKey::DetailNetworkDownload, TextKey::DetailNetworkUpload];
+    const NETWORK_DETAILS: &'static [TextKey] =
+        &[TextKey::DetailNetworkDownload, TextKey::DetailNetworkUpload];
     const DISK_TITLE: TextKey = TextKey::MeterDisk;
-    const DISK_DETAILS: [TextKey; 2] = [TextKey::DetailDiskFree, TextKey::DetailDiskActivity];
+    const DISK_DETAILS: &'static [TextKey] = &[
+        TextKey::DetailDiskRead,
+        TextKey::DetailDiskWrite,
+        TextKey::DetailDiskFree,
+    ];
     const BATTERY_TITLE: TextKey = TextKey::MeterBattery;
-    const BATTERY_DETAILS: [TextKey; 2] = [TextKey::DetailBatteryState, TextKey::DetailBatteryTime];
+    const BATTERY_DETAILS: &'static [TextKey] =
+        &[TextKey::DetailBatteryState, TextKey::DetailBatteryTime];
 
     #[must_use]
     pub fn new() -> Self {
@@ -76,8 +82,9 @@ impl MeterViews {
             .set_visible(matches!(battery, ReadingState::Loaded(_)));
     }
 
-    fn meter(title: TextKey, details: [TextKey; 2]) -> MeterView {
-        MeterView::new(UiText::get(title), details.map(UiText::get))
+    fn meter(title: TextKey, details: &[TextKey]) -> MeterView {
+        let names: Vec<&str> = details.iter().copied().map(UiText::get).collect();
+        MeterView::new(UiText::get(title), &names)
     }
 }
 

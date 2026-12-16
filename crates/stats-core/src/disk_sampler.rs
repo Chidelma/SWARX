@@ -8,6 +8,7 @@ use crate::{DiskRates, RateCalculator};
 pub struct DiskSampler {
     previous: DiskCounters,
     previous_time: Instant,
+    peak_bytes_per_second: f64,
 }
 
 impl DiskSampler {
@@ -16,6 +17,7 @@ impl DiskSampler {
         Self {
             previous: first,
             previous_time: time,
+            peak_bytes_per_second: 0.0,
         }
     }
 
@@ -31,8 +33,12 @@ impl DiskSampler {
                 seconds,
             ),
         );
+        self.peak_bytes_per_second = self
+            .peak_bytes_per_second
+            .max(rates.read_bytes_per_second())
+            .max(rates.write_bytes_per_second());
         self.previous = current;
         self.previous_time = time;
-        rates
+        rates.with_peak(self.peak_bytes_per_second)
     }
 }

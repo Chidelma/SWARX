@@ -57,8 +57,14 @@
   <data name="Free" xml:space="preserve">
     <value>Free</value>
   </data>
-  <data name="ReadWrite" xml:space="preserve">
-    <value>Read / write</value>
+  <data name="Read" xml:space="preserve">
+    <value>Read</value>
+  </data>
+  <data name="Write" xml:space="preserve">
+    <value>Write</value>
+  </data>
+  <data name="Interface" xml:space="preserve">
+    <value>Interface</value>
   </data>
   <data name="State" xml:space="preserve">
     <value>State</value>

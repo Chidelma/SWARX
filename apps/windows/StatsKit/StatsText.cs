@@ -39,7 +39,11 @@ public static class StatsText
 
     public static string Free => Text(nameof(Free));
 
-    public static string ReadWrite => Text(nameof(ReadWrite));
+    public static string Read => Text(nameof(Read));
+
+    public static string Write => Text(nameof(Write));
+
+    public static string Interface => Text(nameof(Interface));
 
     public static string State => Text(nameof(State));
 

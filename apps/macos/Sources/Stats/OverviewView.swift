@@ -27,12 +27,12 @@ struct OverviewView: View {
                         detailNames: [StatsText.used, StatsText.pressure], model: meters.memory)
                     MeterCardView(
                         title: StatsText.network, symbol: MeterSymbol.network,
-                        detailNames: [StatsText.download, StatsText.upload], model: meters.network)
+                        detailNames: [StatsText.download, StatsText.upload, StatsText.interface], model: meters.network)
                 }
                 GridRow {
                     MeterCardView(
                         title: StatsText.disk, symbol: MeterSymbol.disk,
-                        detailNames: [StatsText.free, StatsText.readWrite], model: meters.disk)
+                        detailNames: [StatsText.read, StatsText.write, StatsText.free], model: meters.disk)
                     batteryCard
                 }
             }

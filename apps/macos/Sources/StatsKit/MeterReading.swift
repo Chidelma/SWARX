@@ -62,7 +62,7 @@ extension MemoryLoad: MeterReading {
 
 extension NetworkLoad: MeterReading {
     public var detailValues: [String] {
-        [downloadText, uploadText]
+        [downloadText, uploadText, interfaceText]
     }
 
     public var historyFraction: Double {
@@ -80,7 +80,15 @@ extension DiskLoad: MeterReading {
     }
 
     public var detailValues: [String] {
-        [freeText, activityText]
+        [readText, writeText, freeText]
+    }
+
+    public var historyFraction: Double {
+        readFraction
+    }
+
+    public var secondHistoryFraction: Double? {
+        writeFraction
     }
 
     public var level: MeterLevel {

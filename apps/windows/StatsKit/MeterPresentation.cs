@@ -16,6 +16,8 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
 
     public MeterLevel Level { get; init; } = MeterLevel.Normal;
 
+    public string ThirdDetail { get; init; } = string.Empty;
+
     public double? FirstFraction { get; init; }
 
     public double? SecondFraction { get; init; }
@@ -39,10 +41,10 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
         new(load.PercentText, load.UsedText, load.PressureText, load.Fraction, string.Empty) { Level = LevelScale.Of(load.Fraction) };
 
     public static MeterPresentation FromNetwork(NetworkLoad load) =>
-        new(load.HeadlineText, load.DownloadText, load.UploadText, load.Fraction, string.Empty) { FirstFraction = load.DownloadFraction, SecondFraction = load.UploadFraction };
+        new(load.HeadlineText, load.DownloadText, load.UploadText, load.Fraction, string.Empty) { ThirdDetail = load.InterfaceText, FirstFraction = load.DownloadFraction, SecondFraction = load.UploadFraction };
 
     public static MeterPresentation FromDisk(DiskLoad load) =>
-        new(load.PercentText, load.FreeText, load.ActivityText, load.Fraction, string.Empty) { Level = LevelScale.Of(load.Fraction) };
+        new(load.PercentText, load.ReadText, load.WriteText, load.Fraction, string.Empty) { ThirdDetail = load.FreeText, Level = LevelScale.Of(load.Fraction), FirstFraction = load.ReadFraction, SecondFraction = load.WriteFraction };
 
     public static MeterPresentation FromBattery(BatteryLoad load) =>
         new(load.PercentText, load.StateText, load.TimeText, load.Fraction, string.Empty);
@@ -60,6 +62,7 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
     private bool SameValues(MeterPresentation other) =>
         (HeadlineText, FirstDetail, SecondDetail, Fraction, Message) == (other.HeadlineText, other.FirstDetail, other.SecondDetail, other.Fraction, other.Message)
         && Level == other.Level
+        && ThirdDetail == other.ThirdDetail
         && FirstFraction == other.FirstFraction
         && SecondFraction == other.SecondFraction
         && CoreFractions.SequenceEqual(other.CoreFractions);

@@ -51,7 +51,7 @@ public sealed class MeterPresentationTests
     [TestMethod]
     public void TheToolTipWaitsBeforeTheFirstReading()
     {
-        var meters = new MeterList([new("Disk", "Free", "Read / write", new ReadingModel(() => MeterPresentation.Waiting))]);
+        var meters = new MeterList([new("Disk", "Read", "Write", new ReadingModel(() => MeterPresentation.Waiting))]);
         Assert.AreEqual("Stats - Disk --", meters.ToolTip);
     }
 
@@ -70,17 +70,17 @@ public sealed class MeterPresentationTests
     }
 
     [TestMethod]
-    public void DiskDetailsAreFreeSpaceThenActivity()
+    public void DiskDetailsAreReadThenWriteThenFree()
     {
-        var presentation = MeterPresentation.FromDisk(new DiskLoad("75%", "1 GB", "0 B/s / 2.0 KB/s", 0.75));
-        Assert.AreEqual(new MeterPresentation("75%", "1 GB", "0 B/s / 2.0 KB/s", 0.75, string.Empty) { Level = MeterLevel.High }, presentation);
+        var presentation = MeterPresentation.FromDisk(new DiskLoad("75%", "1 GB", "0 B/s / 2.0 KB/s", "0 B/s", "2.0 KB/s", 0.75, 0, 1));
+        Assert.AreEqual(new MeterPresentation("75%", "0 B/s", "2.0 KB/s", 0.75, string.Empty) { ThirdDetail = "1 GB", Level = MeterLevel.High, FirstFraction = 0, SecondFraction = 1 }, presentation);
     }
 
     [TestMethod]
     public void NetworkDetailsAreDownloadThenUpload()
     {
         var presentation = MeterPresentation.FromNetwork(new NetworkLoad("in out", "2.00 MB/s", "0.50 MB/s", "2.00 MB/s / 0.50 MB/s", "Ethernet", 0.5, 0.4, 0.1));
-        Assert.AreEqual(new MeterPresentation("in out", "2.00 MB/s", "0.50 MB/s", 0.5, string.Empty) { FirstFraction = 0.4, SecondFraction = 0.1 }, presentation);
+        Assert.AreEqual(new MeterPresentation("in out", "2.00 MB/s", "0.50 MB/s", 0.5, string.Empty) { ThirdDetail = "Ethernet", FirstFraction = 0.4, SecondFraction = 0.1 }, presentation);
         Assert.IsTrue(presentation.ShowsSeries);
         Assert.AreEqual(0.4, presentation.HistoryFraction);
     }
@@ -103,7 +103,7 @@ public sealed class MeterPresentationTests
 
     [TestMethod]
     public void ANearlyFullDiskIsCritical() =>
-        Assert.AreEqual(MeterLevel.Critical, MeterPresentation.FromDisk(new DiskLoad("95%", "5 GB", "0 B/s", 0.95)).Level);
+        Assert.AreEqual(MeterLevel.Critical, MeterPresentation.FromDisk(new DiskLoad("95%", "5 GB", "0 B/s", "0 B/s", "0 B/s", 0.95, 0, 0)).Level);
 
     [TestMethod]
     public void AFullBatteryStaysNormal() =>

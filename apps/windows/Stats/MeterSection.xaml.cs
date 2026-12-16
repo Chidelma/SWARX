@@ -7,11 +7,12 @@ namespace Stats;
 
 public sealed partial class MeterSection : UserControl
 {
-    public MeterSection(string title, string firstName, string secondName, ReadingModel model)
+    public MeterSection(string title, string[] detailNames, ReadingModel model)
     {
         Title = title;
-        FirstName = firstName;
-        SecondName = secondName;
+        FirstName = detailNames[0];
+        SecondName = detailNames[1];
+        ThirdName = detailNames[2];
         Model = model;
         InitializeComponent();
         GraphHost.Child = new HistoryGraph(model);
@@ -26,11 +27,15 @@ public sealed partial class MeterSection : UserControl
 
     public string SecondName { get; }
 
+    public string ThirdName { get; }
+
+    public bool ShowsThirdRow => ThirdName.Length > 0;
+
     public ReadingModel Model { get; }
 
     public Brush ValueBrush(MeterLevel level) => LevelBrushes.Text(level);
 
-    public Brush DownloadBrush => SeriesBrushes.Download;
+    public Brush FirstSeriesBrush => SeriesBrushes.First;
 
-    public Brush UploadBrush => SeriesBrushes.Upload;
+    public Brush SecondSeriesBrush => SeriesBrushes.Second;
 }

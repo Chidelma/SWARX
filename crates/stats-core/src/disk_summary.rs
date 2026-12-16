@@ -7,7 +7,11 @@ pub struct DiskSummary {
     percent_text: String,
     free_text: String,
     activity_text: String,
+    read_text: String,
+    write_text: String,
     fraction: f64,
+    read_fraction: f64,
+    write_fraction: f64,
 }
 
 impl DiskSummary {
@@ -22,8 +26,36 @@ impl DiskSummary {
                 RateFormatter::rate(rates.read_bytes_per_second()),
                 RateFormatter::rate(rates.write_bytes_per_second())
             ),
+            read_text: RateFormatter::rate(rates.read_bytes_per_second()),
+            write_text: RateFormatter::rate(rates.write_bytes_per_second()),
             fraction,
+            read_fraction: Self::share(rates.read_bytes_per_second(), &rates),
+            write_fraction: Self::share(rates.write_bytes_per_second(), &rates),
         }
+    }
+
+    fn share(bytes_per_second: f64, rates: &DiskRates) -> f64 {
+        PercentFormatter::clamp(bytes_per_second / rates.peak_bytes_per_second())
+    }
+
+    #[must_use]
+    pub fn read_text(&self) -> &str {
+        &self.read_text
+    }
+
+    #[must_use]
+    pub fn write_text(&self) -> &str {
+        &self.write_text
+    }
+
+    #[must_use]
+    pub const fn read_fraction(&self) -> f64 {
+        self.read_fraction
+    }
+
+    #[must_use]
+    pub const fn write_fraction(&self) -> f64 {
+        self.write_fraction
     }
 
     #[must_use]
