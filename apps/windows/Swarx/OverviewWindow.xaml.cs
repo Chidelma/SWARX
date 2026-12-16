@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml.Controls;
 using Swarx.Kit;
 using Swarx.Utils;
 using Windows.Graphics;
+using WinRT.Interop;
 
 namespace Swarx;
 
@@ -22,7 +23,7 @@ public sealed partial class OverviewWindow : Window
     private readonly Stopwatch sinceAutoHide = new();
     private OverlappedPresenter? presenter;
     private bool pinned;
-    private bool activeSinceShow;
+    private readonly FocusWatch focusWatch;
     private const string IconFile = @"Assets\swarx.ico";
 
     public OverviewWindow(OverviewPresentation presentation, MeterList meters, DeviceListModel devices, TraySetting traySetting)
@@ -34,7 +35,7 @@ public sealed partial class OverviewWindow : Window
         ConnectLaunchSwitch();
         ConnectTrayChoice(meters, traySetting);
         AppWindow.Closing += HideInsteadOfClosing;
-        Activated += HideWhenDeactivated;
+        focusWatch = new FocusWatch(WindowNative.GetWindowHandle(this), HideAfterLeaving);
         AppWindow.IsShownInSwitchers = false;
         AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, IconFile));
         ConfigurePresenter();
@@ -49,11 +50,11 @@ public sealed partial class OverviewWindow : Window
 
     public void ShowOverview()
     {
-        activeSinceShow = false;
         PlaceAboveTaskbar();
         AppWindow.Show();
         Activate();
         ForegroundWindow.Bring(this);
+        focusWatch.Start();
     }
 
     public void UseAsNormalWindow()
@@ -68,6 +69,7 @@ public sealed partial class OverviewWindow : Window
     {
         if (AppWindow.IsVisible)
         {
+            focusWatch.Stop();
             AppWindow.Hide();
             return;
         }
@@ -92,19 +94,9 @@ public sealed partial class OverviewWindow : Window
 
     private static Visibility VisibleWhen(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
 
-    private void HideWhenDeactivated(object sender, WindowActivatedEventArgs args)
-    {
-        if (args.WindowActivationState != WindowActivationState.Deactivated)
-        {
-            activeSinceShow = true;
-            return;
-        }
-        HideAfterLeaving();
-    }
-
     private void HideAfterLeaving()
     {
-        if (pinned || !activeSinceShow)
+        if (pinned)
         {
             return;
         }
