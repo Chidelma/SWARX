@@ -50,7 +50,7 @@ Each layer depends only on the layers below it.
     c. Packaging: `scripts/package-macos.sh` builds a Release `Stats.app` (with the widget) and zips it, `scripts/package-linux.sh` builds a `.deb` (binary and desktop file, needs GTK 4.10 or newer), and `scripts/package-windows.ps1` publishes the self-contained Windows App SDK build for ARM64 and zips it. Output goes to `dist/`. The Mac build is signed ad hoc until a Developer ID certificate is added. (Done.)
     d. Text tables. All text the user sees lives in one table per platform, in English for now:
        1. The Rust text (shared messages, units and the whole Linux app) is in `crates/stats-core/locales/en.txt`, one `key = text` line per entry. `TextKey` names every key, and `UiText` picks the table for the system language (through `sys-locale`), falling back to English for any missing entry. (Done.)
-       2. The macOS app and widget: a String Catalog.
+       2. The macOS app and widget: `apps/macos/Sources/StatsKit/Localizable.xcstrings`, a String Catalog keyed by the English text. `StatsText` looks each text up in the StatsKit bundle, and a test checks that every key is in the built table. (Done.)
        3. The Windows app: a resource file.
     e. Signing and notarization (waits for the owner's Developer ID certificate).
 

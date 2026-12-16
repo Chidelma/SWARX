@@ -1,4 +1,5 @@
 import StatsBridge
+import StatsKit
 import SwiftUI
 
 struct HostDetailsView: View {
@@ -9,8 +10,8 @@ struct HostDetailsView: View {
         VStack(alignment: .leading, spacing: Self.spacing) {
             Text(overview.model)
                 .font(.headline)
-            LabeledContent("Processor cores", value: overview.processorCountText)
-            LabeledContent("Memory", value: overview.memoryText)
+            LabeledContent(StatsText.processorCores, value: overview.processorCountText)
+            LabeledContent(StatsText.memory, value: overview.memoryText)
         }
     }
 }

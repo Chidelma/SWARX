@@ -37,11 +37,11 @@ final class StatusItemController: NSObject {
         self.settings = settings
         super.init()
         configurePopover(state: state)
-        configure(cpuItem, symbol: Self.cpuSymbol, name: "CPU")
-        configure(gpuItem, symbol: Self.gpuSymbol, name: "GPU")
-        configure(memoryItem, symbol: Self.memorySymbol, name: "Memory")
-        configure(networkItem, symbol: Self.networkSymbol, name: "Network")
-        configure(diskItem, symbol: Self.diskSymbol, name: "Disk")
+        configure(cpuItem, symbol: Self.cpuSymbol, id: "CPU", title: StatsText.cpu)
+        configure(gpuItem, symbol: Self.gpuSymbol, id: "GPU", title: StatsText.gpu)
+        configure(memoryItem, symbol: Self.memorySymbol, id: "Memory", title: StatsText.memory)
+        configure(networkItem, symbol: Self.networkSymbol, id: "Network", title: StatsText.network)
+        configure(diskItem, symbol: Self.diskSymbol, id: "Disk", title: StatsText.disk)
         configureBattery()
         showReadings()
         startRefreshing()
@@ -52,9 +52,9 @@ final class StatusItemController: NSObject {
         popover.contentViewController = NSHostingController(rootView: OverviewView(state: state, meters: meters))
     }
 
-    private func configure(_ item: NSStatusItem, symbol: String, name: String) {
-        item.autosaveName = "Stats \(name)"
-        item.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: name)
+    private func configure(_ item: NSStatusItem, symbol: String, id: String, title: String) {
+        item.autosaveName = "Stats \(id)"
+        item.button?.image = NSImage(systemSymbolName: symbol, accessibilityDescription: title)
         item.button?.imagePosition = .imageLeading
         item.button?.font = NSFont.monospacedDigitSystemFont(ofSize: NSFont.systemFontSize, weight: .regular)
         item.button?.target = self
@@ -73,11 +73,11 @@ final class StatusItemController: NSObject {
     }
 
     private func showReadings() {
-        show(meters.cpu.menuBarText, in: cpuItem, name: "CPU")
-        show(meters.gpu.menuBarText, in: gpuItem, name: "GPU")
-        show(meters.memory.menuBarText, in: memoryItem, name: "Memory")
-        show(meters.network.menuBarText, in: networkItem, name: "Network")
-        show(meters.disk.menuBarText, in: diskItem, name: "Disk")
+        show(meters.cpu.menuBarText, in: cpuItem, title: StatsText.cpu)
+        show(meters.gpu.menuBarText, in: gpuItem, title: StatsText.gpu)
+        show(meters.memory.menuBarText, in: memoryItem, title: StatsText.memory)
+        show(meters.network.menuBarText, in: networkItem, title: StatsText.network)
+        show(meters.disk.menuBarText, in: diskItem, title: StatsText.disk)
         showBattery()
         applySettings()
         flashJumps()
@@ -119,17 +119,17 @@ final class StatusItemController: NSObject {
 
     private func configureBattery() {
         guard let batteryItem else { return }
-        configure(batteryItem, symbol: Self.batterySymbol, name: "Battery")
+        configure(batteryItem, symbol: Self.batterySymbol, id: "Battery", title: StatsText.battery)
     }
 
     private func showBattery() {
         guard let batteryItem else { return }
-        show(meters.battery.menuBarText, in: batteryItem, name: "Battery")
+        show(meters.battery.menuBarText, in: batteryItem, title: StatsText.battery)
     }
 
-    private func show(_ text: String, in item: NSStatusItem, name: String) {
+    private func show(_ text: String, in item: NSStatusItem, title: String) {
         item.button?.title = text
-        item.button?.setAccessibilityValue("\(name) \(text)")
+        item.button?.setAccessibilityValue("\(title) \(text)")
     }
 
     @objc private func togglePopover(_ sender: NSStatusBarButton) {

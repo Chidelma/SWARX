@@ -12,7 +12,7 @@ struct DeviceListSectionView: View {
                 Text(model.menuBarText)
                     .monospacedDigit()
             } label: {
-                Text("Devices")
+                Text(StatsText.devices)
                     .font(.headline)
             }
             rows

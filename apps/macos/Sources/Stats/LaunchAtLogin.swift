@@ -1,10 +1,11 @@
 import Observation
 import ServiceManagement
+import StatsKit
 
 @MainActor
 @Observable
 final class LaunchAtLogin {
-    private static let approvalText = "Allow Stats in System Settings, General, Login Items."
+    private static var approvalText: String { StatsText.loginApproval }
     private(set) var isEnabled = LaunchAtLogin.currentStatus() == .enabled
     private(set) var message: String?
 

@@ -1,0 +1,42 @@
+import Foundation
+
+public final class StatsText {
+    public static var cpu: String { text("CPU") }
+    public static var gpu: String { text("GPU") }
+    public static var memory: String { text("Memory") }
+    public static var network: String { text("Network") }
+    public static var disk: String { text("Disk") }
+    public static var battery: String { text("Battery") }
+    public static var user: String { text("User") }
+    public static var system: String { text("System") }
+    public static var memoryInUse: String { text("Memory in use") }
+    public static var highestThisSession: String { text("Highest this session") }
+    public static var used: String { text("Used") }
+    public static var pressure: String { text("Pressure") }
+    public static var interface: String { text("Interface") }
+    public static var downloadUpload: String { text("Download / upload") }
+    public static var free: String { text("Free") }
+    public static var readWrite: String { text("Read / write") }
+    public static var state: String { text("State") }
+    public static var timeRemaining: String { text("Time remaining") }
+    public static var devices: String { text("Devices") }
+    public static var processorCores: String { text("Processor cores") }
+    public static var usePerCore: String { text("Use per core") }
+    public static var settings: String { text("Settings…") }
+    public static var quitStats: String { text("Quit Stats") }
+    public static var launchAtLogin: String { text("Launch at login") }
+    public static var menuBar: String { text("Menu bar") }
+    public static var showIcons: String { text("Show icons") }
+    public static var flashOnJump: String { text("Flash CPU, GPU and Memory when they jump") }
+    public static var moveHint: String { text("Hold Command and drag an item in the menu bar to move it.") }
+    public static var loginApproval: String { text("Allow Stats in System Settings, General, Login Items.") }
+    public static var noReadingsYet: String { text("No readings yet") }
+    public static var widgetName: String { text("System Overview") }
+    public static var widgetSummary: String { text("CPU, memory, disk, battery and GPU use.") }
+    public static func meterUse(_ title: String) -> String { text("\(title) use") }
+    public static func updated(_ time: String) -> String { text("Updated \(time)") }
+
+    private static func text(_ key: String.LocalizationValue) -> String {
+        String(localized: key, bundle: Bundle(for: StatsText.self))
+    }
+}

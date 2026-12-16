@@ -10,16 +10,16 @@ struct SettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Launch at login", isOn: launchBinding)
+                Toggle(StatsText.launchAtLogin, isOn: launchBinding)
                 note(launchAtLogin.message)
             }
-            Section("Menu bar") {
-                Toggle("Show icons", isOn: iconsBinding)
-                Toggle("Flash CPU, GPU and Memory when they jump", isOn: flashBinding)
+            Section(StatsText.menuBar) {
+                Toggle(StatsText.showIcons, isOn: iconsBinding)
+                Toggle(StatsText.flashOnJump, isOn: flashBinding)
                 ForEach(MeterChoice.all, id: \.self) { meter in
                     Toggle(meter.title, isOn: shownBinding(meter))
                 }
-                Text("Hold Command and drag an item in the menu bar to move it.")
+                Text(StatsText.moveHint)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 note(settings.saveError)

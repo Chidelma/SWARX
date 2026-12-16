@@ -38,7 +38,7 @@ struct MeterSectionView<Value: MeterReading>: View {
     private func readingDetails(_ value: Value) -> some View {
         VStack(alignment: .leading, spacing: Self.spacing) {
             ProgressView(value: value.fraction)
-                .accessibilityLabel("\(title) use")
+                .accessibilityLabel(StatsText.meterUse(title))
                 .accessibilityValue(value.headlineText)
             HistoryGraphShape(points: model.graphPoints)
                 .fill(Color.accentColor.opacity(Self.graphOpacity))

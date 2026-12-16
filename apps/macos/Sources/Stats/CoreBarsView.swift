@@ -1,3 +1,4 @@
+import StatsKit
 import SwiftUI
 
 struct CoreBarsView: View {
@@ -15,7 +16,7 @@ struct CoreBarsView: View {
         }
         .frame(height: Self.height)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Use per core")
+        .accessibilityLabel(StatsText.usePerCore)
         .accessibilityValue(fractions.map { "\(Int(($0 * 100).rounded()))%" }.joined(separator: ", "))
     }
 

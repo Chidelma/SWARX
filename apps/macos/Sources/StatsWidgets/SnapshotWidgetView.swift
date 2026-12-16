@@ -11,7 +11,7 @@ struct SnapshotWidgetView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: Self.spacing) {
-            Text("Updated \(entry.date.formatted(date: .omitted, time: .shortened))")
+            Text(StatsText.updated(entry.date.formatted(date: .omitted, time: .shortened)))
                 .font(.caption2)
                 .foregroundStyle(.secondary)
             SnapshotView(snapshot: entry.snapshot.limited(to: rowCount), columns: columnCount)

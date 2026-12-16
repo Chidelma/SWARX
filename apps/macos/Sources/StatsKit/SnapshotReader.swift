@@ -14,11 +14,11 @@ public struct SnapshotReader {
         let battery = BatteryMonitor()
         let gpu = GpuMonitor()
         return SnapshotReader(sources: [
-            SnapshotSource(title: "CPU", read: { try cpu.readLoad() }),
-            SnapshotSource(title: "Memory", read: { try memory.readLoad() }),
-            SnapshotSource(title: "Disk", read: { try disk.readLoad() }),
-            SnapshotSource(title: "Battery", read: { try battery.readLoad() }),
-            SnapshotSource(title: "GPU", read: { try gpu.readLoad() }),
+            SnapshotSource(title: StatsText.cpu, read: { try cpu.readLoad() }),
+            SnapshotSource(title: StatsText.memory, read: { try memory.readLoad() }),
+            SnapshotSource(title: StatsText.disk, read: { try disk.readLoad() }),
+            SnapshotSource(title: StatsText.battery, read: { try battery.readLoad() }),
+            SnapshotSource(title: StatsText.gpu, read: { try gpu.readLoad() }),
         ])
     }
 

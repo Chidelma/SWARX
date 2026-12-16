@@ -8,17 +8,17 @@ extension MeterChoice {
     public var title: String {
         switch self {
         case .cpu:
-            "CPU"
+            StatsText.cpu
         case .gpu:
-            "GPU"
+            StatsText.gpu
         case .memory:
-            "Memory"
+            StatsText.memory
         case .network:
-            "Network"
+            StatsText.network
         case .disk:
-            "Disk"
+            StatsText.disk
         case .battery:
-            "Battery"
+            StatsText.battery
         }
     }
 }

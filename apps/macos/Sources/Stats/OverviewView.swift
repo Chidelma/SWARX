@@ -12,28 +12,36 @@ struct OverviewView: View {
         VStack(alignment: .leading, spacing: Self.spacing) {
             content
             Divider()
-            MeterSectionView(title: "CPU", detailNames: ["User", "System"], model: meters.cpu)
+            MeterSectionView(
+                title: StatsText.cpu, detailNames: [StatsText.user, StatsText.system], model: meters.cpu)
             Divider()
             MeterSectionView(
-                title: "GPU", detailNames: ["Memory in use", "Highest this session"], model: meters.gpu)
+                title: StatsText.gpu, detailNames: [StatsText.memoryInUse, StatsText.highestThisSession],
+                model: meters.gpu)
             Divider()
-            MeterSectionView(title: "Memory", detailNames: ["Used", "Pressure"], model: meters.memory)
+            MeterSectionView(
+                title: StatsText.memory, detailNames: [StatsText.used, StatsText.pressure], model: meters.memory)
             Divider()
-            MeterSectionView(title: "Network", detailNames: ["Interface", "Download / upload"], model: meters.network)
+            MeterSectionView(
+                title: StatsText.network, detailNames: [StatsText.interface, StatsText.downloadUpload],
+                model: meters.network)
             Divider()
-            MeterSectionView(title: "Disk", detailNames: ["Free", "Read / write"], model: meters.disk)
+            MeterSectionView(
+                title: StatsText.disk, detailNames: [StatsText.free, StatsText.readWrite], model: meters.disk)
             Divider()
-            MeterSectionView(title: "Battery", detailNames: ["State", "Time remaining"], model: meters.battery)
+            MeterSectionView(
+                title: StatsText.battery, detailNames: [StatsText.state, StatsText.timeRemaining],
+                model: meters.battery)
             Divider()
             DeviceListSectionView(model: meters.devices)
             Divider()
             HStack {
                 SettingsLink {
-                    Text("Settings…")
+                    Text(StatsText.settings)
                 }
                 .simultaneousGesture(TapGesture().onEnded { NSApplication.shared.activate() })
                 Spacer()
-                Button("Quit Stats") {
+                Button(StatsText.quitStats) {
                     NSApplication.shared.terminate(nil)
                 }
                 .keyboardShortcut("q")

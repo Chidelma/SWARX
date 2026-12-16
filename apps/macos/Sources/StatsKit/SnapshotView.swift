@@ -3,7 +3,7 @@ import SwiftUI
 public struct SnapshotView: View {
     private static var rowSpacing: CGFloat { 8 }
     private static var columnSpacing: CGFloat { 14 }
-    private static let emptyText = "No readings yet"
+    private static var emptyText: String { StatsText.noReadingsYet }
     private let snapshot: SystemSnapshot
     private let columns: Int
 

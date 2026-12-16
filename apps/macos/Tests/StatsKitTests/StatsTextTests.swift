@@ -1,0 +1,59 @@
+import Foundation
+import Testing
+
+@testable import StatsKit
+
+struct StatsTextTests {
+    private static let missing = "MISSING"
+
+    private static let keys = [
+        "CPU",
+        "GPU",
+        "Memory",
+        "Network",
+        "Disk",
+        "Battery",
+        "User",
+        "System",
+        "Memory in use",
+        "Highest this session",
+        "Used",
+        "Pressure",
+        "Interface",
+        "Download / upload",
+        "Free",
+        "Read / write",
+        "State",
+        "Time remaining",
+        "Devices",
+        "Processor cores",
+        "Use per core",
+        "Settings…",
+        "Quit Stats",
+        "Launch at login",
+        "Menu bar",
+        "Show icons",
+        "Flash CPU, GPU and Memory when they jump",
+        "Hold Command and drag an item in the menu bar to move it.",
+        "Allow Stats in System Settings, General, Login Items.",
+        "No readings yet",
+        "System Overview",
+        "CPU, memory, disk, battery and GPU use.",
+        "%@ use",
+        "Updated %@",
+    ]
+
+    @Test(arguments: keys)
+    func theCatalogHasTheKey(_ key: String) {
+        let bundle = Bundle(for: StatsText.self)
+        #expect(bundle.localizedString(forKey: key, value: Self.missing, table: nil) != Self.missing)
+    }
+
+    @Test func aFormatPutsTheValueIntoTheText() {
+        #expect(StatsText.meterUse("CPU") == "CPU use")
+    }
+
+    @Test func aPlainTextComesBackInEnglish() {
+        #expect(StatsText.launchAtLogin == "Launch at login")
+    }
+}
