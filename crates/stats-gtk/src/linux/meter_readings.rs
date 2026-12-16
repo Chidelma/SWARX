@@ -1,6 +1,6 @@
 use stats_core::{
     BatterySummary, CpuSummary, DeviceBatterySummary, DiskSummary, GpuSummary, MemorySummary,
-    NetworkSummary,
+    NetworkSummary, TextKey, UiText,
 };
 
 use crate::linux::ReadingState;
@@ -32,14 +32,16 @@ impl MeterReadings {
 
     #[must_use]
     pub fn status_text(&self) -> String {
-        format!(
-            "CPU {}, GPU {}, Memory {}, Network {}, Disk {}, Battery {}",
-            self.cpu.headline_text(),
-            self.gpu.headline_text(),
-            self.memory.headline_text(),
-            self.network.headline_text(),
-            self.disk.headline_text(),
-            self.battery.headline_text()
+        UiText::fill(
+            TextKey::TrayStatus,
+            &[
+                ("cpu", &self.cpu.headline_text()),
+                ("gpu", &self.gpu.headline_text()),
+                ("memory", &self.memory.headline_text()),
+                ("network", &self.network.headline_text()),
+                ("disk", &self.disk.headline_text()),
+                ("battery", &self.battery.headline_text()),
+            ],
         )
     }
 }

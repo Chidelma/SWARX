@@ -1,6 +1,6 @@
 use stats_probe::DeviceBattery;
 
-use crate::DeviceBatteryRow;
+use crate::{DeviceBatteryRow, TextKey, UiText};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct DeviceBatterySummary {
@@ -10,10 +10,6 @@ pub struct DeviceBatterySummary {
 }
 
 impl DeviceBatterySummary {
-    const NONE_TEXT: &'static str = "None";
-    const ONE_DEVICE_TEXT: &'static str = "1 device";
-    const EMPTY_MESSAGE: &'static str = "No connected device reports a battery";
-
     #[must_use]
     pub fn from_devices(devices: &[DeviceBattery]) -> Self {
         let mut rows: Vec<DeviceBatteryRow> =
@@ -43,15 +39,15 @@ impl DeviceBatterySummary {
 
     fn count_text(count: usize) -> String {
         match count {
-            0 => Self::NONE_TEXT.to_owned(),
-            1 => Self::ONE_DEVICE_TEXT.to_owned(),
-            _ => format!("{count} devices"),
+            0 => UiText::get(TextKey::DevicesNone).to_owned(),
+            1 => UiText::get(TextKey::DevicesOne).to_owned(),
+            _ => UiText::fill(TextKey::DevicesMany, &[("count", &count.to_string())]),
         }
     }
 
-    const fn message_for(count: usize) -> &'static str {
+    fn message_for(count: usize) -> &'static str {
         if count == 0 {
-            return Self::EMPTY_MESSAGE;
+            return UiText::get(TextKey::DevicesEmpty);
         }
         ""
     }

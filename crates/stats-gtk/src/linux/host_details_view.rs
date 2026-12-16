@@ -1,14 +1,14 @@
 use gtk::prelude::*;
 use gtk::{Align, Grid, Label, Orientation, glib};
-use stats_core::HostSummary;
+use stats_core::{HostSummary, TextKey, UiText};
 
 pub struct HostDetailsView;
 
 impl HostDetailsView {
     const SPACING: i32 = 8;
     const COLUMN_SPACING: i32 = 24;
-    const PROCESSOR_LABEL: &'static str = "Processor cores";
-    const MEMORY_LABEL: &'static str = "Memory";
+    const PROCESSOR_LABEL: TextKey = TextKey::HostProcessorCores;
+    const MEMORY_LABEL: TextKey = TextKey::MeterMemory;
     const NAME_STYLE: &'static str = "dim-label";
 
     #[must_use]
@@ -37,10 +37,15 @@ impl HostDetailsView {
         Self::add_row(
             &grid,
             0,
-            Self::PROCESSOR_LABEL,
+            UiText::get(Self::PROCESSOR_LABEL),
             summary.processor_count_text(),
         );
-        Self::add_row(&grid, 1, Self::MEMORY_LABEL, summary.memory_text());
+        Self::add_row(
+            &grid,
+            1,
+            UiText::get(Self::MEMORY_LABEL),
+            summary.memory_text(),
+        );
         grid
     }
 

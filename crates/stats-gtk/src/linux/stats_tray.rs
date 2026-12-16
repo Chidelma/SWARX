@@ -1,6 +1,7 @@
 use async_channel::Sender;
 use ksni::menu::StandardItem;
 use ksni::{Category, MenuItem, Status, ToolTip, Tray};
+use stats_core::{TextKey, UiText};
 
 use crate::linux::{MeterReadings, TrayEvent};
 
@@ -15,8 +16,8 @@ impl StatsTray {
     const ID: &'static str = "com.chidelma.Stats";
     const TITLE: &'static str = "Stats";
     const ICON_NAME: &'static str = "utilities-system-monitor";
-    const TOGGLE_LABEL: &'static str = "Show or Hide Details";
-    const QUIT_LABEL: &'static str = "Quit Stats";
+    const TOGGLE_LABEL: TextKey = TextKey::TrayToggle;
+    const QUIT_LABEL: TextKey = TextKey::AppQuit;
 
     #[must_use]
     pub fn new(sender: Sender<TrayEvent>) -> Self {
@@ -93,9 +94,9 @@ impl Tray for StatsTray {
 
     fn menu(&self) -> Vec<MenuItem<Self>> {
         vec![
-            Self::menu_item(Self::TOGGLE_LABEL, TrayEvent::ToggleOverview),
+            Self::menu_item(UiText::get(Self::TOGGLE_LABEL), TrayEvent::ToggleOverview),
             MenuItem::Separator,
-            Self::menu_item(Self::QUIT_LABEL, TrayEvent::Quit),
+            Self::menu_item(UiText::get(Self::QUIT_LABEL), TrayEvent::Quit),
         ]
     }
 }

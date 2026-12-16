@@ -1,3 +1,5 @@
+use stats_core::{TextKey, UiText};
+
 use crate::linux::{DeviceListView, MeterReadings, MeterView};
 
 #[derive(Clone, Debug)]
@@ -12,28 +14,31 @@ pub struct MeterViews {
 }
 
 impl MeterViews {
-    const CPU_TITLE: &'static str = "CPU";
-    const CPU_DETAILS: [&'static str; 2] = ["User", "System"];
-    const GPU_TITLE: &'static str = "GPU";
-    const GPU_DETAILS: [&'static str; 2] = ["Memory in use", "Highest this session"];
-    const MEMORY_TITLE: &'static str = "Memory";
-    const MEMORY_DETAILS: [&'static str; 2] = ["Used", "Pressure"];
-    const NETWORK_TITLE: &'static str = "Network";
-    const NETWORK_DETAILS: [&'static str; 2] = ["Interface", "Download / upload"];
-    const DISK_TITLE: &'static str = "Disk";
-    const DISK_DETAILS: [&'static str; 2] = ["Free", "Read / write"];
-    const BATTERY_TITLE: &'static str = "Battery";
-    const BATTERY_DETAILS: [&'static str; 2] = ["State", "Time remaining"];
+    const CPU_TITLE: TextKey = TextKey::MeterCpu;
+    const CPU_DETAILS: [TextKey; 2] = [TextKey::DetailCpuUser, TextKey::DetailCpuSystem];
+    const GPU_TITLE: TextKey = TextKey::MeterGpu;
+    const GPU_DETAILS: [TextKey; 2] = [TextKey::DetailGpuMemory, TextKey::DetailGpuPeak];
+    const MEMORY_TITLE: TextKey = TextKey::MeterMemory;
+    const MEMORY_DETAILS: [TextKey; 2] = [TextKey::DetailMemoryUsed, TextKey::DetailMemoryPressure];
+    const NETWORK_TITLE: TextKey = TextKey::MeterNetwork;
+    const NETWORK_DETAILS: [TextKey; 2] = [
+        TextKey::DetailNetworkInterface,
+        TextKey::DetailNetworkActivity,
+    ];
+    const DISK_TITLE: TextKey = TextKey::MeterDisk;
+    const DISK_DETAILS: [TextKey; 2] = [TextKey::DetailDiskFree, TextKey::DetailDiskActivity];
+    const BATTERY_TITLE: TextKey = TextKey::MeterBattery;
+    const BATTERY_DETAILS: [TextKey; 2] = [TextKey::DetailBatteryState, TextKey::DetailBatteryTime];
 
     #[must_use]
     pub fn new() -> Self {
         Self {
-            cpu: MeterView::new(Self::CPU_TITLE, Self::CPU_DETAILS),
-            gpu: MeterView::new(Self::GPU_TITLE, Self::GPU_DETAILS),
-            memory: MeterView::new(Self::MEMORY_TITLE, Self::MEMORY_DETAILS),
-            network: MeterView::new(Self::NETWORK_TITLE, Self::NETWORK_DETAILS),
-            disk: MeterView::new(Self::DISK_TITLE, Self::DISK_DETAILS),
-            battery: MeterView::new(Self::BATTERY_TITLE, Self::BATTERY_DETAILS),
+            cpu: Self::meter(Self::CPU_TITLE, Self::CPU_DETAILS),
+            gpu: Self::meter(Self::GPU_TITLE, Self::GPU_DETAILS),
+            memory: Self::meter(Self::MEMORY_TITLE, Self::MEMORY_DETAILS),
+            network: Self::meter(Self::NETWORK_TITLE, Self::NETWORK_DETAILS),
+            disk: Self::meter(Self::DISK_TITLE, Self::DISK_DETAILS),
+            battery: Self::meter(Self::BATTERY_TITLE, Self::BATTERY_DETAILS),
             devices: DeviceListView::new(),
         }
     }
@@ -63,6 +68,10 @@ impl MeterViews {
         self.disk.update(&readings.disk);
         self.battery.update(&readings.battery);
         self.devices.update(&readings.devices);
+    }
+
+    fn meter(title: TextKey, details: [TextKey; 2]) -> MeterView {
+        MeterView::new(UiText::get(title), details.map(UiText::get))
     }
 }
 

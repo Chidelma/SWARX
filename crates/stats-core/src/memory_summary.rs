@@ -1,6 +1,6 @@
 use stats_probe::{MemoryInfo, MemoryPressure};
 
-use crate::{ByteFormatter, PercentFormatter};
+use crate::{ByteFormatter, PercentFormatter, TextKey, UiText};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct MemorySummary {
@@ -15,9 +15,6 @@ pub struct MemorySummary {
 impl MemorySummary {
     const WARNING_AVAILABLE_FRACTION: f64 = 0.2;
     const CRITICAL_AVAILABLE_FRACTION: f64 = 0.1;
-    const NORMAL_TEXT: &'static str = "Normal";
-    const WARNING_TEXT: &'static str = "Warning";
-    const CRITICAL_TEXT: &'static str = "Critical";
 
     #[must_use]
     pub fn from_info(info: &MemoryInfo) -> Self {
@@ -34,7 +31,7 @@ impl MemorySummary {
             used_text: ByteFormatter::gigabytes(info.used_bytes()),
             available_text: ByteFormatter::gigabytes(info.available_bytes()),
             total_text: ByteFormatter::gigabytes(info.total_bytes()),
-            pressure_text: Self::pressure_text_for(level).to_owned(),
+            pressure_text: UiText::get(Self::pressure_key(level)).to_owned(),
             fraction,
         }
     }
@@ -79,11 +76,11 @@ impl MemorySummary {
         MemoryPressure::Normal
     }
 
-    const fn pressure_text_for(level: MemoryPressure) -> &'static str {
+    const fn pressure_key(level: MemoryPressure) -> TextKey {
         match level {
-            MemoryPressure::Normal => Self::NORMAL_TEXT,
-            MemoryPressure::Warning => Self::WARNING_TEXT,
-            MemoryPressure::Critical => Self::CRITICAL_TEXT,
+            MemoryPressure::Normal => TextKey::MemoryPressureNormal,
+            MemoryPressure::Warning => TextKey::MemoryPressureWarning,
+            MemoryPressure::Critical => TextKey::MemoryPressureCritical,
         }
     }
 

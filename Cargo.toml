@@ -22,6 +22,7 @@ ksni = { version = "0.3", default-features = false, features = ["async-io", "blo
 core-foundation-sys = "0.8"
 libc = "0.2"
 mach2 = "0.8"
+sys-locale = "0.3"
 thiserror = "2"
 uniffi = "=0.32.2"
 windows-sys = { version = "0.61", features = [

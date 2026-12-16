@@ -1,6 +1,6 @@
 use stats_probe::{BatteryInfo, BatteryState};
 
-use crate::{DurationFormatter, PercentFormatter};
+use crate::{DurationFormatter, PercentFormatter, TextKey, UiText};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct BatterySummary {
@@ -16,7 +16,7 @@ impl BatterySummary {
         let fraction = PercentFormatter::clamp(info.fraction());
         Self {
             percent_text: PercentFormatter::percent(fraction),
-            state_text: Self::describe_state(info.state()).to_owned(),
+            state_text: UiText::get(Self::state_key(info.state())).to_owned(),
             time_text: DurationFormatter::minutes(info.minutes_remaining()),
             fraction,
         }
@@ -42,12 +42,12 @@ impl BatterySummary {
         self.fraction
     }
 
-    const fn describe_state(state: BatteryState) -> &'static str {
+    const fn state_key(state: BatteryState) -> TextKey {
         match state {
-            BatteryState::Charging => "Charging",
-            BatteryState::Discharging => "On battery",
-            BatteryState::Full => "Fully charged",
-            BatteryState::NotCharging => "Plugged in, not charging",
+            BatteryState::Charging => TextKey::BatteryCharging,
+            BatteryState::Discharging => TextKey::BatteryDischarging,
+            BatteryState::Full => TextKey::BatteryFull,
+            BatteryState::NotCharging => TextKey::BatteryNotCharging,
         }
     }
 }

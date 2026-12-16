@@ -4,7 +4,7 @@ use std::rc::Rc;
 use gtk::accessible::Property;
 use gtk::prelude::*;
 use gtk::{AccessibleRole, Align, DrawingArea, Grid, Label, LevelBar, Orientation, cairo};
-use stats_core::{FractionHistory, GraphPoint, PercentList};
+use stats_core::{FractionHistory, GraphPoint, PercentList, TextKey, UiText};
 
 use crate::linux::{MeterReading, ReadingState};
 
@@ -33,7 +33,7 @@ impl MeterView {
     const BAR_COLOR: (f64, f64, f64, f64) = (0.21, 0.52, 0.89, 1.0);
     const TRACK_COLOR: (f64, f64, f64, f64) = (0.5, 0.5, 0.5, 0.15);
     const BAR_GAP: f64 = 2.0;
-    const CORES_LABEL: &'static str = "Use per core";
+    const CORES_LABEL: TextKey = TextKey::CpuCoresLabel;
 
     #[must_use]
     pub fn new(title: &str, detail_names: [&str; 2]) -> Self {
@@ -119,10 +119,12 @@ impl MeterView {
     }
 
     fn label_for_screen_readers(&self, title: &str) {
-        self.bar
-            .update_property(&[Property::Label(&format!("{title} use"))]);
+        self.bar.update_property(&[Property::Label(&UiText::fill(
+            TextKey::MeterUseLabel,
+            &[("title", title)],
+        ))]);
         self.cores
-            .update_property(&[Property::Label(Self::CORES_LABEL)]);
+            .update_property(&[Property::Label(UiText::get(Self::CORES_LABEL))]);
     }
 
     fn show_cores(&self, fractions: &[f64]) {

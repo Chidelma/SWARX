@@ -2,6 +2,7 @@ use gtk::prelude::*;
 use gtk::{
     Align, Button, Label, Orientation, PolicyType, ScrolledWindow, Separator, Switch, Widget,
 };
+use stats_core::{TextKey, UiText};
 
 use crate::linux::{
     AutostartEntry, FailureView, FlashSetting, HostDetailsView, MeterViews, OverviewState,
@@ -12,9 +13,9 @@ pub struct OverviewContent;
 impl OverviewContent {
     const SPACING: i32 = 12;
     const MARGIN: i32 = 18;
-    const QUIT_LABEL: &'static str = "Quit Stats";
-    const LAUNCH_LABEL: &'static str = "Launch at login";
-    const FLASH_LABEL: &'static str = "Flash the tray icon on big jumps";
+    const QUIT_LABEL: TextKey = TextKey::AppQuit;
+    const LAUNCH_LABEL: TextKey = TextKey::SettingsLaunchAtLogin;
+    const FLASH_LABEL: TextKey = TextKey::SettingsFlashTray;
     const MAX_METERS_HEIGHT: i32 = 600;
 
     #[must_use]
@@ -70,13 +71,13 @@ impl OverviewContent {
     }
 
     fn launch_row(entry: AutostartEntry) -> gtk::Box {
-        let (row, switch) = Self::switch_row(Self::LAUNCH_LABEL, entry.is_enabled());
+        let (row, switch) = Self::switch_row(UiText::get(Self::LAUNCH_LABEL), entry.is_enabled());
         switch.connect_active_notify(move |switch| Self::apply_launch(&entry, switch));
         row
     }
 
     fn flash_row(flash: FlashSetting) -> gtk::Box {
-        let (row, switch) = Self::switch_row(Self::FLASH_LABEL, flash.is_enabled());
+        let (row, switch) = Self::switch_row(UiText::get(Self::FLASH_LABEL), flash.is_enabled());
         switch.connect_active_notify(move |switch| flash.set_enabled(switch.is_active()));
         row
     }
@@ -107,7 +108,7 @@ impl OverviewContent {
 
     fn quit_button(application: &gtk::Application) -> Button {
         let button = Button::builder()
-            .label(Self::QUIT_LABEL)
+            .label(UiText::get(Self::QUIT_LABEL))
             .halign(Align::End)
             .build();
         let application = application.clone();

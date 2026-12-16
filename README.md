@@ -97,6 +97,10 @@ Each script writes its package to `dist/`:
 - Linux (Debian or Ubuntu with GTK 4.10 or newer): `scripts/package-linux.sh` makes `stats_<version>_<architecture>.deb`. Install it with `sudo apt install ./dist/stats_<version>_<architecture>.deb`.
 - Windows: `powershell -ExecutionPolicy Bypass -File scripts\package-windows.ps1` makes `Stats-<version>-windows-arm64.zip`, a self-contained build that needs no other install. Unzip it and run `Stats.exe`.
 
+## Add a language
+
+The Rust text table is `crates/stats-core/locales/en.txt`. To add a language, copy it to `<language>.txt` (for example `de.txt`) and translate the text after each `=`. Keep the key on the left and every `{name}` value as it is. The build finds the new file by itself, and any entry you leave out shows in English.
+
 ## Branches
 
 - `develop` holds finished work waiting for a release.

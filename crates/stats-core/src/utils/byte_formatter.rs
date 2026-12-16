@@ -1,16 +1,22 @@
+use crate::{TextKey, UiText};
+
 pub struct ByteFormatter;
 
 impl ByteFormatter {
     const BYTES_PER_GIGABYTE: u128 = 1_073_741_824;
     const TENTHS_PER_UNIT: u128 = 10;
-    const GIGABYTE_UNIT: &'static str = "GB";
+    const GIGABYTE_UNIT: TextKey = TextKey::UnitGigabytes;
     const BYTES_PER_MEGABYTE: u128 = 1_048_576;
-    const MEGABYTE_UNIT: &'static str = "MB";
+    const MEGABYTE_UNIT: TextKey = TextKey::UnitMegabytes;
 
     #[must_use]
     pub fn gigabytes(bytes: u64) -> String {
         let tenths = Self::gigabyte_tenths(bytes);
-        format!("{} {}", Self::tenths_text(tenths), Self::GIGABYTE_UNIT)
+        format!(
+            "{} {}",
+            Self::tenths_text(tenths),
+            UiText::get(Self::GIGABYTE_UNIT)
+        )
     }
 
     #[must_use]
@@ -21,7 +27,7 @@ impl ByteFormatter {
         format!(
             "{} {}",
             u128::from(bytes) / Self::BYTES_PER_MEGABYTE,
-            Self::MEGABYTE_UNIT
+            UiText::get(Self::MEGABYTE_UNIT)
         )
     }
 

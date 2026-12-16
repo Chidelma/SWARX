@@ -1,6 +1,6 @@
 use gtk::prelude::*;
 use gtk::{Align, Label, Orientation};
-use stats_core::{DeviceBatteryRow, DeviceBatterySummary};
+use stats_core::{DeviceBatteryRow, DeviceBatterySummary, TextKey, UiText};
 
 use crate::linux::ReadingState;
 
@@ -13,7 +13,7 @@ pub struct DeviceListView {
 }
 
 impl DeviceListView {
-    const TITLE: &'static str = "Devices";
+    const TITLE: TextKey = TextKey::DevicesTitle;
     const SPACING: i32 = 8;
     const NAME_STYLE: &'static str = "dim-label";
     const TITLE_STYLE: &'static str = "heading";
@@ -98,7 +98,7 @@ impl DeviceListView {
     fn assemble(&self) {
         let title_row = gtk::Box::new(Orientation::Horizontal, Self::SPACING);
         let title = Label::builder()
-            .label(Self::TITLE)
+            .label(UiText::get(Self::TITLE))
             .halign(Align::Start)
             .build();
         title.add_css_class(Self::TITLE_STYLE);

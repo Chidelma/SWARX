@@ -1,3 +1,5 @@
+use crate::{TextKey, UiText};
+
 pub struct DurationFormatter;
 
 impl DurationFormatter {
@@ -13,8 +15,14 @@ impl DurationFormatter {
         let hours = minutes / Self::MINUTES_PER_HOUR;
         let rest = minutes % Self::MINUTES_PER_HOUR;
         if hours == 0 {
-            return format!("{rest} min");
+            return UiText::fill(TextKey::DurationMinutes, &[("minutes", &rest.to_string())]);
         }
-        format!("{hours} h {rest} min")
+        UiText::fill(
+            TextKey::DurationHours,
+            &[
+                ("hours", &hours.to_string()),
+                ("minutes", &rest.to_string()),
+            ],
+        )
     }
 }

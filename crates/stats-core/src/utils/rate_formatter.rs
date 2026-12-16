@@ -1,7 +1,14 @@
+use crate::{TextKey, UiText};
+
 pub struct RateFormatter;
 
 impl RateFormatter {
-    const UNITS: [&'static str; 4] = ["B/s", "KB/s", "MB/s", "GB/s"];
+    const UNITS: [TextKey; 4] = [
+        TextKey::UnitBytesPerSecond,
+        TextKey::UnitKilobytesPerSecond,
+        TextKey::UnitMegabytesPerSecond,
+        TextKey::UnitGigabytesPerSecond,
+    ];
     const STEP: f64 = 1024.0;
     const DECIMAL_LIMIT: f64 = 10.0;
 
@@ -11,7 +18,7 @@ impl RateFormatter {
         format!(
             "{} {}",
             Self::number_text(value, unit_index),
-            Self::UNITS[unit_index]
+            UiText::get(Self::UNITS[unit_index])
         )
     }
 

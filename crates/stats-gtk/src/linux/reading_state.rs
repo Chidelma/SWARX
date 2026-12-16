@@ -1,3 +1,4 @@
+use stats_core::{TextKey, UiText};
 use stats_probe::ProbeError;
 
 use crate::linux::MeterReading;
@@ -11,7 +12,7 @@ pub enum ReadingState<T> {
 
 impl<T> ReadingState<T> {
     const WAITING_TEXT: &'static str = "--";
-    const FAILED_TEXT: &'static str = "unavailable";
+    const FAILED_TEXT: TextKey = TextKey::ReadingUnavailable;
 
     #[must_use]
     pub fn from_result(result: Result<T, ProbeError>) -> Self {
@@ -23,7 +24,7 @@ impl<T> ReadingState<T> {
         match self {
             Self::Waiting => Self::WAITING_TEXT.to_owned(),
             Self::Loaded(reading) => loaded_text(reading),
-            Self::Failed(_) => Self::FAILED_TEXT.to_owned(),
+            Self::Failed(_) => UiText::get(Self::FAILED_TEXT).to_owned(),
         }
     }
 
