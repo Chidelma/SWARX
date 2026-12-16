@@ -37,11 +37,13 @@ public partial class App : Application
         var traySetting = new TraySetting(new SettingsStore(SettingsPath()), meters);
         traySetting.Apply();
         window = new OverviewWindow(new OverviewLoader(service).Load(), meters, devices, traySetting);
-        Tray = StartTray(window, meters);
         Strip = new TaskbarStrip(window.Toggle);
-        Timer = new MeterRefreshTimer(() => Refresh(meters, devices, traySetting));
+        Tray = Strip.CanShow() ? null : StartTray(window, meters);
+        window.ShowTraySettings(Tray is not null);
+        var refresh = new BackgroundRefresh(meters, devices, () => ShowReadings(meters, traySetting));
+        Timer = new MeterRefreshTimer(refresh.Tick);
         Timer.Start();
-        ShowAtStart(window, Tray is null);
+        ShowAtStart(window, !Strip.CanShow() && Tray is null);
     }
 
     private static string SettingsPath() =>
@@ -88,17 +90,15 @@ public partial class App : Application
         }
     }
 
-    private void Refresh(MeterList meters, DeviceListModel devices, TraySetting traySetting)
+    private void ShowReadings(MeterList meters, TraySetting traySetting)
     {
-        meters.Refresh();
-        devices.Refresh();
         Tray?.ShowStatus(meters, traySetting.FlashOnJump);
         Strip?.Show(TaskbarStripText.For(meters, traySetting.IsShown));
     }
 
-    private static void ShowAtStart(OverviewWindow window, bool noTray)
+    private static void ShowAtStart(OverviewWindow window, bool unreachable)
     {
-        if (noTray || Environment.GetCommandLineArgs().Contains(ShowArgument))
+        if (unreachable || Environment.GetCommandLineArgs().Contains(ShowArgument))
         {
             window.ShowOverview();
         }

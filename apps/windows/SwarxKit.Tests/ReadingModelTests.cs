@@ -17,6 +17,31 @@ public sealed class ReadingModelTests
     }
 
     [TestMethod]
+    public void ReadingInTheBackgroundLeavesTheShownReadingAlone()
+    {
+        var model = new ReadingModel(() => Reading);
+        Assert.AreEqual(Reading, model.ReadNext());
+        Assert.AreEqual(MeterPresentation.Waiting, model.Presentation);
+    }
+
+    [TestMethod]
+    public void ShowsAReadingTakenEarlier()
+    {
+        var model = new ReadingModel(() => Reading);
+        model.Show(model.ReadNext());
+        Assert.AreEqual(Reading, model.Presentation);
+    }
+
+    [TestMethod]
+    public void AMeterListShowsEachReadingOnItsOwnMeter()
+    {
+        var other = new MeterPresentation("7%", "5%", "2%", 0.07, string.Empty);
+        var meters = new MeterList([new("CPU", "User", "System", new ReadingModel(() => Reading)), new("GPU", "Memory", "Peak", new ReadingModel(() => other))]);
+        meters.ShowAll(meters.ReadAll());
+        Assert.AreEqual(other, meters.Meters[1].Model.Presentation);
+    }
+
+    [TestMethod]
     public void ShowsTheLatestReading()
     {
         var model = new ReadingModel(() => Reading);

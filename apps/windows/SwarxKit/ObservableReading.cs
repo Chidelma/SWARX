@@ -11,10 +11,14 @@ public class ObservableReading<T>(Func<T> read, Func<string, T> failure, T waiti
 
     public T Presentation { get; private set; } = waiting;
 
-    public void Refresh()
+    public void Refresh() => Show(ReadNext());
+
+    public T ReadNext() => ReadPresentation();
+
+    public void Show(T presentation)
     {
-        Presentation = ReadPresentation();
-        Record(Presentation);
+        Presentation = presentation;
+        Record(presentation);
         Notify(nameof(Presentation));
     }
 

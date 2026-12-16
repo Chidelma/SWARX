@@ -22,6 +22,7 @@ public sealed partial class OverviewWindow : Window
     private readonly Stopwatch sinceAutoHide = new();
     private OverlappedPresenter? presenter;
     private bool pinned;
+    private bool activeSinceShow;
     private const string IconFile = @"Assets\swarx.ico";
 
     public OverviewWindow(OverviewPresentation presentation, MeterList meters, DeviceListModel devices, TraySetting traySetting)
@@ -48,6 +49,7 @@ public sealed partial class OverviewWindow : Window
 
     public void ShowOverview()
     {
+        activeSinceShow = false;
         PlaceAboveTaskbar();
         AppWindow.Show();
         Activate();
@@ -80,9 +82,28 @@ public sealed partial class OverviewWindow : Window
         ShowOverview();
     }
 
+    public void ShowTraySettings(bool shown)
+    {
+        var visibility = VisibleWhen(shown);
+        FlashSwitch.Visibility = visibility;
+        TrayChoice.Visibility = visibility;
+    }
+
+    private static Visibility VisibleWhen(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
+
     private void HideWhenDeactivated(object sender, WindowActivatedEventArgs args)
     {
-        if (pinned || args.WindowActivationState != WindowActivationState.Deactivated)
+        if (args.WindowActivationState != WindowActivationState.Deactivated)
+        {
+            activeSinceShow = true;
+            return;
+        }
+        HideAfterLeaving();
+    }
+
+    private void HideAfterLeaving()
+    {
+        if (pinned || !activeSinceShow)
         {
             return;
         }

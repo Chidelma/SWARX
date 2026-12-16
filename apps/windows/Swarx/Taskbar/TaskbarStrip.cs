@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using System.Runtime.InteropServices;
+using Microsoft.UI.Dispatching;
 using Swarx.Kit;
 
 namespace Swarx.Taskbar;
@@ -36,6 +37,7 @@ public sealed class TaskbarStrip
     private const uint DefaultCharacters = 1;
     private const int NormalWeight = 400;
     private readonly Action clicked;
+    private readonly DispatcherQueue queue = DispatcherQueue.GetForCurrentThread();
     private readonly WindowProcedure procedure;
     private readonly TaskbarButtons buttons = new();
     private readonly nint instance = TaskbarNative.GetModuleHandle(null);
@@ -53,6 +55,8 @@ public sealed class TaskbarStrip
         procedure = HandleMessage;
         RegisterWindowClass();
     }
+
+    public bool CanShow() => TaskbarNative.FindWindow(TaskbarClass, null) != 0;
 
     public void Show(IReadOnlyList<StripColumn> next)
     {
@@ -173,7 +177,7 @@ public sealed class TaskbarStrip
                 Paint(target);
                 return 0;
             case ClickMessage:
-                clicked();
+                queue.TryEnqueue(() => clicked());
                 return 0;
             default:
                 return TaskbarNative.DefaultProcedure(target, message, wordParameter, longParameter);

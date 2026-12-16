@@ -17,11 +17,15 @@ public sealed class MeterList(IReadOnlyList<MeterDefinition> meters)
 
     public bool TrayJumped => meters[TrayIndex].Model.Jumped;
 
-    public void Refresh()
+    public void Refresh() => ShowAll(ReadAll());
+
+    public IReadOnlyList<MeterPresentation> ReadAll() => meters.Select(meter => meter.Model.ReadNext()).ToList();
+
+    public void ShowAll(IReadOnlyList<MeterPresentation> readings)
     {
-        foreach (var meter in meters)
+        for (var index = 0; index < meters.Count; index++)
         {
-            meter.Model.Refresh();
+            meters[index].Model.Show(readings[index]);
         }
     }
 }
