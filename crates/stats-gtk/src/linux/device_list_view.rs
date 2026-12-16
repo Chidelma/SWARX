@@ -15,7 +15,6 @@ impl DeviceListView {
     const TITLE: TextKey = TextKey::DevicesTitle;
     const SPACING: i32 = 8;
     const NAME_STYLE: &'static str = "dim-label";
-    const TITLE_STYLE: &'static str = "heading";
     const NUMBER_STYLE: &'static str = "numeric";
 
     #[must_use]
