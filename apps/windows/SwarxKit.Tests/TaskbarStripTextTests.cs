@@ -11,7 +11,7 @@ public sealed class TaskbarStripTextTests
     public void AMeterShowsItsIconAndPercentage()
     {
         var column = TaskbarStripText.For(List(Cpu(0.12)), _ => true)[0];
-        Assert.AreEqual(MeterIcon.Cpu, column.Icon);
+        Assert.AreSame(MeterIcon.Cpu, column.Icon);
         CollectionAssert.AreEqual(new List<StripSegment> { new("12%", StripTone.Normal) }, (System.Collections.ICollection)column.Top);
     }
 
@@ -57,7 +57,7 @@ public sealed class TaskbarStripTextTests
     public void AHiddenMeterIsLeftOut()
     {
         var columns = TaskbarStripText.For(List(Cpu(0.12), Network()), index => index == 1);
-        Assert.AreEqual(MeterIcon.Network, columns[0].Icon);
+        Assert.AreSame(MeterIcon.Network, columns[0].Icon);
     }
 
     [TestMethod]
@@ -78,10 +78,10 @@ public sealed class TaskbarStripTextTests
         new("CPU", "User", "System", new ReadingModel(() => MeterPresentation.FromCpu(new CpuLoad($"{fraction * 100:0}%", "", "", fraction, [], "1.4 cores")))) { Icon = MeterIcon.Cpu };
 
     private static MeterDefinition Memory() =>
-        new("Memory", "Used", "Pressure", new ReadingModel(() => MeterPresentation.FromMemory(new MemoryLoad("65%", "10.4 GB", "5.6 GB", "16 GB", "10.4/16 GB", "Normal", 0.65)))) { Icon = MeterIcon.Memory };
+        new("Memory", "Used", "Pressure", new ReadingModel(() => MeterPresentation.FromMemory(new MemoryLoad("65%", "10.4 GB", "5.6 GB", "16 GB", "Normal", 0.65)))) { Icon = MeterIcon.Memory };
 
     private static MeterDefinition Battery() =>
-        new("Battery", "State", "Time", new ReadingModel(() => MeterPresentation.FromBattery(new BatteryLoad("80%", "Charging", "1:00", 0.8)))) { Icon = MeterIcon.Battery, ShowsOnBar = false };
+        new("Battery", "State", "Time", new ReadingModel(() => MeterPresentation.FromBattery(new BatteryLoad("80%", "Charging", "1:00", 0.8)))) { ShowsOnBar = false };
 
     private static MeterDefinition Network() =>
         new("Network", "Download", "Upload", new ReadingModel(() => MeterPresentation.FromNetwork(new NetworkLoad("↓0.25 ↑0.03 MB/s", "0.25 MB/s", "0.03 MB/s", "", "Ethernet", 0.1, 0.1, 0.01)))) { Icon = MeterIcon.Network };
