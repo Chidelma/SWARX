@@ -65,9 +65,13 @@ impl WindowsBatteryReader {
     }
 
     fn minutes(seconds: u32, state: BatteryState) -> Option<u32> {
+        Self::reported_minutes(seconds, state).or_else(|| Self::minutes_from_rate(state))
+    }
+
+    fn reported_minutes(seconds: u32, state: BatteryState) -> Option<u32> {
         match state {
-            BatteryState::Charging => Self::minutes_to_full(),
-            _ => Self::minutes_to_empty(seconds),
+            BatteryState::Discharging => Self::minutes_to_empty(seconds),
+            _ => None,
         }
     }
 
@@ -75,14 +79,14 @@ impl WindowsBatteryReader {
         (seconds != Self::UNKNOWN_SECONDS).then_some(seconds / Self::SECONDS_PER_MINUTE)
     }
 
-    fn minutes_to_full() -> Option<u32> {
+    fn minutes_from_rate(state: BatteryState) -> Option<u32> {
         let battery = Self::read_battery_state()?;
         SupplyLevels::from_numbers(
             f64::from(battery.RemainingCapacity),
             f64::from(battery.MaxCapacity),
             f64::from(battery.Rate.cast_signed()),
         )
-        .minutes_remaining(BatteryState::Charging)
+        .minutes_remaining(state)
     }
 
     fn read_battery_state() -> Option<SYSTEM_BATTERY_STATE> {

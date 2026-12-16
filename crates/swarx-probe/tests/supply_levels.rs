@@ -59,3 +59,12 @@ fn reads_a_negative_rate_as_its_size() {
         Some(120)
     );
 }
+
+#[test]
+fn counts_the_minutes_to_empty_from_a_draining_rate() {
+    let levels = SupplyLevels::from_numbers(30_056.0, 37_570.0, -8_612.0);
+    assert_eq!(
+        levels.minutes_remaining(BatteryState::Discharging),
+        Some(209)
+    );
+}
