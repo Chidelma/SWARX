@@ -49,7 +49,6 @@ public static class SwarxText
 
     public static string TimeRemaining => Text(nameof(TimeRemaining));
 
-
     public static string ProcessorCores => Text(nameof(ProcessorCores));
 
     public static string UsePerCore => Text(nameof(UsePerCore));
@@ -61,6 +60,10 @@ public static class SwarxText
     public static string TrayIconShows => Text(nameof(TrayIconShows));
 
     public static string QuitSwarx => Text(nameof(QuitSwarx));
+
+    public static string Settings => Text(nameof(Settings));
+
+    public static string Taskbar => Text(nameof(Taskbar));
 
     public static string ShowOrHideDetails => Text(nameof(ShowOrHideDetails));
 

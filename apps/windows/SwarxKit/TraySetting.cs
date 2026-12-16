@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using Swarx.Bridge;
@@ -15,6 +16,25 @@ public sealed class TraySetting(SettingsStore store, MeterList meters)
     public void Apply() => meters.TrayIndex = SelectedIndex;
 
     public bool IsShown(int index) => !settings.HiddenMeters.Contains((MeterChoice)index);
+
+    public void SetShown(int index, bool shown)
+    {
+        settings = settings with { HiddenMeters = HiddenAfter((MeterChoice)index, shown) };
+        Save();
+    }
+
+    private List<MeterChoice> HiddenAfter(MeterChoice meter, bool shown)
+    {
+        var others = HiddenOtherThan(meter);
+        if (!shown)
+        {
+            others.Add(meter);
+        }
+        return others;
+    }
+
+    private List<MeterChoice> HiddenOtherThan(MeterChoice meter) =>
+        settings.HiddenMeters.Where(hidden => hidden != meter).ToList();
 
     public void SetFlashOnJump(bool flashOnJump)
     {

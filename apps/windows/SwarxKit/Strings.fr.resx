@@ -90,6 +90,12 @@
   <data name="QuitSwarx" xml:space="preserve">
     <value>Quitter Swarx</value>
   </data>
+  <data name="Settings" xml:space="preserve">
+    <value>Paramètres</value>
+  </data>
+  <data name="Taskbar" xml:space="preserve">
+    <value>Barre des tâches</value>
+  </data>
   <data name="ShowOrHideDetails" xml:space="preserve">
     <value>Afficher ou masquer les détails</value>
   </data>

@@ -1,6 +1,5 @@
 using System;
 using System.Diagnostics;
-using System.Linq;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
@@ -14,7 +13,7 @@ namespace Swarx;
 public sealed partial class OverviewWindow : Window
 {
     private const double WidthInPixels = 680;
-    private const double BaseHeightInPixels = 260;
+    private const double BaseHeightInPixels = 170;
     private const double RowHeightInPixels = 200;
     private const int ColumnCount = 2;
     private const double ScreenMarginInPixels = 48;
@@ -24,15 +23,15 @@ public sealed partial class OverviewWindow : Window
     private OverlappedPresenter? presenter;
     private bool pinned;
     private readonly FocusWatch focusWatch;
+    private readonly Action openSettings;
     private const string IconFile = @"Assets\swarx.ico";
 
-    public OverviewWindow(OverviewPresentation presentation, MeterList meters, TraySetting traySetting)
+    public OverviewWindow(OverviewPresentation presentation, MeterList meters, Action openSettings)
     {
         Presentation = presentation;
+        this.openSettings = openSettings;
         InitializeComponent();
         AddSections(meters);
-        ConnectLaunchSwitch();
-        ConnectTrayChoice(meters, traySetting);
         AppWindow.Closing += HideInsteadOfClosing;
         focusWatch = new FocusWatch(WindowNative.GetWindowHandle(this), HideAfterLeaving);
         AppWindow.IsShownInSwitchers = false;
@@ -84,15 +83,6 @@ public sealed partial class OverviewWindow : Window
         ShowOverview();
     }
 
-    public void ShowTraySettings(bool shown)
-    {
-        var visibility = VisibleWhen(shown);
-        FlashSwitch.Visibility = visibility;
-        TrayChoice.Visibility = visibility;
-    }
-
-    private static Visibility VisibleWhen(bool shown) => shown ? Visibility.Visible : Visibility.Collapsed;
-
     private void HideAfterLeaving()
     {
         if (pinned)
@@ -119,19 +109,10 @@ public sealed partial class OverviewWindow : Window
 
     private void OnQuitClicked(object sender, RoutedEventArgs args) => Application.Current.Exit();
 
-    private void ConnectLaunchSwitch()
+    private void OnSettingsClicked(object sender, RoutedEventArgs args)
     {
-        LaunchSwitch.IsOn = RunKeyLoginItem.IsEnabled();
-        LaunchSwitch.Toggled += (_, _) => RunKeyLoginItem.SetEnabled(LaunchSwitch.IsOn);
-    }
-
-    private void ConnectTrayChoice(MeterList meters, TraySetting traySetting)
-    {
-        TrayChoice.ItemsSource = meters.BarMeters.Select(meter => meter.Title).ToList();
-        TrayChoice.SelectedIndex = traySetting.SelectedIndex;
-        TrayChoice.SelectionChanged += (_, _) => traySetting.Choose(TrayChoice.SelectedIndex);
-        FlashSwitch.IsOn = traySetting.FlashOnJump;
-        FlashSwitch.Toggled += (_, _) => traySetting.SetFlashOnJump(FlashSwitch.IsOn);
+        HideAfterLeaving();
+        openSettings();
     }
 
     private void ConfigurePresenter()

@@ -1,0 +1,24 @@
+<Window
+    x:Class="Swarx.SettingsWindow"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:kit="using:Swarx.Kit"
+    Title="Swarx">
+    <ScrollViewer>
+        <StackPanel Padding="24" Spacing="20">
+            <TextBlock Style="{StaticResource SubtitleTextBlockStyle}" Text="{x:Bind kit:SwarxText.Settings}" />
+            <ToggleSwitch x:Name="LaunchSwitch" Header="{x:Bind kit:SwarxText.LaunchAtLogin}" />
+            <StackPanel x:Name="TaskbarSection" Spacing="4">
+                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind kit:SwarxText.Taskbar}" />
+                <StackPanel x:Name="TaskbarMeters" />
+            </StackPanel>
+            <StackPanel x:Name="TraySection" Spacing="12">
+                <ComboBox
+                    x:Name="TrayChoice"
+                    HorizontalAlignment="Stretch"
+                    Header="{x:Bind kit:SwarxText.TrayIconShows}" />
+                <ToggleSwitch x:Name="FlashSwitch" Header="{x:Bind kit:SwarxText.FlashTray}" />
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</Window>

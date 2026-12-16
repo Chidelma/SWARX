@@ -52,6 +52,45 @@ public sealed class TraySettingTests
     }
 
     [TestMethod]
+    public void ShowsEveryMeterAtFirst()
+    {
+        using var store = new SettingsStore(TemporaryPath());
+        Assert.IsTrue(new TraySetting(store, Meters()).IsShown(2));
+    }
+
+    [TestMethod]
+    public void HidesAndRemembersAHiddenMeter()
+    {
+        var path = TemporaryPath();
+        using var store = new SettingsStore(path);
+        new TraySetting(store, Meters()).SetShown(2, false);
+        using var reloaded = new SettingsStore(path);
+        Assert.IsFalse(new TraySetting(reloaded, Meters()).IsShown(2));
+    }
+
+    [TestMethod]
+    public void ShowsAMeterAgainAfterHidingIt()
+    {
+        using var store = new SettingsStore(TemporaryPath());
+        var setting = new TraySetting(store, Meters());
+        setting.SetShown(1, false);
+        setting.SetShown(1, true);
+        Assert.IsTrue(setting.IsShown(1));
+    }
+
+    [TestMethod]
+    public void HidesAMeterOnlyOnce()
+    {
+        var path = TemporaryPath();
+        using var store = new SettingsStore(path);
+        var setting = new TraySetting(store, Meters());
+        setting.SetShown(3, false);
+        setting.SetShown(3, false);
+        using var reloaded = new SettingsStore(path);
+        Assert.AreEqual(1, reloaded.Load().HiddenMeters.Count);
+    }
+
+    [TestMethod]
     public void TellsWhenTheTrayMeterJumped()
     {
         var fractions = new System.Collections.Generic.Queue<double>([0.1, 0.8]);

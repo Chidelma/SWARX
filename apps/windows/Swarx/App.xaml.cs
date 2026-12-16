@@ -34,10 +34,11 @@ public partial class App : Application
         var meters = CreateMeters();
         var traySetting = new TraySetting(new SettingsStore(SettingsPath()), meters);
         traySetting.Apply();
-        window = new OverviewWindow(new OverviewLoader(service).Load(), meters, traySetting);
+        var settings = new SettingsWindow(meters, traySetting);
+        window = new OverviewWindow(new OverviewLoader(service).Load(), meters, settings.ShowSettings);
         Strip = new TaskbarStrip(window.Toggle);
         Tray = Strip.CanShow() ? null : StartTray(window, meters);
-        window.ShowTraySettings(Tray is not null);
+        settings.UseTray(Tray is not null);
         var refresh = new BackgroundRefresh(meters, () => ShowReadings(meters, traySetting));
         Timer = new MeterRefreshTimer(refresh.Tick);
         Timer.Start();
