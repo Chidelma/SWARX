@@ -109,7 +109,10 @@ final class StatusItemController: NSObject {
 
     private func apply(to item: NSStatusItem, meter: MeterChoice) {
         item.isVisible = settings.isShown(meter)
-        item.button?.imagePosition = settings.settings.showIcons ? .imageLeading : .noImage
+        let position: NSControl.ImagePosition = settings.settings.showIcons ? .imageLeading : .noImage
+        guard item.button?.imagePosition != position || item.length == NSStatusItem.variableLength else { return }
+        item.button?.imagePosition = position
+        StatusItemWidth.fit(item, widest: StatusItemWidth.widest(for: meter))
     }
 
     private static func makeBatteryItem(hasBattery: Bool) -> NSStatusItem? {
