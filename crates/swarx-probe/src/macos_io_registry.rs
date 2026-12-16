@@ -9,10 +9,7 @@ use core_foundation_sys::dictionary::{
 use core_foundation_sys::number::{
     CFBooleanGetTypeID, CFBooleanGetValue, CFNumberGetTypeID, CFNumberGetValue, kCFNumberSInt64Type,
 };
-use core_foundation_sys::string::{
-    CFStringCreateWithCString, CFStringGetCString, CFStringGetTypeID, CFStringRef,
-    kCFStringEncodingUTF8,
-};
+use core_foundation_sys::string::{CFStringCreateWithCString, CFStringRef, kCFStringEncodingUTF8};
 
 use crate::ProbeError;
 
@@ -41,7 +38,6 @@ impl MacosIoRegistry {
     const NO_OBJECT: u32 = 0;
     const NO_OPTIONS: u32 = 0;
     const SUCCESS: i32 = 0;
-    const TEXT_CAPACITY: usize = 256;
 
     pub(crate) fn matching_services(class: &CStr) -> Result<u32, ProbeError> {
         let mut iterator = Self::NO_OBJECT;
@@ -92,13 +88,6 @@ impl MacosIoRegistry {
         number
     }
 
-    pub(crate) fn property_text(entry: u32, key: &CStr) -> Option<String> {
-        let value = Self::copy_property(entry, key);
-        let text = Self::text_value(value);
-        Self::release_value(value);
-        text
-    }
-
     pub(crate) fn property_flag(entry: u32, key: &CStr) -> bool {
         let value = Self::copy_property(entry, key);
         let flag = Self::flag_value(value);
@@ -130,26 +119,6 @@ impl MacosIoRegistry {
         let mut number = 0_i64;
         unsafe { CFNumberGetValue(value.cast(), kCFNumberSInt64Type, (&raw mut number).cast()) };
         number
-    }
-
-    fn text_value(value: CFTypeRef) -> Option<String> {
-        if !Self::has_type(value, unsafe { CFStringGetTypeID() }) {
-            return None;
-        }
-        let mut buffer = [0 as c_char; Self::TEXT_CAPACITY];
-        let copied = unsafe {
-            CFStringGetCString(
-                value.cast(),
-                buffer.as_mut_ptr(),
-                buffer.len() as isize,
-                kCFStringEncodingUTF8,
-            )
-        };
-        (copied != 0).then(|| {
-            unsafe { CStr::from_ptr(buffer.as_ptr()) }
-                .to_string_lossy()
-                .into_owned()
-        })
     }
 
     fn flag_value(value: CFTypeRef) -> bool {

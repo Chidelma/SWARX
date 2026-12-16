@@ -23,14 +23,14 @@ public sealed class TraySetting(SettingsStore store, MeterList meters)
         Save();
     }
 
-    private List<MeterChoice> HiddenAfter(MeterChoice meter, bool shown)
+    private MeterChoice[] HiddenAfter(MeterChoice meter, bool shown)
     {
         var others = HiddenOtherThan(meter);
         if (!shown)
         {
             others.Add(meter);
         }
-        return others;
+        return [.. others];
     }
 
     private List<MeterChoice> HiddenOtherThan(MeterChoice meter) =>
