@@ -53,6 +53,7 @@ public sealed partial class OverviewWindow : Window
         PlaceAboveTaskbar();
         AppWindow.Show();
         Activate();
+        ForegroundWindow.Bring(this);
     }
 
     public void UseAsNormalWindow()

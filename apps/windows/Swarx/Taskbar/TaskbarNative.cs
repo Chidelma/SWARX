@@ -91,4 +91,22 @@ public static partial class TaskbarNative
 
     [LibraryImport(Kernel, StringMarshalling = StringMarshalling.Utf16, EntryPoint = "GetModuleHandleW")]
     public static partial nint GetModuleHandle(string? moduleName);
+
+    [LibraryImport(Kernel, EntryPoint = "GetCurrentThreadId")]
+    public static partial uint GetCurrentThreadId();
+
+    [LibraryImport(User, EntryPoint = "GetForegroundWindow")]
+    public static partial nint GetForegroundWindow();
+
+    [LibraryImport(User, EntryPoint = "GetWindowThreadProcessId")]
+    public static partial uint GetWindowThreadProcessId(nint window, nint processId);
+
+    [LibraryImport(User, EntryPoint = "AttachThreadInput")]
+    public static partial int AttachThreadInput(uint thread, uint otherThread, int attach);
+
+    [LibraryImport(User, EntryPoint = "SetForegroundWindow")]
+    public static partial int SetForegroundWindow(nint window);
+
+    [LibraryImport(User, EntryPoint = "BringWindowToTop")]
+    public static partial int BringWindowToTop(nint window);
 }
