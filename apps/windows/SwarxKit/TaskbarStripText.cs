@@ -16,15 +16,16 @@ public static class TaskbarStripText
         ShownMeters(meters, isShown).Select(Column).ToList();
 
     private static IEnumerable<MeterDefinition> ShownMeters(MeterList meters, Func<int, bool> isShown) =>
-        meters.Meters.Where((_, index) => isShown(index));
+        meters.Meters.Where((meter, index) => meter.ShowsOnBar && isShown(index));
 
     private static StripColumn Column(MeterDefinition meter) =>
-        new(meter.Icon, ValueSegments(meter.Model.Presentation).ToList());
+        new(meter.Icon, Segments(meter.Model.Presentation.BarTop, meter.Model.Presentation.Level), Segments(meter.Model.Presentation.BarDetail, MeterLevel.Normal));
 
-    private static IEnumerable<StripSegment> ValueSegments(MeterPresentation presentation) =>
-        ArrowPattern.Split(presentation.HeadlineText)
+    private static List<StripSegment> Segments(string text, MeterLevel level) =>
+        ArrowPattern.Split(text)
             .Where(HasText)
-            .Select(piece => new StripSegment(piece, ToneOf(piece, presentation.Level)));
+            .Select(piece => new StripSegment(piece, ToneOf(piece, level)))
+            .ToList();
 
     private static bool HasText(string piece) => piece.Length > 0;
 

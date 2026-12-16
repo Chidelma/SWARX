@@ -8,7 +8,7 @@ public sealed class TraySetting(SettingsStore store, MeterList meters)
 {
     private AppSettings settings = store.Load();
 
-    public int SelectedIndex => (int)settings.TrayMeter;
+    public int SelectedIndex => BarIndex((int)settings.TrayMeter);
 
     public bool FlashOnJump => settings.FlashOnJump;
 
@@ -20,6 +20,15 @@ public sealed class TraySetting(SettingsStore store, MeterList meters)
     {
         settings = settings with { FlashOnJump = flashOnJump };
         Save();
+    }
+
+    private int BarIndex(int index)
+    {
+        if (index < meters.BarMeters.Count)
+        {
+            return index;
+        }
+        return 0;
     }
 
     public void Choose(int index)

@@ -2,6 +2,8 @@ use swarx_core::{
     BatterySummary, CpuSummary, DiskSummary, GpuSummary, LoadLevel, MemorySummary, NetworkSummary,
 };
 
+use crate::linux::RateNumber;
+
 pub trait MeterReading {
     fn headline_text(&self) -> &str;
 
@@ -23,6 +25,18 @@ pub trait MeterReading {
 
     fn bar_fractions(&self) -> &[f64] {
         &[]
+    }
+
+    fn bar_value(&self) -> String {
+        self.headline_text().to_owned()
+    }
+
+    fn bar_detail(&self) -> String {
+        String::new()
+    }
+
+    fn shows_rates(&self) -> bool {
+        false
     }
 }
 
@@ -64,6 +78,10 @@ impl MeterReading for MemorySummary {
     fn detail_values(&self) -> Vec<&str> {
         vec![self.used_text(), self.pressure_text()]
     }
+
+    fn bar_detail(&self) -> String {
+        self.used_text().to_owned()
+    }
 }
 
 impl MeterReading for NetworkSummary {
@@ -90,6 +108,18 @@ impl MeterReading for NetworkSummary {
     fn second_fraction(&self) -> Option<f64> {
         Some(self.upload_fraction())
     }
+
+    fn bar_value(&self) -> String {
+        RateNumber::with_arrow("\u{2193}", self.download_text())
+    }
+
+    fn bar_detail(&self) -> String {
+        RateNumber::with_arrow("\u{2191}", self.upload_text())
+    }
+
+    fn shows_rates(&self) -> bool {
+        true
+    }
 }
 
 impl MeterReading for DiskSummary {
@@ -115,6 +145,10 @@ impl MeterReading for DiskSummary {
 
     fn detail_values(&self) -> Vec<&str> {
         vec![self.read_text(), self.write_text(), self.free_text()]
+    }
+
+    fn bar_detail(&self) -> String {
+        self.used_text().to_owned()
     }
 }
 
@@ -147,5 +181,9 @@ impl MeterReading for GpuSummary {
 
     fn detail_values(&self) -> Vec<&str> {
         vec![self.memory_text(), self.peak_text()]
+    }
+
+    fn bar_detail(&self) -> String {
+        self.memory_text().to_owned()
     }
 }

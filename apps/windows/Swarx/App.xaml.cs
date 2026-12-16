@@ -70,7 +70,7 @@ public partial class App : Application
         {
             return [];
         }
-        return [new(SwarxText.Battery, SwarxText.State, SwarxText.TimeRemaining, new ReadingModel(() => MeterPresentation.FromBattery(monitor.ReadLoad()))) { Icon = MeterGlyph.Battery }];
+        return [new(SwarxText.Battery, SwarxText.State, SwarxText.TimeRemaining, new ReadingModel(() => MeterPresentation.FromBattery(monitor.ReadLoad()))) { Icon = MeterGlyph.Battery, ShowsOnBar = false }];
     }
 
     private static bool HasBattery(BatteryMonitor monitor)

@@ -3,29 +3,38 @@ use ksni::menu::StandardItem;
 use ksni::{Category, MenuItem, Status, ToolTip, Tray};
 use swarx_core::{TextKey, UiText};
 
-use crate::linux::{MeterReadings, TrayEvent};
+use crate::linux::{TrayEvent, TrayMeter};
 
 #[derive(Debug)]
 pub struct SwarxTray {
     sender: Sender<TrayEvent>,
+    meter: TrayMeter,
     status_text: String,
+    badge: Vec<ksni::Icon>,
     attention: bool,
 }
 
 impl SwarxTray {
     const ID: &'static str = "com.chidelma.Swarx";
     const TITLE: &'static str = "Swarx";
-    const ICON_NAME: &'static str = "utilities-system-monitor";
+    const ICON_NAME: &'static str = "com.chidelma.Swarx";
+    const WAITING_TEXT: &'static str = "--";
     const TOGGLE_LABEL: TextKey = TextKey::TrayToggle;
     const QUIT_LABEL: TextKey = TextKey::AppQuit;
 
     #[must_use]
-    pub fn new(sender: Sender<TrayEvent>) -> Self {
+    pub fn new(sender: Sender<TrayEvent>, meter: TrayMeter) -> Self {
         Self {
             sender,
-            status_text: MeterReadings::waiting().status_text(),
+            meter,
+            status_text: Self::WAITING_TEXT.to_owned(),
+            badge: Vec::new(),
             attention: false,
         }
+    }
+
+    pub fn set_badge(&mut self, badge: Vec<ksni::Icon>) {
+        self.badge = badge;
     }
 
     pub fn set_status_text(&mut self, text: String) {
@@ -61,7 +70,7 @@ impl SwarxTray {
 
 impl Tray for SwarxTray {
     fn id(&self) -> String {
-        Self::ID.to_owned()
+        format!("{}.{}", Self::ID, self.meter.id_suffix())
     }
 
     fn title(&self) -> String {
@@ -76,13 +85,17 @@ impl Tray for SwarxTray {
         Self::ICON_NAME.to_owned()
     }
 
+    fn icon_pixmap(&self) -> Vec<ksni::Icon> {
+        self.badge.clone()
+    }
+
     fn status(&self) -> Status {
         Self::status_for(self.attention)
     }
 
     fn tool_tip(&self) -> ToolTip {
         ToolTip {
-            title: Self::TITLE.to_owned(),
+            title: self.meter.title().to_owned(),
             description: self.status_text.clone(),
             ..ToolTip::default()
         }

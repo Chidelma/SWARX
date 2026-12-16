@@ -21,6 +21,10 @@ public final class ReadingModel<Value: MeterReading> {
         Self.menuBarText(for: state)
     }
 
+    public var statusBarText: String {
+        Self.statusBarText(for: state)
+    }
+
     public var level: MeterLevel {
         Self.level(for: state)
     }
@@ -63,6 +67,15 @@ public final class ReadingModel<Value: MeterReading> {
             return value.level
         case .waiting, .failed:
             return .normal
+        }
+    }
+
+    private static func statusBarText(for state: ReadingState<Value>) -> String {
+        switch state {
+        case .loaded(let value):
+            return value.barText
+        case .waiting, .failed:
+            return "--"
         }
     }
 

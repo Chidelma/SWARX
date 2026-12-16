@@ -35,3 +35,19 @@ fn shows_sizes_below_one_gigabyte_in_megabytes() {
 fn shows_sizes_from_one_gigabyte_in_gigabytes() {
     assert_eq!(ByteFormatter::size(1_073_741_824), "1 GB");
 }
+
+#[test]
+fn shows_usage_as_used_over_total() {
+    assert_eq!(
+        ByteFormatter::usage(11_166_914_970, 17_179_869_184),
+        "10.4/16 GB"
+    );
+}
+
+#[test]
+fn shows_usage_from_one_hundred_gigabytes_without_tenths() {
+    assert_eq!(
+        ByteFormatter::usage(263_066_746_470, 536_870_912_000),
+        "245/500 GB"
+    );
+}

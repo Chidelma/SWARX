@@ -12,19 +12,21 @@ impl TrayEventLoop {
     pub fn spawn(
         window: OverviewWindow,
         receiver: Receiver<TrayEvent>,
-        tray: Rc<Handle<SwarxTray>>,
+        trays: Rc<Vec<Handle<SwarxTray>>>,
     ) {
-        glib::spawn_future_local(Self::run(window, receiver, tray));
+        glib::spawn_future_local(Self::run(window, receiver, trays));
     }
 
     async fn run(
         window: OverviewWindow,
         receiver: Receiver<TrayEvent>,
-        tray: Rc<Handle<SwarxTray>>,
+        trays: Rc<Vec<Handle<SwarxTray>>>,
     ) {
         while let Ok(event) = receiver.recv().await {
             window.handle(event);
         }
-        tray.shutdown().wait();
+        for tray in trays.iter() {
+            tray.shutdown().wait();
+        }
     }
 }

@@ -9,6 +9,8 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
 {
     private const string EmptyText = "--";
     private const char PercentSign = '%';
+    private const string DownArrow = "\u2193";
+    private const string UpArrow = "\u2191";
 
     public static MeterPresentation Waiting { get; } = new(EmptyText, EmptyText, EmptyText, 0, string.Empty);
 
@@ -17,6 +19,12 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
     public MeterLevel Level { get; init; } = MeterLevel.Normal;
 
     public string ThirdDetail { get; init; } = string.Empty;
+
+    public string BarValue { get; init; } = string.Empty;
+
+    public string BarDetail { get; init; } = string.Empty;
+
+    public string BarTop => BarValue.Length > 0 ? BarValue : HeadlineText;
 
     public double? FirstFraction { get; init; }
 
@@ -38,19 +46,19 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
         new(load.PercentText, load.UserText, load.SystemText, load.Fraction, string.Empty) { CoreFractions = load.CoreFractions, Level = LevelScale.Of(load.Fraction) };
 
     public static MeterPresentation FromMemory(MemoryLoad load) =>
-        new(load.PercentText, load.UsedText, load.PressureText, load.Fraction, string.Empty) { Level = LevelScale.Of(load.Fraction) };
+        new(load.PercentText, load.UsedText, load.PressureText, load.Fraction, string.Empty) { Level = LevelScale.Of(load.Fraction), BarDetail = load.UsedText };
 
     public static MeterPresentation FromNetwork(NetworkLoad load) =>
-        new(load.HeadlineText, load.DownloadText, load.UploadText, load.Fraction, string.Empty) { ThirdDetail = load.InterfaceText, FirstFraction = load.DownloadFraction, SecondFraction = load.UploadFraction };
+        new(load.HeadlineText, load.DownloadText, load.UploadText, load.Fraction, string.Empty) { ThirdDetail = load.InterfaceText, FirstFraction = load.DownloadFraction, SecondFraction = load.UploadFraction, BarValue = DownArrow + load.DownloadText, BarDetail = UpArrow + load.UploadText };
 
     public static MeterPresentation FromDisk(DiskLoad load) =>
-        new(load.PercentText, load.ReadText, load.WriteText, load.Fraction, string.Empty) { ThirdDetail = load.FreeText, Level = LevelScale.Of(load.Fraction), FirstFraction = load.ReadFraction, SecondFraction = load.WriteFraction };
+        new(load.PercentText, load.ReadText, load.WriteText, load.Fraction, string.Empty) { ThirdDetail = load.FreeText, Level = LevelScale.Of(load.Fraction), FirstFraction = load.ReadFraction, SecondFraction = load.WriteFraction, BarDetail = load.UsedText };
 
     public static MeterPresentation FromBattery(BatteryLoad load) =>
         new(load.PercentText, load.StateText, load.TimeText, load.Fraction, string.Empty);
 
     public static MeterPresentation FromGpu(GpuLoad load) =>
-        new(load.PercentText, load.MemoryText, load.PeakText, load.Fraction, string.Empty) { Level = LevelScale.Of(load.Fraction) };
+        new(load.PercentText, load.MemoryText, load.PeakText, load.Fraction, string.Empty) { Level = LevelScale.Of(load.Fraction), BarDetail = load.MemoryText };
 
     public static MeterPresentation FromFailure(string message) =>
         new(EmptyText, EmptyText, EmptyText, 0, message);
@@ -63,6 +71,8 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
         (HeadlineText, FirstDetail, SecondDetail, Fraction, Message) == (other.HeadlineText, other.FirstDetail, other.SecondDetail, other.Fraction, other.Message)
         && Level == other.Level
         && ThirdDetail == other.ThirdDetail
+        && BarValue == other.BarValue
+        && BarDetail == other.BarDetail
         && FirstFraction == other.FirstFraction
         && SecondFraction == other.SecondFraction
         && CoreFractions.SequenceEqual(other.CoreFractions);

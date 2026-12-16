@@ -122,7 +122,8 @@ struct ReadingModelTests {
 
     @Test func listsDiskDetailsAsReadThenWriteThenFree() {
         let load = DiskLoad(
-            percentText: "75%", freeText: "1 GB", activityText: "0 B/s / 2.0 KB/s", readText: "0 B/s",
+            percentText: "75%", freeText: "1 GB", usedText: "3 GB", usageText: "3/4 GB",
+            activityText: "0 B/s / 2.0 KB/s", readText: "0 B/s",
             writeText: "2.0 KB/s", fraction: 0.75, readFraction: 0, writeFraction: 1)
         #expect(load.detailValues == ["0 B/s", "2.0 KB/s", "1 GB"])
         #expect(load.historyFraction == 0)
@@ -160,8 +161,24 @@ struct ReadingModelTests {
     @Test func listsMemoryDetailsAsUsedThenPressure() {
         let load = MemoryLoad(
             percentText: "75%", usedText: "12 GB", availableText: "4 GB", totalText: "16 GB",
-            pressureText: "Normal", fraction: 0.75)
+            usageText: "12/16 GB", pressureText: "Normal", fraction: 0.75)
         #expect(load.detailValues == ["12 GB", "Normal"])
+    }
+
+    @Test func showsMemoryInUseAndTotalInTheMenuBar() {
+        let load = MemoryLoad(
+            percentText: "65%", usedText: "10.4 GB", availableText: "5.6 GB", totalText: "16 GB",
+            usageText: "10.4/16 GB", pressureText: "Normal", fraction: 0.65)
+        let model = ReadingModel { load }
+        model.refresh()
+        #expect(model.statusBarText == "65% 10.4/16 GB")
+        #expect(model.menuBarText == "65%")
+    }
+
+    @Test func showsOnlyThePercentageOfTheProcessorInTheMenuBar() {
+        let model = ReadingModel { Self.load }
+        model.refresh()
+        #expect(model.statusBarText == "42%")
     }
 
     @Test func aWaitingMeterHasANormalLevel() {

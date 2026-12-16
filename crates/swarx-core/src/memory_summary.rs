@@ -8,6 +8,7 @@ pub struct MemorySummary {
     used_text: String,
     available_text: String,
     total_text: String,
+    usage_text: String,
     pressure_text: String,
     fraction: f64,
 }
@@ -31,6 +32,7 @@ impl MemorySummary {
             used_text: ByteFormatter::gigabytes(info.used_bytes()),
             available_text: ByteFormatter::gigabytes(info.available_bytes()),
             total_text: ByteFormatter::gigabytes(info.total_bytes()),
+            usage_text: ByteFormatter::usage(info.used_bytes(), info.total_bytes()),
             pressure_text: UiText::get(Self::pressure_key(level)).to_owned(),
             fraction,
         }
@@ -54,6 +56,11 @@ impl MemorySummary {
     #[must_use]
     pub fn total_text(&self) -> &str {
         &self.total_text
+    }
+
+    #[must_use]
+    pub fn usage_text(&self) -> &str {
+        &self.usage_text
     }
 
     #[must_use]

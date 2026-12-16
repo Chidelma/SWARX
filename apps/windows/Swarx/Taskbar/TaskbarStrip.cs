@@ -13,7 +13,8 @@ public sealed class TaskbarStrip
     private const string TaskbarClass = "Shell_TrayWnd";
     private const string TrayClass = "TrayNotifyWnd";
     private const string FontName = "Segoe UI";
-    private const double IconSize = 14;
+    private const double IconSize = 22;
+    private const double IconGap = 6;
     private const double ColumnGap = 12;
     private const double RowGap = 1;
     private const double BaseDpi = 96;
@@ -137,10 +138,13 @@ public sealed class TaskbarStrip
         columns.Sum(column => ColumnWidth(context, column)) + (Scaled(ColumnGap) * Math.Max(columns.Count - 1, 0));
 
     private int ColumnWidth(nint context, StripColumn column) =>
-        Math.Max(Measure(context, iconFont, column.Icon).Width, ValueWidth(context, column));
+        Measure(context, iconFont, column.Icon).Width + Scaled(IconGap) + ValuesWidth(context, column);
 
-    private int ValueWidth(nint context, StripColumn column) =>
-        column.Value.Sum(segment => Measure(context, font, segment.Text).Width);
+    private int ValuesWidth(nint context, StripColumn column) =>
+        Math.Max(RowWidth(context, column.Top), RowWidth(context, column.Bottom));
+
+    private int RowWidth(nint context, IReadOnlyList<StripSegment> row) =>
+        row.Sum(segment => Measure(context, font, segment.Text).Width);
 
     private static NativeSize Measure(nint context, nint withFont, string text)
     {
@@ -176,29 +180,38 @@ public sealed class TaskbarStrip
 
     private void DrawColumns(nint context, int height)
     {
-        var iconHeight = Measure(context, iconFont, MeterGlyph.Cpu).Height;
-        var valueHeight = Measure(context, font, FontName).Height;
-        var top = (height - iconHeight - Scaled(RowGap) - valueHeight) / 2;
         var x = Scaled(Margin);
         foreach (var column in columns)
         {
-            var width = ColumnWidth(context, column);
-            DrawIcon(context, column.Icon, x, width, top);
-            DrawValue(context, column, x + ((width - ValueWidth(context, column)) / 2), top + iconHeight + Scaled(RowGap));
-            x += width + Scaled(ColumnGap);
+            DrawColumn(context, column, x, height);
+            x += ColumnWidth(context, column) + Scaled(ColumnGap);
         }
     }
 
-    private void DrawIcon(nint context, string icon, int x, int width, int top)
+    private void DrawColumn(nint context, StripColumn column, int x, int height)
     {
-        var size = Measure(context, iconFont, icon);
+        var icon = Measure(context, iconFont, column.Icon);
         TaskbarNative.SetTextColor(context, palette.ColorOf(StripTone.Label));
-        TaskbarNative.TextOut(context, x + ((width - size.Width) / 2), top, icon, icon.Length);
+        TaskbarNative.TextOut(context, x, (height - icon.Height) / 2, column.Icon, column.Icon.Length);
+        DrawValues(context, column, x + icon.Width + Scaled(IconGap), height);
     }
 
-    private void DrawValue(nint context, StripColumn column, int x, int top)
+    private void DrawValues(nint context, StripColumn column, int x, int height)
     {
-        foreach (var segment in column.Value)
+        var rowHeight = Measure(context, font, FontName).Height;
+        if (column.Bottom.Count == 0)
+        {
+            DrawRow(context, column.Top, x, (height - rowHeight) / 2);
+            return;
+        }
+        var top = (height - (rowHeight * 2) - Scaled(RowGap)) / 2;
+        DrawRow(context, column.Top, x, top);
+        DrawRow(context, column.Bottom, x, top + rowHeight + Scaled(RowGap));
+    }
+
+    private void DrawRow(nint context, IReadOnlyList<StripSegment> row, int x, int top)
+    {
+        foreach (var segment in row)
         {
             var size = Measure(context, font, segment.Text);
             TaskbarNative.SetTextColor(context, palette.ColorOf(segment.Tone));

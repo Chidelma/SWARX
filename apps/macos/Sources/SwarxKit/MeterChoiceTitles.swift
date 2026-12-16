@@ -5,6 +5,10 @@ extension MeterChoice {
         [.cpu, .gpu, .memory, .network, .disk, .battery]
     }
 
+    public static var menuBar: [MeterChoice] {
+        [.cpu, .gpu, .memory, .network, .disk]
+    }
+
     public var title: String {
         switch self {
         case .cpu:

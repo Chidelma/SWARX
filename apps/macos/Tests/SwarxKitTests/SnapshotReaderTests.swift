@@ -6,7 +6,7 @@ import Testing
 struct SnapshotReaderTests {
     private static let load = MemoryLoad(
         percentText: "40%", usedText: "4 GB", availableText: "12 GB", totalText: "16 GB",
-        pressureText: "Normal", fraction: 0.4)
+        usageText: "4/16 GB", pressureText: "Normal", fraction: 0.4)
 
     @Test func turnsEachReadingIntoARow() {
         let reader = SnapshotReader(sources: [SnapshotSource(title: "Memory", read: { Self.load })])

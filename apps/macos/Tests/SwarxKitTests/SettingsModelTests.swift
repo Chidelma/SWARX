@@ -47,5 +47,6 @@ struct SettingsModelTests {
 
     @Test func namesEachMeter() {
         #expect(MeterChoice.all.map(\.title) == ["CPU", "GPU", "Memory", "Network", "Disk", "Battery"])
+        #expect(MeterChoice.menuBar.contains(.battery) == false)
     }
 }

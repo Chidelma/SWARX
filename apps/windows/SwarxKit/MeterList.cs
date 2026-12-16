@@ -1,10 +1,13 @@
 using System.Collections.Generic;
+using System.Linq;
 
 namespace Swarx.Kit;
 
 public sealed class MeterList(IReadOnlyList<MeterDefinition> meters)
 {
     public IReadOnlyList<MeterDefinition> Meters => meters;
+
+    public IReadOnlyList<MeterDefinition> BarMeters => meters.Where(meter => meter.ShowsOnBar).ToList();
 
     public string ToolTip => StatusText.ToolTip(meters);
 

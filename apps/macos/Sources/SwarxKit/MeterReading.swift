@@ -2,6 +2,7 @@ import SwarxBridge
 
 public protocol MeterReading: Equatable, Sendable {
     var headlineText: String { get }
+    var barText: String { get }
     var fraction: Double { get }
     var detailValues: [String] { get }
     var barFractions: [Double] { get }
@@ -11,6 +12,10 @@ public protocol MeterReading: Equatable, Sendable {
 }
 
 extension MeterReading {
+    public var barText: String {
+        headlineText
+    }
+
     public var barFractions: [Double] {
         []
     }
@@ -51,6 +56,10 @@ extension MemoryLoad: MeterReading {
         percentText
     }
 
+    public var barText: String {
+        "\(percentText) \(usageText)"
+    }
+
     public var detailValues: [String] {
         [usedText, pressureText]
     }
@@ -77,6 +86,10 @@ extension NetworkLoad: MeterReading {
 extension DiskLoad: MeterReading {
     public var headlineText: String {
         percentText
+    }
+
+    public var barText: String {
+        "\(percentText) \(usageText)"
     }
 
     public var detailValues: [String] {

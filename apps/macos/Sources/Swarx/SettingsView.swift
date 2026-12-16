@@ -16,7 +16,7 @@ struct SettingsView: View {
             Section(SwarxText.menuBar) {
                 Toggle(SwarxText.showIcons, isOn: iconsBinding)
                 Toggle(SwarxText.flashOnJump, isOn: flashBinding)
-                ForEach(MeterChoice.all, id: \.self) { meter in
+                ForEach(MeterChoice.menuBar, id: \.self) { meter in
                     Toggle(meter.title, isOn: shownBinding(meter))
                 }
                 Text(SwarxText.moveHint)

@@ -72,7 +72,7 @@ public sealed partial class OverviewWindow : Window
 
     private void ConnectTrayChoice(MeterList meters, TraySetting traySetting)
     {
-        TrayChoice.ItemsSource = meters.Meters.Select(meter => meter.Title).ToList();
+        TrayChoice.ItemsSource = meters.BarMeters.Select(meter => meter.Title).ToList();
         TrayChoice.SelectedIndex = traySetting.SelectedIndex;
         TrayChoice.SelectionChanged += (_, _) => traySetting.Choose(TrayChoice.SelectedIndex);
         FlashSwitch.IsOn = traySetting.FlashOnJump;

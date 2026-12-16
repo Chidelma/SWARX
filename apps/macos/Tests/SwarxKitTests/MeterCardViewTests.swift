@@ -13,7 +13,7 @@ struct MeterCardViewTests {
         coreFractions: [0.4, 0.1, 0.3, 0.05, 0.2, 0.6, 0.1, 0.0])
     private static let memory = MemoryLoad(
         percentText: "61%", usedText: "14.6 GB", availableText: "9.4 GB", totalText: "24 GB",
-        pressureText: "Normal", fraction: 0.61)
+        usageText: "14.6/24 GB", pressureText: "Normal", fraction: 0.61)
 
     private static let readingCount = 40
 

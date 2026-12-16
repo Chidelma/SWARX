@@ -18,8 +18,8 @@ public sealed class MeterPresentationTests
     [TestMethod]
     public void MemoryDetailsAreUsedThenPressure()
     {
-        var presentation = MeterPresentation.FromMemory(new MemoryLoad("75%", "12 GB", "4 GB", "16 GB", "Normal", 0.75));
-        Assert.AreEqual(new MeterPresentation("75%", "12 GB", "Normal", 0.75, string.Empty) { Level = MeterLevel.High }, presentation);
+        var presentation = MeterPresentation.FromMemory(new MemoryLoad("75%", "12 GB", "4 GB", "16 GB", "12/16 GB", "Normal", 0.75));
+        Assert.AreEqual(new MeterPresentation("75%", "12 GB", "Normal", 0.75, string.Empty) { Level = MeterLevel.High, BarDetail = "12 GB" }, presentation);
     }
 
     [TestMethod]
@@ -59,7 +59,7 @@ public sealed class MeterPresentationTests
     public void GpuDetailsAreMemoryThenPeak()
     {
         var presentation = MeterPresentation.FromGpu(new GpuLoad("25%", "--", "50%", 0.25));
-        Assert.AreEqual(new MeterPresentation("25%", "--", "50%", 0.25, string.Empty), presentation);
+        Assert.AreEqual(new MeterPresentation("25%", "--", "50%", 0.25, string.Empty) { BarDetail = "--" }, presentation);
     }
 
     [TestMethod]
@@ -72,15 +72,15 @@ public sealed class MeterPresentationTests
     [TestMethod]
     public void DiskDetailsAreReadThenWriteThenFree()
     {
-        var presentation = MeterPresentation.FromDisk(new DiskLoad("75%", "1 GB", "0 B/s / 2.0 KB/s", "0 B/s", "2.0 KB/s", 0.75, 0, 1));
-        Assert.AreEqual(new MeterPresentation("75%", "0 B/s", "2.0 KB/s", 0.75, string.Empty) { ThirdDetail = "1 GB", Level = MeterLevel.High, FirstFraction = 0, SecondFraction = 1 }, presentation);
+        var presentation = MeterPresentation.FromDisk(new DiskLoad("75%", "1 GB", "3 GB", "3/4 GB", "0 B/s / 2.0 KB/s", "0 B/s", "2.0 KB/s", 0.75, 0, 1));
+        Assert.AreEqual(new MeterPresentation("75%", "0 B/s", "2.0 KB/s", 0.75, string.Empty) { ThirdDetail = "1 GB", Level = MeterLevel.High, FirstFraction = 0, SecondFraction = 1, BarDetail = "3 GB" }, presentation);
     }
 
     [TestMethod]
     public void NetworkDetailsAreDownloadThenUpload()
     {
         var presentation = MeterPresentation.FromNetwork(new NetworkLoad("in out", "2.00 MB/s", "0.50 MB/s", "2.00 MB/s / 0.50 MB/s", "Ethernet", 0.5, 0.4, 0.1));
-        Assert.AreEqual(new MeterPresentation("in out", "2.00 MB/s", "0.50 MB/s", 0.5, string.Empty) { ThirdDetail = "Ethernet", FirstFraction = 0.4, SecondFraction = 0.1 }, presentation);
+        Assert.AreEqual(new MeterPresentation("in out", "2.00 MB/s", "0.50 MB/s", 0.5, string.Empty) { ThirdDetail = "Ethernet", FirstFraction = 0.4, SecondFraction = 0.1, BarValue = "\u21932.00 MB/s", BarDetail = "\u21910.50 MB/s" }, presentation);
         Assert.IsTrue(presentation.ShowsSeries);
         Assert.AreEqual(0.4, presentation.HistoryFraction);
     }
@@ -99,11 +99,11 @@ public sealed class MeterPresentationTests
 
     [TestMethod]
     public void ABusyMemoryIsHigh() =>
-        Assert.AreEqual(MeterLevel.High, MeterPresentation.FromMemory(new MemoryLoad("80%", "19 GB", "5 GB", "24 GB", "Normal", 0.8)).Level);
+        Assert.AreEqual(MeterLevel.High, MeterPresentation.FromMemory(new MemoryLoad("80%", "19 GB", "5 GB", "24 GB", "19/24 GB", "Normal", 0.8)).Level);
 
     [TestMethod]
     public void ANearlyFullDiskIsCritical() =>
-        Assert.AreEqual(MeterLevel.Critical, MeterPresentation.FromDisk(new DiskLoad("95%", "5 GB", "0 B/s", "0 B/s", "0 B/s", 0.95, 0, 0)).Level);
+        Assert.AreEqual(MeterLevel.Critical, MeterPresentation.FromDisk(new DiskLoad("95%", "5 GB", "95 GB", "95/100 GB", "0 B/s", "0 B/s", "0 B/s", 0.95, 0, 0)).Level);
 
     [TestMethod]
     public void AFullBatteryStaysNormal() =>

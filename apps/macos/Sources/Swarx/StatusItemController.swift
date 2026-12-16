@@ -8,7 +8,6 @@ final class StatusItemController: NSObject {
     private static let refreshInterval = Duration.seconds(1)
     private static let refreshTolerance = Duration.milliseconds(100)
     private static let flashColor = NSColor.systemOrange
-    private let batteryItem: NSStatusItem?
     private let diskItem: NSStatusItem
     private let networkItem: NSStatusItem
     private let memoryItem: NSStatusItem
@@ -20,7 +19,6 @@ final class StatusItemController: NSObject {
     private var refreshTask: Task<Void, Never>?
 
     init(state: OverviewState, meters: Meters, settings: SettingsModel) {
-        batteryItem = Self.makeBatteryItem(hasBattery: meters.hasBattery)
         diskItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         networkItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
         memoryItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
@@ -36,7 +34,6 @@ final class StatusItemController: NSObject {
         configure(memoryItem, symbol: MeterSymbol.memory, id: "Memory", title: SwarxText.memory)
         configure(networkItem, symbol: MeterSymbol.network, id: "Network", title: SwarxText.network)
         configure(diskItem, symbol: MeterSymbol.disk, id: "Disk", title: SwarxText.disk)
-        configureBattery()
         showReadings()
         startRefreshing()
     }
@@ -74,7 +71,6 @@ final class StatusItemController: NSObject {
         show(meters.memory, in: memoryItem, title: SwarxText.memory)
         show(meters.network, in: networkItem, title: SwarxText.network)
         show(meters.disk, in: diskItem, title: SwarxText.disk)
-        showBattery()
         applySettings()
         flashJumps()
     }
@@ -95,12 +91,6 @@ final class StatusItemController: NSObject {
         apply(to: memoryItem, meter: .memory)
         apply(to: networkItem, meter: .network)
         apply(to: diskItem, meter: .disk)
-        applyToBattery()
-    }
-
-    private func applyToBattery() {
-        guard let batteryItem else { return }
-        apply(to: batteryItem, meter: .battery)
     }
 
     private func apply(to item: NSStatusItem, meter: MeterChoice) {
@@ -111,23 +101,8 @@ final class StatusItemController: NSObject {
         StatusItemWidth.fit(item, widest: StatusItemWidth.widest(for: meter))
     }
 
-    private static func makeBatteryItem(hasBattery: Bool) -> NSStatusItem? {
-        guard hasBattery else { return nil }
-        return NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
-    }
-
-    private func configureBattery() {
-        guard let batteryItem else { return }
-        configure(batteryItem, symbol: MeterSymbol.battery, id: "Battery", title: SwarxText.battery)
-    }
-
-    private func showBattery() {
-        guard let batteryItem else { return }
-        show(meters.battery, in: batteryItem, title: SwarxText.battery)
-    }
-
     private func show<Value: MeterReading>(_ model: ReadingModel<Value>, in item: NSStatusItem, title: String) {
-        let text = model.menuBarText
+        let text = model.statusBarText
         item.button?.attributedTitle = MenuBarTitle.text(text, level: model.level)
         StatusItemWidth.grow(item)
         item.button?.setAccessibilityValue("\(title) \(text)")
