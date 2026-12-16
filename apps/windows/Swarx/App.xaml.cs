@@ -26,6 +26,8 @@ public partial class App : Application
     public App()
     {
         InitializeComponent();
+        UnhandledException += (_, args) => CrashLog.Write(args.Exception);
+        AppDomain.CurrentDomain.UnhandledException += (_, args) => CrashLog.Write(args.ExceptionObject);
     }
 
     protected override void OnLaunched(LaunchActivatedEventArgs args)
