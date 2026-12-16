@@ -18,7 +18,7 @@ public sealed partial class MeterSection : UserControl
 
     public string Title { get; }
 
-    public string BarName => $"{Title} use";
+    public string BarName => StatsText.MeterUse(Title);
 
     public string FirstName { get; }
 

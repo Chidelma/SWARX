@@ -103,6 +103,8 @@ The Rust text table is `crates/stats-core/locales/en.txt`. To add a language, co
 
 The macOS text is in `apps/macos/Sources/StatsKit/Localizable.xcstrings`. Open it in Xcode, add the language, and fill in each entry.
 
+The Windows text is in `apps/windows/StatsKit/Strings.resx`. Copy it to `Strings.<language>.resx` (for example `Strings.de.resx`) and translate each `<value>`.
+
 ## Branches
 
 - `develop` holds finished work waiting for a release.

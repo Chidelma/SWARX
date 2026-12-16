@@ -51,7 +51,7 @@ Each layer depends only on the layers below it.
     d. Text tables. All text the user sees lives in one table per platform, in English for now:
        1. The Rust text (shared messages, units and the whole Linux app) is in `crates/stats-core/locales/en.txt`, one `key = text` line per entry. `TextKey` names every key, and `UiText` picks the table for the system language (through `sys-locale`), falling back to English for any missing entry. (Done.)
        2. The macOS app and widget: `apps/macos/Sources/StatsKit/Localizable.xcstrings`, a String Catalog keyed by the English text. `StatsText` looks each text up in the StatsKit bundle, and a test checks that every key is in the built table. (Done.)
-       3. The Windows app: a resource file.
+       3. The Windows app: `apps/windows/StatsKit/Strings.resx`. `StatsText` reads it through a `ResourceManager`, the XAML binds to `StatsText`, and a test checks that every `StatsText` member has an entry. (Done.)
     e. Signing and notarization (waits for the owner's Developer ID certificate).
 
 ## Known platform limits

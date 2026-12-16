@@ -10,9 +10,6 @@ namespace Stats;
 
 public sealed class TrayIconController : IDisposable
 {
-    private const string ToggleLabel = "Show or Hide Details";
-    private const string QuitLabel = "Quit Stats";
-
     private readonly TaskbarIcon icon;
     private string iconText = MeterPresentation.Waiting.IconText;
     private bool iconFlashing;
@@ -68,9 +65,9 @@ public sealed class TrayIconController : IDisposable
     private static MenuFlyout CreateMenu(OverviewWindow window)
     {
         var menu = new MenuFlyout();
-        menu.Items.Add(new MenuFlyoutItem { Text = ToggleLabel, Command = new ActionCommand(window.Toggle) });
+        menu.Items.Add(new MenuFlyoutItem { Text = StatsText.ShowOrHideDetails, Command = new ActionCommand(window.Toggle) });
         menu.Items.Add(new MenuFlyoutSeparator());
-        menu.Items.Add(new MenuFlyoutItem { Text = QuitLabel, Command = new ActionCommand(Application.Current.Exit) });
+        menu.Items.Add(new MenuFlyoutItem { Text = StatsText.QuitStats, Command = new ActionCommand(Application.Current.Exit) });
         return menu;
     }
 }

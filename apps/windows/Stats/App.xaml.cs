@@ -50,12 +50,12 @@ public partial class App : Application
         var batteryMonitor = new BatteryMonitor();
         return new MeterList(
         [
-            new("CPU", "User", "System", new ReadingModel(() => MeterPresentation.FromCpu(cpuMonitor.ReadLoad()))),
-            new("GPU", "Memory in use", "Highest this session", new ReadingModel(() => MeterPresentation.FromGpu(gpuMonitor.ReadLoad()))),
-            new("Memory", "Used", "Pressure", new ReadingModel(() => MeterPresentation.FromMemory(memoryMonitor.ReadLoad()))),
-            new("Network", "Interface", "Download / upload", new ReadingModel(() => MeterPresentation.FromNetwork(networkMonitor.ReadLoad()))),
-            new("Disk", "Free", "Read / write", new ReadingModel(() => MeterPresentation.FromDisk(diskMonitor.ReadLoad()))),
-            new("Battery", "State", "Time remaining", new ReadingModel(() => MeterPresentation.FromBattery(batteryMonitor.ReadLoad()))),
+            new(StatsText.Cpu, StatsText.User, StatsText.System, new ReadingModel(() => MeterPresentation.FromCpu(cpuMonitor.ReadLoad()))),
+            new(StatsText.Gpu, StatsText.MemoryInUse, StatsText.HighestThisSession, new ReadingModel(() => MeterPresentation.FromGpu(gpuMonitor.ReadLoad()))),
+            new(StatsText.Memory, StatsText.Used, StatsText.Pressure, new ReadingModel(() => MeterPresentation.FromMemory(memoryMonitor.ReadLoad()))),
+            new(StatsText.Network, StatsText.Interface, StatsText.DownloadUpload, new ReadingModel(() => MeterPresentation.FromNetwork(networkMonitor.ReadLoad()))),
+            new(StatsText.Disk, StatsText.Free, StatsText.ReadWrite, new ReadingModel(() => MeterPresentation.FromDisk(diskMonitor.ReadLoad()))),
+            new(StatsText.Battery, StatsText.State, StatsText.TimeRemaining, new ReadingModel(() => MeterPresentation.FromBattery(batteryMonitor.ReadLoad()))),
         ]);
     }
 

@@ -14,7 +14,6 @@ public sealed class CoreBars : UserControl
     private const double Gap = 2;
     private const string BarBrushName = "AccentFillColorDefaultBrush";
     private const string TrackBrushName = "SubtleFillColorSecondaryBrush";
-    private const string AccessibleName = "Use per core";
     private readonly ReadingModel model;
     private readonly Grid grid = new() { Height = BarHeight, ColumnSpacing = Gap };
 
@@ -22,7 +21,7 @@ public sealed class CoreBars : UserControl
     {
         this.model = model;
         Content = grid;
-        AutomationProperties.SetName(this, AccessibleName);
+        AutomationProperties.SetName(this, StatsText.UsePerCore);
         model.PropertyChanged += (_, _) => Draw();
     }
 
