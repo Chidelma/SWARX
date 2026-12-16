@@ -20,11 +20,7 @@ impl NetworkSummary {
         let download_text = RateFormatter::megabytes(rates.download_bytes_per_second());
         let upload_text = RateFormatter::megabytes(rates.upload_bytes_per_second());
         Self {
-            headline_text: format!(
-                "{}{download_text} {}{upload_text}",
-                Self::DOWN_ARROW,
-                Self::UP_ARROW
-            ),
+            headline_text: Self::headline(&rates),
             activity_text: format!("{download_text} / {upload_text}"),
             interface_text: Self::UNKNOWN_TEXT.to_owned(),
             download_text,
@@ -33,6 +29,17 @@ impl NetworkSummary {
                 rates.total_bytes_per_second() / rates.peak_bytes_per_second(),
             ),
         }
+    }
+
+    fn headline(rates: &NetworkRates) -> String {
+        format!(
+            "{}{} {}{} {}",
+            Self::DOWN_ARROW,
+            RateFormatter::megabyte_number(rates.download_bytes_per_second()),
+            Self::UP_ARROW,
+            RateFormatter::megabyte_number(rates.upload_bytes_per_second()),
+            RateFormatter::megabyte_unit()
+        )
     }
 
     #[must_use]

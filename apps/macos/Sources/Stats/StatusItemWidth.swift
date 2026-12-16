@@ -4,7 +4,7 @@ import StatsBridge
 @MainActor
 enum StatusItemWidth {
     private static let widestPercent = "100%"
-    private static let widestRate = "\u{2193}999.99 MB/s \u{2191}999.99 MB/s"
+    private static let widestRate = "\u{2193}99.99 \u{2191}99.99 MB/s"
 
     static func widest(for meter: MeterChoice) -> String {
         meter == .network ? widestRate : widestPercent
@@ -16,5 +16,10 @@ enum StatusItemWidth {
         button.title = widest
         item.length = button.fittingSize.width.rounded(.up)
         button.attributedTitle = title
+    }
+
+    static func grow(_ item: NSStatusItem) {
+        guard let button = item.button, item.length != NSStatusItem.variableLength else { return }
+        item.length = max(item.length, button.fittingSize.width.rounded(.up))
     }
 }

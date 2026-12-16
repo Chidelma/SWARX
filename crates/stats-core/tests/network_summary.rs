@@ -4,10 +4,7 @@ use stats_core::{NetworkRates, NetworkSummary};
 fn shows_download_and_upload_with_arrows() {
     let summary =
         NetworkSummary::from_rates(NetworkRates::new(1_572_864.0, 524_288.0, 4_194_304.0));
-    assert_eq!(
-        summary.headline_text(),
-        "\u{2193}1.50 MB/s \u{2191}0.50 MB/s"
-    );
+    assert_eq!(summary.headline_text(), "\u{2193}1.50 \u{2191}0.50 MB/s");
     assert_eq!(summary.download_text(), "1.50 MB/s");
     assert_eq!(summary.upload_text(), "0.50 MB/s");
     assert!((summary.fraction() - 0.5).abs() < f64::EPSILON);

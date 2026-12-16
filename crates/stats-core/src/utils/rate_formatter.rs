@@ -26,12 +26,22 @@ impl RateFormatter {
 
     #[must_use]
     pub fn megabytes(bytes_per_second: f64) -> String {
-        let value = bytes_per_second.max(0.0) / Self::MEGABYTE;
         format!(
             "{} {}",
-            Self::localized(&format!("{value:.2}")),
-            UiText::get(TextKey::UnitMegabytesPerSecond)
+            Self::megabyte_number(bytes_per_second),
+            Self::megabyte_unit()
         )
+    }
+
+    #[must_use]
+    pub fn megabyte_number(bytes_per_second: f64) -> String {
+        let value = bytes_per_second.max(0.0) / Self::MEGABYTE;
+        Self::localized(&format!("{value:.2}"))
+    }
+
+    #[must_use]
+    pub fn megabyte_unit() -> &'static str {
+        UiText::get(TextKey::UnitMegabytesPerSecond)
     }
 
     fn localized(number: &str) -> String {
