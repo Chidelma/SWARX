@@ -12,6 +12,7 @@ impl RateFormatter {
     const STEP: f64 = 1024.0;
     const DECIMAL_LIMIT: f64 = 10.0;
     const POINT: char = '.';
+    const MEGABYTE: f64 = Self::STEP * Self::STEP;
 
     #[must_use]
     pub fn rate(bytes_per_second: f64) -> String {
@@ -21,6 +22,20 @@ impl RateFormatter {
             Self::number_text(value, unit_index),
             UiText::get(Self::UNITS[unit_index])
         )
+    }
+
+    #[must_use]
+    pub fn megabytes(bytes_per_second: f64) -> String {
+        let value = bytes_per_second.max(0.0) / Self::MEGABYTE;
+        format!(
+            "{} {}",
+            Self::localized(&format!("{value:.2}")),
+            UiText::get(TextKey::UnitMegabytesPerSecond)
+        )
+    }
+
+    fn localized(number: &str) -> String {
+        number.replace(Self::POINT, UiText::get(TextKey::NumberDecimalSeparator))
     }
 
     fn scale(bytes_per_second: f64) -> (f64, usize) {
@@ -37,6 +52,6 @@ impl RateFormatter {
         if unit_index == 0 || value >= Self::DECIMAL_LIMIT {
             return format!("{value:.0}");
         }
-        format!("{value:.1}").replace(Self::POINT, UiText::get(TextKey::NumberDecimalSeparator))
+        Self::localized(&format!("{value:.1}"))
     }
 }

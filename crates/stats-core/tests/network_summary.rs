@@ -2,10 +2,14 @@ use stats_core::{NetworkRates, NetworkSummary};
 
 #[test]
 fn shows_download_and_upload_with_arrows() {
-    let summary = NetworkSummary::from_rates(NetworkRates::new(1536.0, 512.0, 4096.0));
-    assert_eq!(summary.headline_text(), "\u{2193}1.5 KB/s \u{2191}512 B/s");
-    assert_eq!(summary.download_text(), "1.5 KB/s");
-    assert_eq!(summary.upload_text(), "512 B/s");
+    let summary =
+        NetworkSummary::from_rates(NetworkRates::new(1_572_864.0, 524_288.0, 4_194_304.0));
+    assert_eq!(
+        summary.headline_text(),
+        "\u{2193}1.50 MB/s \u{2191}0.50 MB/s"
+    );
+    assert_eq!(summary.download_text(), "1.50 MB/s");
+    assert_eq!(summary.upload_text(), "0.50 MB/s");
     assert!((summary.fraction() - 0.5).abs() < f64::EPSILON);
 }
 
@@ -18,10 +22,12 @@ fn shows_an_empty_bar_before_any_traffic() {
 #[test]
 fn shows_download_and_upload_together_and_the_interface_name() {
     let summary = stats_core::NetworkSummary::from_rates(stats_core::NetworkRates::new(
-        1536.0, 512.0, 2048.0,
+        1_572_864.0,
+        524_288.0,
+        2_097_152.0,
     ))
     .with_interface(Some("en0"));
-    assert_eq!(summary.activity_text(), "1.5 KB/s / 512 B/s");
+    assert_eq!(summary.activity_text(), "1.50 MB/s / 0.50 MB/s");
     assert_eq!(summary.interface_text(), "en0");
 }
 

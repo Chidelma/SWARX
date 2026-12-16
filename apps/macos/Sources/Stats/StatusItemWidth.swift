@@ -4,7 +4,7 @@ import StatsBridge
 @MainActor
 enum StatusItemWidth {
     private static let widestPercent = "100%"
-    private static let widestRate = "\u{2193}1023 MB/s \u{2191}1023 MB/s"
+    private static let widestRate = "\u{2193}999.99 MB/s \u{2191}999.99 MB/s"
 
     static func widest(for meter: MeterChoice) -> String {
         meter == .network ? widestRate : widestPercent

@@ -17,8 +17,8 @@ impl NetworkSummary {
 
     #[must_use]
     pub fn from_rates(rates: NetworkRates) -> Self {
-        let download_text = RateFormatter::rate(rates.download_bytes_per_second());
-        let upload_text = RateFormatter::rate(rates.upload_bytes_per_second());
+        let download_text = RateFormatter::megabytes(rates.download_bytes_per_second());
+        let upload_text = RateFormatter::megabytes(rates.upload_bytes_per_second());
         Self {
             headline_text: format!(
                 "{}{download_text} {}{upload_text}",
