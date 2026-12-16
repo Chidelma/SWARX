@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using Microsoft.UI.Xaml;
 using Swarx.Bridge;
 using Swarx.Kit;
@@ -13,6 +14,7 @@ public partial class App : Application
 {
     private const string SettingsFolderName = "Swarx";
     private const string SettingsFileName = "settings.txt";
+    private const string ShowArgument = "--show";
     private OverviewWindow? window;
 
     public TrayIconController? Tray { get; private set; }
@@ -39,7 +41,7 @@ public partial class App : Application
         Strip = new TaskbarStrip(window.Toggle);
         Timer = new MeterRefreshTimer(() => Refresh(meters, devices, traySetting));
         Timer.Start();
-        window.ShowOverview();
+        ShowAtStart(window, Tray is null);
     }
 
     private static string SettingsPath() =>
@@ -94,6 +96,14 @@ public partial class App : Application
         Strip?.Show(TaskbarStripText.For(meters, traySetting.IsShown));
     }
 
+    private static void ShowAtStart(OverviewWindow window, bool noTray)
+    {
+        if (noTray || Environment.GetCommandLineArgs().Contains(ShowArgument))
+        {
+            window.ShowOverview();
+        }
+    }
+
     private static TrayIconController? StartTray(OverviewWindow window, MeterList meters)
     {
         try
@@ -103,7 +113,7 @@ public partial class App : Application
         catch (Exception error) when (error is InvalidOperationException or System.Runtime.InteropServices.COMException)
         {
             Trace.TraceWarning("Swarx could not add a notification area icon, so closing the window quits: {0}", error.Message);
-            window.ExitOnClose();
+            window.UseAsNormalWindow();
             return null;
         }
     }

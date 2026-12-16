@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Linq;
 using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
@@ -16,6 +17,11 @@ public sealed partial class OverviewWindow : Window
     private const double RowHeightInPixels = 200;
     private const int ColumnCount = 2;
     private const double ScreenMarginInPixels = 48;
+    private const double PopupMarginInPixels = 12;
+    private static readonly TimeSpan ReopenGuard = TimeSpan.FromMilliseconds(400);
+    private readonly Stopwatch sinceAutoHide = new();
+    private OverlappedPresenter? presenter;
+    private bool pinned;
     private const string IconFile = @"Assets\swarx.ico";
 
     public OverviewWindow(OverviewPresentation presentation, MeterList meters, DeviceListModel devices, TraySetting traySetting)
@@ -27,6 +33,8 @@ public sealed partial class OverviewWindow : Window
         ConnectLaunchSwitch();
         ConnectTrayChoice(meters, traySetting);
         AppWindow.Closing += HideInsteadOfClosing;
+        Activated += HideWhenDeactivated;
+        AppWindow.IsShownInSwitchers = false;
         AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, IconFile));
         ConfigurePresenter();
         ResizeForDisplay(meters.Meters.Count);
@@ -40,11 +48,18 @@ public sealed partial class OverviewWindow : Window
 
     public void ShowOverview()
     {
+        PlaceAboveTaskbar();
         AppWindow.Show();
         Activate();
     }
 
-    public void ExitOnClose() => AppWindow.Closing -= HideInsteadOfClosing;
+    public void UseAsNormalWindow()
+    {
+        pinned = true;
+        AppWindow.Closing -= HideInsteadOfClosing;
+        AppWindow.IsShownInSwitchers = true;
+        presenter?.SetBorderAndTitleBar(true, true);
+    }
 
     private void ToggleVisibility()
     {
@@ -53,7 +68,34 @@ public sealed partial class OverviewWindow : Window
             AppWindow.Hide();
             return;
         }
+        ShowUnlessJustHidden();
+    }
+
+    private void ShowUnlessJustHidden()
+    {
+        if (sinceAutoHide.IsRunning && sinceAutoHide.Elapsed < ReopenGuard)
+        {
+            return;
+        }
         ShowOverview();
+    }
+
+    private void HideWhenDeactivated(object sender, WindowActivatedEventArgs args)
+    {
+        if (pinned || args.WindowActivationState != WindowActivationState.Deactivated)
+        {
+            return;
+        }
+        AppWindow.Hide();
+        sinceAutoHide.Restart();
+    }
+
+    private void PlaceAboveTaskbar()
+    {
+        var workArea = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
+        var margin = (int)(PopupMarginInPixels * WindowDpi.ScaleOf(this));
+        var size = AppWindow.Size;
+        AppWindow.Move(new PointInt32(workArea.X + workArea.Width - size.Width - margin, workArea.Y + workArea.Height - size.Height - margin));
     }
 
     private void HideInsteadOfClosing(AppWindow sender, AppWindowClosingEventArgs args)
@@ -81,10 +123,12 @@ public sealed partial class OverviewWindow : Window
 
     private void ConfigurePresenter()
     {
-        var presenter = OverlappedPresenter.Create();
+        presenter = OverlappedPresenter.Create();
         presenter.IsResizable = false;
         presenter.IsMaximizable = false;
         presenter.IsMinimizable = false;
+        presenter.IsAlwaysOnTop = true;
+        presenter.SetBorderAndTitleBar(true, false);
         AppWindow.SetPresenter(presenter);
     }
 
@@ -120,7 +164,6 @@ public sealed partial class OverviewWindow : Window
         var wanted = BaseHeightInPixels + (RowHeightInPixels * rows);
         var workArea = DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary).WorkArea;
         var height = Math.Min((int)(wanted * scale), workArea.Height - (int)(ScreenMarginInPixels * scale));
-        var top = workArea.Y + ((workArea.Height - height) / 2);
-        AppWindow.MoveAndResize(new RectInt32(AppWindow.Position.X, top, (int)(WidthInPixels * scale), height));
+        AppWindow.Resize(new SizeInt32((int)(WidthInPixels * scale), height));
     }
 }
