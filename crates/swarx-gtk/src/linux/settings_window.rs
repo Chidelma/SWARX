@@ -17,9 +17,8 @@ impl SettingsWindow {
     const HEADING_STYLE: &'static str = "title-3";
 
     #[must_use]
-    pub fn build(application: &gtk::Application, flash: FlashSetting) -> Window {
+    pub fn build(flash: FlashSetting) -> Window {
         let window = Window::builder()
-            .application(application)
             .title(Self::APP_NAME)
             .default_width(Self::WIDTH)
             .resizable(false)
