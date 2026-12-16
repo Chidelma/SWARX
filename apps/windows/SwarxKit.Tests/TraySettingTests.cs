@@ -87,7 +87,7 @@ public sealed class TraySettingTests
         setting.SetShown(3, false);
         setting.SetShown(3, false);
         using var reloaded = new SettingsStore(path);
-        Assert.AreEqual(1, reloaded.Load().HiddenMeters.Count);
+        Assert.AreEqual(1, reloaded.Load().HiddenMeters.Length);
     }
 
     [TestMethod]
