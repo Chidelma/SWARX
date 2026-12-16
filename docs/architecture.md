@@ -24,7 +24,6 @@ Each layer depends only on the layers below it.
 | Network | `sysctl NET_RT_IFLIST2` (64-bit byte counters, loopback skipped) | `/proc/net/dev` (`lo` skipped) | `GetIfTable2` (hardware interfaces only) |
 | Battery | IOKit `AppleSmartBattery` (`BatteryInstalled`, capacity, charging flags, `TimeRemaining`) | `/sys/class/power_supply/*` with `type` Battery and no `Device` scope (`capacity`, `status`, and `energy_now`/`energy_full`/`power_now` or `charge_now`/`charge_full`/`current_now` for the time left) | `GetSystemPowerStatus` |
 | GPU | IOKit `IOAccelerator` `PerformanceStatistics` (`Device Utilization %`, `In use system memory`) | `/sys/class/drm/card*/device/gpu_busy_percent` and `mem_info_vram_used` (AMD drivers) | PDH `\GPU Engine(*engtype_3D)\Utilization Percentage` and `\GPU Adapter Memory(*)\Dedicated Usage` |
-| Device batteries | I/O Registry `AppleDeviceManagementHIDEventService` `BatteryPercent` and `Product` | `/sys/class/power_supply/*` with `scope` Device (`capacity`, `model_name`) | SetupAPI over present devices, property `{104EA319-6EE2-4701-BD47-8DDBF425BBE5} 2` (Bluetooth battery) and `DEVPKEY_Device_FriendlyName` |
 
 ## Slices
 
@@ -38,7 +37,7 @@ Each layer depends only on the layers below it.
 7. Disk: used percent and free space of the main disk, plus read and write speed, refreshed every second. (Done.)
 8. Battery: charge percent, state and time remaining, refreshed every second; a computer without a battery shows "This computer has no battery", and the Mac shows no battery menu bar item. On Linux, `SupplyLevels` works out the time left from the energy or charge left and the present power or current. (Done.)
 9. GPU: use percent, memory in use and the highest use this session, refreshed every second; a computer that reports no GPU use says so (the test VMs do). Menu bar items keep a fixed name, so their order stays the same. (Done.)
-10. Device batteries: a list of connected devices that report a battery, read every 30 seconds. The Windows window now scrolls and never grows past the screen. (Done.)
+10. Device batteries: a list of connected devices that report a battery, read every 30 seconds. The Windows window now scrolls and never grows past the screen. (Done; the device list was removed from every system on 2026-12-16.)
 11. a. History graphs: each meter keeps its last 60 readings (one minute) in `FractionHistory` and draws them as a filled area under its bar. (Done.)
     b. Memory pressure and the network interface name: Memory shows Used and Pressure, Network shows Interface (the connection that moved the most data) and Download / upload. (Done.)
     b2. Per-core CPU bars: one bar per core under the CPU graph (host_processor_info on macOS, the cpuN lines of /proc/stat on Linux, NtQuerySystemInformation on Windows). (Done.)
@@ -46,7 +45,7 @@ Each layer depends only on the layers below it.
     c2. Flash on big jumps: when CPU, GPU or Memory rises by 25 points or more in one second, the macOS menu bar item turns orange, the Windows tray icon turns orange, and the Linux tray icon asks for attention. A setting turns it off. (Done.)
 12. macOS widgets: the SwarxWidgets extension (WidgetKit, sandboxed) shows CPU, Memory, Disk, Battery and GPU use in a small (four meters) or medium (two columns) widget. It reads the values itself through SwarxKit's `SnapshotReader` and the Rust bridge, so it needs no App Group and no signing team, and asks for a new reading every 15 minutes. A meter that cannot be read in the sandbox is left out. (Done.)
 13. a. Accessibility: every bar, core chart and switch has a name a screen reader can read (VoiceOver, Narrator, Orca). The per-core chart also gives each core's use as text (`PercentList`), and the history graphs are hidden from screen readers because the headline already gives the value. (Done.)
-    b. Energy: the Mac refresh sleeps with a 100 ms tolerance and the Linux refresh uses a whole-second GLib timer, so the system can group wake-ups. The macOS widget asks for a reading every 15 minutes, and device batteries are read at most every 30 seconds. The Linux lane prints the app's steady CPU use per second. (Done.)
+    b. Energy: the Mac refresh sleeps with a 100 ms tolerance and the Linux refresh uses a whole-second GLib timer, so the system can group wake-ups. The macOS widget asks for a reading every 15 minutes. The Linux lane prints the app's steady CPU use per second. (Done.)
     c. Packaging: `scripts/package-macos.sh` builds a Release `Swarx.app` (with the widget) and zips it, `scripts/package-linux.sh` builds a `.deb` (binary and desktop file, needs GTK 4.10 or newer), and `scripts/package-windows.ps1` publishes the Windows build for ARM64 with both .NET and the Windows App SDK inside it, checks that the .NET runtime is there, and zips it, so it starts on a PC with nothing else installed. Output goes to `dist/`. The Mac build is signed ad hoc, with the hardened runtime off, until a Developer ID certificate is added: the hardened runtime only loads frameworks from the same team, and ad hoc code has no team. The script starts the built app for 3 seconds to prove it launches. (Done.)
     d. Text tables. All text the user sees lives in one table per platform, in English for now:
        1. The Rust text (shared messages, units and the whole Linux app) is in `crates/swarx-core/locales/en.txt`, one `key = text` line per entry. `TextKey` names every key, and `UiText` picks the table for the system language (through `sys-locale`), falling back to English for any missing entry. (Done.)
@@ -59,8 +58,6 @@ Each layer depends only on the layers below it.
 
 - Memory pressure comes from `kern.memorystatus_vm_pressure_level` on macOS and from `/proc/pressure/memory` (some avg10: 10% or more is Warning, 30% or more is Critical) on Linux. Windows has no such value, so Swarx judges it from available memory (under 20% is Warning, under 10% is Critical); Linux does the same when the pressure file is missing.
 
-- Device batteries on macOS come only from devices that publish `BatteryPercent` (mostly Apple keyboards, mice and trackpads). Other Bluetooth LE devices, such as a Satechi mouse, would need CoreBluetooth and a Bluetooth permission prompt; Swarx does not do that.
-- On Linux, device batteries come from the kernel's power supply list (HID devices with `scope` Device). BlueZ battery levels over D-Bus are not read.
 
 - GNOME shows no tray icons unless the user installs the AppIndicator extension.
 - Wayland does not let an app place its own window, so the Linux window opens where the compositor puts it, not under the tray icon.

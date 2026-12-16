@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Diagnostics;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.UI.Dispatching;
@@ -8,11 +7,9 @@ using Swarx.Kit;
 
 namespace Swarx;
 
-public sealed class BackgroundRefresh(MeterList meters, DeviceListModel devices, Action shown)
+public sealed class BackgroundRefresh(MeterList meters, Action shown)
 {
-    private static readonly TimeSpan DeviceInterval = TimeSpan.FromSeconds(10);
     private readonly DispatcherQueue queue = DispatcherQueue.GetForCurrentThread();
-    private readonly Stopwatch sinceDevices = new();
     private int reading;
 
     public void Tick() => StartUnlessBusy();
@@ -31,8 +28,7 @@ public sealed class BackgroundRefresh(MeterList meters, DeviceListModel devices,
         try
         {
             var readings = meters.ReadAll();
-            var deviceList = ReadDevicesWhenDue();
-            queue.TryEnqueue(() => Show(readings, deviceList));
+            queue.TryEnqueue(() => Show(readings));
         }
         finally
         {
@@ -40,29 +36,9 @@ public sealed class BackgroundRefresh(MeterList meters, DeviceListModel devices,
         }
     }
 
-    private DeviceListPresentation? ReadDevicesWhenDue()
-    {
-        if (sinceDevices.IsRunning && sinceDevices.Elapsed < DeviceInterval)
-        {
-            return null;
-        }
-        sinceDevices.Restart();
-        return devices.ReadNext();
-    }
-
-    private void Show(IReadOnlyList<MeterPresentation> readings, DeviceListPresentation? deviceList)
+    private void Show(IReadOnlyList<MeterPresentation> readings)
     {
         meters.ShowAll(readings);
-        ShowDevices(deviceList);
         shown();
-    }
-
-    private void ShowDevices(DeviceListPresentation? deviceList)
-    {
-        if (deviceList is null)
-        {
-            return;
-        }
-        devices.Show(deviceList);
     }
 }

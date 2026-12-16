@@ -103,23 +103,6 @@
         }
       }
     },
-    "Devices": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Devices"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Appareils"
-          }
-        }
-      }
-    },
     "Disk": {
       "extractionState": "manual",
       "localizations": {

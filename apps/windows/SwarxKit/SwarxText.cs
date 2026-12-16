@@ -49,7 +49,6 @@ public static class SwarxText
 
     public static string TimeRemaining => Text(nameof(TimeRemaining));
 
-    public static string Devices => Text(nameof(Devices));
 
     public static string ProcessorCores => Text(nameof(ProcessorCores));
 

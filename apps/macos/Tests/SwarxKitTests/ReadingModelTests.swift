@@ -73,8 +73,8 @@ struct ReadingModelTests {
     }
 
     @Test func showsNoBarsForOtherMeters() {
-        let list = DeviceBatteryList(headlineText: "None", items: [], messageText: "")
-        #expect(list.barFractions.isEmpty)
+        let load = BatteryLoad(percentText: "50%", stateText: "Charging", timeText: "45 min", fraction: 0.5)
+        #expect(load.barFractions.isEmpty)
     }
 
     @Test func reportsAJumpInTheReading() {
@@ -89,30 +89,16 @@ struct ReadingModelTests {
     }
 
     @Test func recordsTheHistoryOfLoadedReadings() {
-        let list = DeviceBatteryList(headlineText: "None", items: [], messageText: "")
-        let model = ReadingModel(read: { list })
+        let load = BatteryLoad(percentText: "50%", stateText: "Charging", timeText: "45 min", fraction: 0.5)
+        let model = ReadingModel(read: { load })
         model.refresh()
         #expect(model.graphPoints.count == 3)
     }
 
     @Test func keepsNoHistoryForFailedReadings() {
-        let model = ReadingModel<DeviceBatteryList>(read: { throw BridgeError.Probe(message: "no access") })
+        let model = ReadingModel<BatteryLoad>(read: { throw BridgeError.Probe(message: "no access") })
         model.refresh()
         #expect(model.graphPoints.isEmpty)
-    }
-
-    @Test func listsTheDeviceBatteriesOfThisComputer() {
-        let monitor = DeviceBatteryMonitor()
-        let model = ReadingModel(read: monitor.readList)
-        model.refresh()
-        #expect(model.menuBarText != "--")
-    }
-
-    @Test func listsEachDeviceWithItsPercent() {
-        let item = DeviceBatteryItem(name: "Keyboard", percentText: "81%", fraction: 0.81)
-        let list = DeviceBatteryList(headlineText: "1 device", items: [item], messageText: "")
-        #expect(list.detailValues == ["Keyboard 81%"])
-        #expect(list.headlineText == "1 device")
     }
 
     @Test func listsBatteryDetailsAsStateThenTime() {

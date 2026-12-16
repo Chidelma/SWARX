@@ -21,7 +21,6 @@ public final class SwarxText {
     public static var free: String { text("Free") }
     public static var state: String { text("State") }
     public static var timeRemaining: String { text("Time remaining") }
-    public static var devices: String { text("Devices") }
     public static var processorCores: String { text("Processor cores") }
     public static var usePerCore: String { text("Use per core") }
     public static var settings: String { text("Settings…") }

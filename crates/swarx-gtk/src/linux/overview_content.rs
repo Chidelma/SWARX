@@ -57,7 +57,6 @@ impl OverviewContent {
 
     fn append_meters(content: &gtk::Box, meters: &MeterViews) {
         content.append(&Self::meter_grid(meters));
-        content.append(meters.devices().widget());
     }
 
     fn meter_grid(meters: &MeterViews) -> Grid {

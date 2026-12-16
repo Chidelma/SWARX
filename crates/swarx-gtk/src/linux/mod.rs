@@ -1,6 +1,5 @@
 mod autostart_entry;
 mod card_style;
-mod device_list_view;
 mod failure_view;
 mod flash_setting;
 mod host_details_view;
@@ -26,7 +25,6 @@ mod tray_rows;
 
 pub use autostart_entry::AutostartEntry;
 pub use card_style::CardStyle;
-pub use device_list_view::DeviceListView;
 pub use failure_view::FailureView;
 pub use flash_setting::FlashSetting;
 pub use host_details_view::HostDetailsView;

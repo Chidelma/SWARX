@@ -1,7 +1,7 @@
 use gtk::prelude::*;
 use swarx_core::{BatterySummary, TextKey, UiText};
 
-use crate::linux::{DeviceListView, MeterReadings, MeterView, ReadingState};
+use crate::linux::{MeterReadings, MeterView, ReadingState};
 
 #[derive(Clone, Debug)]
 pub struct MeterViews {
@@ -11,7 +11,6 @@ pub struct MeterViews {
     network: MeterView,
     disk: MeterView,
     battery: MeterView,
-    devices: DeviceListView,
 }
 
 impl MeterViews {
@@ -47,7 +46,6 @@ impl MeterViews {
             network: Self::meter(Self::NETWORK_TITLE, Self::NETWORK_DETAILS),
             disk: Self::meter(Self::DISK_TITLE, Self::DISK_DETAILS),
             battery: Self::meter(Self::BATTERY_TITLE, Self::BATTERY_DETAILS),
-            devices: DeviceListView::new(),
         }
     }
 
@@ -63,11 +61,6 @@ impl MeterViews {
         ]
     }
 
-    #[must_use]
-    pub fn devices(&self) -> &DeviceListView {
-        &self.devices
-    }
-
     pub fn update(&self, readings: &MeterReadings) {
         self.cpu.update(&readings.cpu);
         self.gpu.update(&readings.gpu);
@@ -76,7 +69,6 @@ impl MeterViews {
         self.disk.update(&readings.disk);
         self.battery.update(&readings.battery);
         self.show_battery(&readings.battery);
-        self.devices.update(&readings.devices);
     }
 
     fn show_battery(&self, battery: &ReadingState<BatterySummary>) {

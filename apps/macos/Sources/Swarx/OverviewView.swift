@@ -38,7 +38,6 @@ struct OverviewView: View {
                     batteryCard
                 }
             }
-            devicesCard
             footer
         }
         .padding()
@@ -53,13 +52,6 @@ struct OverviewView: View {
                 detailNames: [SwarxText.state, SwarxText.timeRemaining], model: meters.battery)
         } else {
             Color.clear
-        }
-    }
-
-    @ViewBuilder
-    private var devicesCard: some View {
-        if case .loaded(let list) = meters.devices.state, !list.items.isEmpty {
-            DeviceListSectionView(list: list)
         }
     }
 

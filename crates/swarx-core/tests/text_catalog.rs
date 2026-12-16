@@ -111,7 +111,7 @@ fn a_french_canadian_locale_uses_french() {
 fn french_fills_its_own_templates() {
     let catalog = TextCatalog::for_locale("fr-FR");
     assert_eq!(
-        catalog.fill(TextKey::DevicesMany, &[("count", "3")]),
-        "3 appareils"
+        catalog.fill(TextKey::HostCoreCount, &[("count", "8")]),
+        "8 c\u{153}urs"
     );
 }

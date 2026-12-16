@@ -72,9 +72,6 @@
   <data name="TimeRemaining" xml:space="preserve">
     <value>Temps restant</value>
   </data>
-  <data name="Devices" xml:space="preserve">
-    <value>Appareils</value>
-  </data>
   <data name="ProcessorCores" xml:space="preserve">
     <value>Cœurs du processeur</value>
   </data>

@@ -27,7 +27,6 @@ struct SwarxTextTests {
         "Free",
         "State",
         "Time remaining",
-        "Devices",
         "Processor cores",
         "Use per core",
         "Settings…",

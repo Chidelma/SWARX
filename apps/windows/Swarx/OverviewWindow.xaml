@@ -33,7 +33,6 @@
                         <ColumnDefinition Width="*" />
                     </Grid.ColumnDefinitions>
                 </Grid>
-                <Border x:Name="DevicesHost" />
             </StackPanel>
         </ScrollViewer>
         <Grid Grid.Row="3" ColumnSpacing="24" RowSpacing="8">

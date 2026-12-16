@@ -1,6 +1,6 @@
 use swarx_core::{
-    BatterySummary, CpuSummary, DeviceBatterySummary, DiskSummary, GpuSummary, MemorySummary,
-    NetworkSummary, TextKey, UiText,
+    BatterySummary, CpuSummary, DiskSummary, GpuSummary, MemorySummary, NetworkSummary, TextKey,
+    UiText,
 };
 
 use crate::linux::ReadingState;
@@ -13,7 +13,6 @@ pub struct MeterReadings {
     pub network: ReadingState<NetworkSummary>,
     pub disk: ReadingState<DiskSummary>,
     pub battery: ReadingState<BatterySummary>,
-    pub devices: ReadingState<DeviceBatterySummary>,
 }
 
 impl MeterReadings {
@@ -26,7 +25,6 @@ impl MeterReadings {
             network: ReadingState::Waiting,
             disk: ReadingState::Waiting,
             battery: ReadingState::Waiting,
-            devices: ReadingState::Waiting,
         }
     }
 

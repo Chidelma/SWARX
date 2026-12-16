@@ -1,6 +1,6 @@
 # Swarx
 
-A system monitor that lives in the menu bar (macOS), the notification area (Windows) and the system tray (Linux). It shows CPU, GPU, memory, disk, network, battery and Bluetooth device batteries.
+A system monitor that lives in the menu bar (macOS), the notification area (Windows) and the system tray (Linux). It shows CPU, GPU, memory, disk, network and battery.
 
 - **Rust** reads the system values and holds the shared logic.
 - **SwiftUI** draws the macOS app (macOS 15 or later).
@@ -20,7 +20,6 @@ See [docs/architecture.md](docs/architecture.md) for the layers and the plan.
 - macOS widget: a small or medium desktop widget with CPU, memory, disk, battery and GPU use.
 - Settings: launch at login; on macOS choose which meters show in the menu bar and whether they show icons; on Windows choose which meter the tray icon shows; flash an item when CPU, GPU or Memory jumps.
 - History: each meter draws its last minute as a small graph.
-- Devices: the battery level of connected devices that report one (for example keyboards and mice).
 - Battery: the charge percent, whether it is charging, and the time remaining. Computers without a battery say so.
 - Where the numbers appear:
   - macOS: one menu bar item each for CPU, GPU, memory, network and disk, plus battery on computers that have one.

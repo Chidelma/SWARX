@@ -32,15 +32,13 @@ public partial class App : Application
     {
         using var service = new HostService();
         var meters = CreateMeters();
-        var deviceMonitor = new DeviceBatteryMonitor();
-        var devices = new DeviceListModel(() => DeviceListPresentation.FromList(deviceMonitor.ReadList()));
         var traySetting = new TraySetting(new SettingsStore(SettingsPath()), meters);
         traySetting.Apply();
-        window = new OverviewWindow(new OverviewLoader(service).Load(), meters, devices, traySetting);
+        window = new OverviewWindow(new OverviewLoader(service).Load(), meters, traySetting);
         Strip = new TaskbarStrip(window.Toggle);
         Tray = Strip.CanShow() ? null : StartTray(window, meters);
         window.ShowTraySettings(Tray is not null);
-        var refresh = new BackgroundRefresh(meters, devices, () => ShowReadings(meters, traySetting));
+        var refresh = new BackgroundRefresh(meters, () => ShowReadings(meters, traySetting));
         Timer = new MeterRefreshTimer(refresh.Tick);
         Timer.Start();
         ShowAtStart(window, !Strip.CanShow() && Tray is null);

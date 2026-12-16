@@ -26,12 +26,11 @@ public sealed partial class OverviewWindow : Window
     private readonly FocusWatch focusWatch;
     private const string IconFile = @"Assets\swarx.ico";
 
-    public OverviewWindow(OverviewPresentation presentation, MeterList meters, DeviceListModel devices, TraySetting traySetting)
+    public OverviewWindow(OverviewPresentation presentation, MeterList meters, TraySetting traySetting)
     {
         Presentation = presentation;
         InitializeComponent();
         AddSections(meters);
-        DevicesHost.Child = new DeviceListSection(devices);
         ConnectLaunchSwitch();
         ConnectTrayChoice(meters, traySetting);
         AppWindow.Closing += HideInsteadOfClosing;
