@@ -13,7 +13,7 @@ public sealed partial class OverviewWindow : Window
 {
     private const double WidthInPixels = 680;
     private const double BaseHeightInPixels = 260;
-    private const double RowHeightInPixels = 180;
+    private const double RowHeightInPixels = 200;
     private const int ColumnCount = 2;
     private const double ScreenMarginInPixels = 48;
 
