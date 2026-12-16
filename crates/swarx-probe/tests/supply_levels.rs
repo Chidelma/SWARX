@@ -44,3 +44,18 @@ fn gives_no_time_when_full() {
 fn refuses_text_that_is_not_a_number() {
     assert_eq!(SupplyLevels::parse("many", "50", "1"), None);
 }
+
+#[test]
+fn counts_the_minutes_to_full_from_numbers() {
+    let levels = SupplyLevels::from_numbers(30_000.0, 50_000.0, 10_000.0);
+    assert_eq!(levels.minutes_remaining(BatteryState::Charging), Some(120));
+}
+
+#[test]
+fn reads_a_negative_rate_as_its_size() {
+    let levels = SupplyLevels::from_numbers(20_000.0, 50_000.0, -10_000.0);
+    assert_eq!(
+        levels.minutes_remaining(BatteryState::Discharging),
+        Some(120)
+    );
+}

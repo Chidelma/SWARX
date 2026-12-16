@@ -1,6 +1,6 @@
 use swarx_probe::{BatteryInfo, BatteryState};
 
-use crate::{DurationFormatter, PercentFormatter, TextKey, UiText};
+use crate::{BatteryForecast, DurationFormatter, PercentFormatter, TextKey, UiText};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct BatterySummary {
@@ -8,6 +8,7 @@ pub struct BatterySummary {
     state_text: String,
     time_text: String,
     fraction: f64,
+    forecast: Option<BatteryForecast>,
 }
 
 impl BatterySummary {
@@ -19,6 +20,7 @@ impl BatterySummary {
             state_text: UiText::get(Self::state_key(info.state())).to_owned(),
             time_text: DurationFormatter::minutes(info.minutes_remaining()),
             fraction,
+            forecast: BatteryForecast::from_info(info),
         }
     }
 
@@ -40,6 +42,11 @@ impl BatterySummary {
     #[must_use]
     pub const fn fraction(&self) -> f64 {
         self.fraction
+    }
+
+    #[must_use]
+    pub const fn forecast(&self) -> Option<BatteryForecast> {
+        self.forecast
     }
 
     const fn state_key(state: BatteryState) -> TextKey {

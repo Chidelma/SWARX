@@ -21,6 +21,7 @@ public final class SwarxText {
     public static var free: String { text("Free") }
     public static var state: String { text("State") }
     public static var timeRemaining: String { text("Time remaining") }
+    public static var now: String { text("Now") }
     public static var processorCores: String { text("Processor cores") }
     public static var usePerCore: String { text("Use per core") }
     public static var settings: String { text("Settings…") }
@@ -37,6 +38,8 @@ public final class SwarxText {
     public static func meterUse(_ title: String) -> String { text("\(title) use") }
     public static func coreCount(_ count: String) -> String { text("\(count) cores") }
     public static func updated(_ time: String) -> String { text("Updated \(time)") }
+    public static func emptyAt(_ time: String) -> String { text("Empty at \(time)") }
+    public static func fullAt(_ time: String) -> String { text("Full at \(time)") }
 
     private static func text(_ key: String.LocalizationValue) -> String {
         String(localized: key, bundle: Bundle(for: SwarxText.self))

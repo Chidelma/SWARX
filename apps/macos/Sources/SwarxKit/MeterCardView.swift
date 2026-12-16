@@ -20,7 +20,7 @@ public struct MeterCardView<Value: MeterReading>: View {
     public var body: some View {
         VStack(alignment: .leading, spacing: Self.spacing) {
             header
-            HistoryGraphView(points: model.graphPoints, color: graphColor, secondPoints: model.secondGraphPoints)
+            graph
             content
         }
         .cardBackground()
@@ -44,6 +44,22 @@ public struct MeterCardView<Value: MeterReading>: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(SwarxText.meterUse(title))
         .accessibilityValue(model.menuBarText)
+    }
+
+    @ViewBuilder
+    private var graph: some View {
+        if let forecast = loadedForecast {
+            ForecastGraphView(forecast: forecast, color: graphColor)
+        } else {
+            HistoryGraphView(points: model.graphPoints, color: graphColor, secondPoints: model.secondGraphPoints)
+        }
+    }
+
+    private var loadedForecast: ChargeForecast? {
+        guard case .loaded(let value) = model.state else {
+            return nil
+        }
+        return value.forecast
     }
 
     private var tint: Color? {

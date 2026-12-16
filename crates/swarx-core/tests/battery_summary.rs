@@ -12,6 +12,10 @@ fn shows_percent_state_and_time() {
     assert_eq!(summary.state_text(), "On battery");
     assert_eq!(summary.time_text(), "2 h 30 min");
     assert!((summary.fraction() - 0.87).abs() < f64::EPSILON);
+    assert_eq!(
+        summary.forecast().map(|forecast| forecast.minutes_left()),
+        Some(150)
+    );
 }
 
 #[test]

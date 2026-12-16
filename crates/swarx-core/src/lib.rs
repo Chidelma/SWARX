@@ -1,3 +1,4 @@
+mod battery_forecast;
 mod battery_meter;
 mod battery_summary;
 mod core_sampler;
@@ -33,6 +34,7 @@ mod text_table;
 mod ui_text;
 mod utils;
 
+pub use battery_forecast::BatteryForecast;
 pub use battery_meter::BatteryMeter;
 pub use battery_summary::BatterySummary;
 pub use core_sampler::CoreSampler;

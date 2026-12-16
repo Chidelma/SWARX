@@ -43,6 +43,9 @@ struct SwarxTextTests {
         "%@ use",
         "Updated %@",
         "%@ cores",
+        "Now",
+        "Empty at %@",
+        "Full at %@",
     ]
 
     @Test(arguments: keys)

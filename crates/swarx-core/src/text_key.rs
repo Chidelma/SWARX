@@ -3,7 +3,9 @@ pub enum TextKey {
     AppQuit,
     BatteryCharging,
     BatteryDischarging,
+    BatteryEmptyAt,
     BatteryFull,
+    BatteryFullAt,
     BatteryMissing,
     BatteryNotCharging,
     CpuCoresLabel,
@@ -26,6 +28,7 @@ pub enum TextKey {
     DurationHours,
     DurationMinutes,
     GpuMissing,
+    GraphNow,
     HostProcessorCores,
     HostCoreCount,
     MemoryPressureCritical,
@@ -53,11 +56,13 @@ pub enum TextKey {
 }
 
 impl TextKey {
-    pub const ALL: [Self; 50] = [
+    pub const ALL: [Self; 53] = [
         Self::AppQuit,
         Self::BatteryCharging,
         Self::BatteryDischarging,
+        Self::BatteryEmptyAt,
         Self::BatteryFull,
+        Self::BatteryFullAt,
         Self::BatteryMissing,
         Self::BatteryNotCharging,
         Self::CpuCoresLabel,
@@ -80,6 +85,7 @@ impl TextKey {
         Self::DurationHours,
         Self::DurationMinutes,
         Self::GpuMissing,
+        Self::GraphNow,
         Self::HostProcessorCores,
         Self::HostCoreCount,
         Self::MemoryPressureCritical,
@@ -112,7 +118,9 @@ impl TextKey {
             Self::AppQuit => "app.quit",
             Self::BatteryCharging => "battery.charging",
             Self::BatteryDischarging => "battery.discharging",
+            Self::BatteryEmptyAt => "battery.empty_at",
             Self::BatteryFull => "battery.full",
+            Self::BatteryFullAt => "battery.full_at",
             Self::BatteryMissing => "battery.missing",
             Self::BatteryNotCharging => "battery.not_charging",
             Self::CpuCoresLabel => "cpu.cores_label",
@@ -135,6 +143,7 @@ impl TextKey {
             Self::DurationHours => "duration.hours",
             Self::DurationMinutes => "duration.minutes",
             Self::GpuMissing => "gpu.missing",
+            Self::GraphNow => "graph.now",
             Self::HostProcessorCores => "host.processor_cores",
             Self::HostCoreCount => "host.core_count",
             Self::MemoryPressureCritical => "memory.pressure.critical",

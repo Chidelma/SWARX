@@ -73,7 +73,8 @@ struct ReadingModelTests {
     }
 
     @Test func showsNoBarsForOtherMeters() {
-        let load = BatteryLoad(percentText: "50%", stateText: "Charging", timeText: "45 min", fraction: 0.5)
+        let load = BatteryLoad(
+            percentText: "50%", stateText: "Charging", timeText: "45 min", fraction: 0.5, forecast: nil)
         #expect(load.barFractions.isEmpty)
     }
 
@@ -89,7 +90,8 @@ struct ReadingModelTests {
     }
 
     @Test func recordsTheHistoryOfLoadedReadings() {
-        let load = BatteryLoad(percentText: "50%", stateText: "Charging", timeText: "45 min", fraction: 0.5)
+        let load = BatteryLoad(
+            percentText: "50%", stateText: "Charging", timeText: "45 min", fraction: 0.5, forecast: nil)
         let model = ReadingModel(read: { load })
         model.refresh()
         #expect(model.graphPoints.count == 3)
@@ -102,7 +104,8 @@ struct ReadingModelTests {
     }
 
     @Test func listsBatteryDetailsAsStateThenTime() {
-        let load = BatteryLoad(percentText: "50%", stateText: "Charging", timeText: "45 min", fraction: 0.5)
+        let load = BatteryLoad(
+            percentText: "50%", stateText: "Charging", timeText: "45 min", fraction: 0.5, forecast: nil)
         #expect(load.detailValues == ["Charging", "45 min"])
         #expect(load.headlineText == "50%")
     }
@@ -190,7 +193,7 @@ struct ReadingModelTests {
 
     @Test func aFullBatteryStaysNormal() {
         let battery = BatteryLoad(
-            percentText: "95%", stateText: "Charging", timeText: "--", fraction: 0.95)
+            percentText: "95%", stateText: "Charging", timeText: "--", fraction: 0.95, forecast: nil)
         #expect(battery.level == .normal)
     }
 

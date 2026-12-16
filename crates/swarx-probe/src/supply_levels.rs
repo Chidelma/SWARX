@@ -20,6 +20,15 @@ impl SupplyLevels {
     }
 
     #[must_use]
+    pub const fn from_numbers(now: f64, full: f64, rate: f64) -> Self {
+        Self {
+            now,
+            full,
+            rate: rate.abs(),
+        }
+    }
+
+    #[must_use]
     pub fn minutes_remaining(&self, state: BatteryState) -> Option<u32> {
         let amount = self.amount_left(state)?;
         self.minutes_for(amount)

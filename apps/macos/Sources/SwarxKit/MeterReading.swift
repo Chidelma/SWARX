@@ -9,6 +9,7 @@ public protocol MeterReading: Equatable, Sendable {
     var level: MeterLevel { get }
     var historyFraction: Double { get }
     var secondHistoryFraction: Double? { get }
+    var forecast: ChargeForecast? { get }
 }
 
 extension MeterReading {
@@ -29,6 +30,10 @@ extension MeterReading {
     }
 
     public var secondHistoryFraction: Double? {
+        nil
+    }
+
+    public var forecast: ChargeForecast? {
         nil
     }
 }

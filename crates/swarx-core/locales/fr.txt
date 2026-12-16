@@ -1,7 +1,9 @@
 app.quit = Quitter Swarx
 battery.charging = En charge
 battery.discharging = Sur batterie
+battery.empty_at = Vide à {time}
 battery.full = Chargée
+battery.full_at = Pleine à {time}
 battery.missing = Cet ordinateur n'a pas de batterie
 battery.not_charging = Branché, pas en charge
 cpu.cores_label = Utilisation par cœur
@@ -24,6 +26,7 @@ detail.network.upload = Envoi
 duration.hours = {hours} h {minutes} min
 duration.minutes = {minutes} min
 gpu.missing = Cet ordinateur n'indique pas l'utilisation du GPU
+graph.now = Maintenant
 host.processor_cores = Cœurs du processeur
 host.core_count = {count} cœurs
 memory.pressure.critical = Critique

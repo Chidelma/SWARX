@@ -1,6 +1,12 @@
-use windows_sys::Win32::System::Power::{GetSystemPowerStatus, SYSTEM_POWER_STATUS};
+use std::mem::size_of;
+use std::ptr::null;
 
-use crate::{BatteryInfo, BatteryState, ProbeError};
+use windows_sys::Win32::System::Power::{
+    CallNtPowerInformation, GetSystemPowerStatus, SYSTEM_BATTERY_STATE, SYSTEM_POWER_STATUS,
+    SystemBatteryState,
+};
+
+use crate::{BatteryInfo, BatteryState, ProbeError, SupplyLevels};
 
 pub(crate) struct WindowsBatteryReader;
 
@@ -15,6 +21,7 @@ impl WindowsBatteryReader {
     const SECONDS_PER_MINUTE: u32 = 60;
     const PERCENT: f64 = 100.0;
     const FAILURE: i32 = 0;
+    const NT_SUCCESS: i32 = 0;
 
     pub(crate) fn read() -> Result<Option<BatteryInfo>, ProbeError> {
         let mut status = SYSTEM_POWER_STATUS::default();
@@ -37,10 +44,11 @@ impl WindowsBatteryReader {
         ) {
             return None;
         }
+        let state = Self::state(status);
         Some(BatteryInfo::new(
             (f64::from(status.BatteryLifePercent) / Self::PERCENT).clamp(0.0, 1.0),
-            Self::state(status),
-            Self::minutes(status.BatteryLifeTime),
+            state,
+            Self::minutes(status.BatteryLifeTime, state),
         ))
     }
 
@@ -56,7 +64,38 @@ impl WindowsBatteryReader {
         )
     }
 
-    fn minutes(seconds: u32) -> Option<u32> {
+    fn minutes(seconds: u32, state: BatteryState) -> Option<u32> {
+        match state {
+            BatteryState::Charging => Self::minutes_to_full(),
+            _ => Self::minutes_to_empty(seconds),
+        }
+    }
+
+    fn minutes_to_empty(seconds: u32) -> Option<u32> {
         (seconds != Self::UNKNOWN_SECONDS).then_some(seconds / Self::SECONDS_PER_MINUTE)
+    }
+
+    fn minutes_to_full() -> Option<u32> {
+        let battery = Self::read_battery_state()?;
+        SupplyLevels::from_numbers(
+            f64::from(battery.RemainingCapacity),
+            f64::from(battery.MaxCapacity),
+            f64::from(battery.Rate.cast_signed()),
+        )
+        .minutes_remaining(BatteryState::Charging)
+    }
+
+    fn read_battery_state() -> Option<SYSTEM_BATTERY_STATE> {
+        let mut battery = SYSTEM_BATTERY_STATE::default();
+        let status = unsafe {
+            CallNtPowerInformation(
+                SystemBatteryState,
+                null(),
+                0,
+                (&raw mut battery).cast(),
+                size_of::<SYSTEM_BATTERY_STATE>() as u32,
+            )
+        };
+        (status == Self::NT_SUCCESS).then_some(battery)
     }
 }
