@@ -13,6 +13,15 @@ function Get-WorkspaceVersion {
     $line.Matches[0].Groups[1].Value
 }
 
+function Assert-BundledRuntime {
+    param([string]$Folder)
+    $runtime = Join-Path $Folder 'coreclr.dll'
+    if (-not (Test-Path $runtime)) {
+        Write-Output "The package has no .NET runtime ($runtime is missing), so it would not start on a PC without .NET."
+        $global:LASTEXITCODE = 1
+    }
+}
+
 function Invoke-WindowsPackage {
     $root = Split-Path -Parent $PSScriptRoot
     Set-Location $root
@@ -22,7 +31,8 @@ function Invoke-WindowsPackage {
     $archive = Join-Path $root "dist\Stats-$version-windows-arm64.zip"
     Remove-Item -Recurse -Force $publish, $archive -ErrorAction SilentlyContinue
     Invoke-Step 'release-library' { cargo build -p stats-ffi --release --locked }
-    Invoke-Step 'publish' { dotnet publish apps\windows\Stats\Stats.csproj -c Release -r win-arm64 -p:Platform=ARM64 "-p:StatsNativeLibrary=$library" -o $publish }
+    Invoke-Step 'publish' { dotnet publish apps\windows\Stats\Stats.csproj -c Release -r win-arm64 --self-contained -p:Platform=ARM64 "-p:StatsNativeLibrary=$library" -o $publish }
+    Invoke-Step 'self-contained' { Assert-BundledRuntime $publish }
     Invoke-Step 'archive' { Compress-Archive -Path "$publish\*" -DestinationPath $archive }
     Get-Item $archive | Format-List Name, Length
 }
