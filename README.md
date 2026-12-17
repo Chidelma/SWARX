@@ -1,113 +1,117 @@
-# Swarx
+<p align="center">
+  <img src="apps/macos/Sources/Swarx/Assets.xcassets/AppIcon.appiconset/icon_128x128@2x.png" width="88" height="88" alt="Swarx">
+</p>
 
-A system monitor that lives in the menu bar (macOS), the notification area (Windows) and the system tray (Linux). It shows CPU, GPU, memory, disk, network and battery.
+<h1 align="center">Swarx</h1>
 
-- **Rust** reads the system values and holds the shared logic.
-- **SwiftUI** draws the macOS app (macOS 15 or later).
-- **WinUI 3** draws the Windows app.
-- **GTK 4** draws the Linux app.
+<p align="center">Open-source system monitor for the macOS menu bar, the Windows taskbar and the Linux system tray.</p>
 
-See [docs/architecture.md](docs/architecture.md) for the layers and the plan.
+<p align="center">
+  <a href="https://github.com/Chidelma/SWARX/releases"><img src="https://img.shields.io/github/v/release/Chidelma/SWARX?style=flat-square" alt="Release"></a>
+  <a href="https://github.com/Chidelma/SWARX/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/Chidelma/SWARX/ci.yml?branch=main&style=flat-square&label=CI" alt="CI"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/Chidelma/SWARX?style=flat-square" alt="License"></a>
+  <img src="https://img.shields.io/badge/macOS-15%2B-000000?style=flat-square" alt="macOS 15+">
+  <img src="https://img.shields.io/badge/Windows-10%2F11-0078D4?style=flat-square" alt="Windows 10/11">
+  <img src="https://img.shields.io/badge/Linux-GTK%204-FCC624?style=flat-square" alt="Linux (GTK 4)">
+</p>
+
+---
+
+Swarx shows **CPU, GPU, memory, network, disk and battery** use at a glance, refreshed every second. Click a number to open a window with one card per meter: a graph of the last minute, the details behind the number, and a forecast of when the battery will be empty or full.
+
+One Rust core reads the system and holds the shared logic. Each system gets its own native app: **SwiftUI** on macOS, **WinUI 3** on Windows and **GTK 4** on Linux. Swarx needs no account, sends nothing over the network and uses about 3 ms of CPU time per second.
+
+## Download
+
+Download the file for your system and processor from [Releases](https://github.com/Chidelma/SWARX/releases). Each name starts with `Swarx-v<version>-`.
+
+| Download | Install and start | Requirements |
+|---|---|---|
+| `macos-universal.pkg` | Open the package and follow the installer. Swarx goes into **Applications**; open it from there | macOS 15 or later, Apple silicon or Intel |
+| `win-x64.zip` or `win-arm64.zip` | Extract the whole archive and open `Swarx.exe` | Windows 10 version 2004 or later, or Windows 11. The .NET and Windows App SDK runtimes are included |
+| `linux-x64.deb` or `linux-arm64.deb` | `sudo apt install ./Swarx-v<version>-linux-x64.deb`, then start **Swarx** from your app menu | Debian 13, Ubuntu 24.04 or later, with GTK 4.10+ |
+| `linux-x64.tar.gz` or `linux-arm64.tar.gz` | Extract with `tar -xzf`, then run `./swarx` in the extracted folder | glibc 2.39+ and GTK 4.10+ (`libgtk-4-1`) |
+
+Check your download against `SHA256SUMS.txt`, for example with `shasum -a 256 -c SHA256SUMS.txt --ignore-missing`.
+
+The packages are not signed yet:
+
+- **macOS:** if macOS says the package "can't be opened", open **System Settings → Privacy & Security** and choose **Open Anyway** next to the message about `Swarx-v<version>-macos-universal.pkg`.
+- **Windows:** if SmartScreen warns on first launch, choose **More info → Run anyway**.
 
 ## What it shows
 
-- The computer's model, processor cores and memory.
-- CPU use, refreshed every second: the total, and the user and system shares, and one bar per core.
-- GPU use: the percent in use, GPU memory in use, and the highest use since the app started. Computers that do not report GPU use say so.
-- Memory use, refreshed every second: the percent used, used memory and memory pressure (Normal, Warning or Critical).
-- Network speed, refreshed every second: download and upload, over all interfaces except loopback, and the name of the main interface. The bar compares the current speed with the highest speed seen since the app started.
-- Disk, refreshed every second: the percent of the main disk that is used, the free space, and the read and write speed over all physical disks.
-- macOS widget: a small or medium desktop widget with CPU, memory, disk, battery and GPU use.
-- Settings: launch at login; on macOS choose which meters show in the menu bar and whether they show icons; on Windows choose which meter the tray icon shows; flash an item when CPU, GPU or Memory jumps.
-- History: each meter draws its last minute as a small graph.
-- Battery: the charge percent, whether it is charging, and the time remaining. Computers without a battery say so.
-- Where the numbers appear:
-  - macOS: one menu bar item each for CPU, GPU, memory, network and disk, plus battery on computers that have one.
-  - Windows: the CPU number inside the notification area icon; all meters in its tooltip.
-  - Linux: all meters in the tray icon's tooltip.
-  - Every window has a section with a bar for each meter.
+| Meter | In the bar | In the window |
+|---|---|---|
+| CPU | Percent in use and the cores in use (percent × logical cores) | One bar per core, user and system shares, last-minute graph |
+| GPU | Percent in use and the GPU cores (Mac) or GPU memory (Windows, Linux) in use | Memory in use, highest use this session, graph. Computers that do not report GPU use say so |
+| Memory | Percent used and memory in use | Used memory, memory pressure (Normal, Warning or Critical), graph |
+| Network | Download and upload in MB/s | Download (blue) and upload (purple) graph, the main interface |
+| Disk | Percent of the main disk used, and read and write speed | Read (blue) and write (purple) graph, free space |
+| Battery | — | Charge, charging state, time remaining, and a graph down to empty (on battery) or up to full (charging) with the clock time it will happen |
 
-## Build and test the Rust layer
+Percentages turn **yellow from 75%** and **red from 90%**. With **Flash on big jumps** on, a meter flashes orange when CPU, GPU or memory use jumps by a quarter or more. Swarx speaks English and French and follows the system language.
+
+## macOS
+
+Each meter is a menu bar item, in the form `<icon> 65% 10.4 GB`. Click any item for the window. **Settings** (in the window) chooses which meters show in the menu bar, whether they show icons, launch at login, and flashing. Swarx also adds a small and a medium desktop widget with CPU, memory, disk, battery and GPU use.
+
+## Windows
+
+Swarx draws a strip on the taskbar, between the app buttons and the notification area: each meter has its icon on the left, its percentage on top and the amount in use below. If the taskbar has no room, Swarx narrows the gaps first, then drops meters from the right. Click the strip for the window; it closes when you click elsewhere.
+
+The window's **Settings** button chooses which meters show on the taskbar and turns on launch at login. When the strip cannot be shown, Swarx falls back to a notification-area icon, and Settings then also chooses which meter that icon shows.
+
+If Swarx ever closes by itself, the reason is in `%LOCALAPPDATA%\Swarx\crash.log`. Please attach it to an issue.
+
+## Linux
+
+Swarx adds one tray badge per meter through the StatusNotifierItem protocol: KDE Plasma, Xfce, Cinnamon, and GNOME with the AppIndicator extension. Click a badge for the window. Without a tray host, Swarx shows its window, and closing it quits the app. **Settings** in the window turns on launch at login (`~/.config/autostart`) and flashing.
+
+## Privacy
+
+Swarx reads only counters that the system already keeps: processor and memory statistics, network and disk byte counts, battery state. It opens no network connection and has no telemetry. The only file it writes is its settings file:
+
+| System | Settings file |
+|---|---|
+| macOS | `~/Library/Application Support/Swarx/settings.txt` |
+| Windows | `%APPDATA%\Swarx\settings.txt` |
+| Linux | `~/.config/swarx/settings.txt` |
+
+## Development
+
+Install **Rust 1.97 or later**. The Rust gates run `cargo fmt`, `cargo clippy`, `cargo nextest` and `cargo doc`:
 
 ```sh
-scripts/gates.sh            # macOS and Linux
-pwsh scripts/gates.ps1      # Windows
+scripts/gates.sh          # macOS and Linux
+pwsh scripts/gates.ps1    # Windows
 ```
 
-The gates run `cargo fmt`, `cargo clippy`, `cargo nextest` and `cargo doc`.
+**macOS** needs Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen). `scripts/macos-bridge.sh` builds the Rust bridge and its Swift bindings, then XcodeGen makes the project:
 
-## Run the Linux app
+```sh
+SWARX_DERIVED_DATA=build/DerivedData scripts/gates-macos.sh
+open apps/macos/Swarx.xcodeproj
+```
 
-Needs the GTK 4 development files (`libgtk-4-dev` on Debian and Ubuntu).
+**Windows** needs the .NET 10 SDK. Use `win-x64` on x64 PCs:
+
+```powershell
+./scripts/gates-windows.ps1 -Runtime win-arm64
+```
+
+**Linux** needs the GTK 4 development files (`libgtk-4-dev` on Debian and Ubuntu):
 
 ```sh
 cargo run --bin swarx
 ```
 
-The app adds a tray icon through the StatusNotifierItem protocol (KDE Plasma, Xfce, Cinnamon, and GNOME with the AppIndicator extension). A click on the icon shows or hides the window; its menu has "Show or Hide Details" and "Quit Swarx". Without a tray host, the app shows its window, and closing it quits the app.
+`scripts/package-macos.sh`, `scripts/package-windows.ps1 -Runtime <rid>` and `scripts/package-linux.sh` build the release files into `dist/`. See [docs/architecture.md](docs/architecture.md) for the layers.
 
-`ci/linux/Dockerfile` is the Linux CI image: Ubuntu 24.04 with GTK 4, Xvfb, D-Bus and Rust.
+### Releases
 
-## Build and test the macOS app
+Releases follow the date: `YY.WW.DD` is the year, the ISO week and the day of the week (Monday is `01`), in UTC; a second release on the same day adds `-1`. To release, add a section to [CHANGELOG.md](CHANGELOG.md) and merge to `main`. The release workflow builds every package, writes `SHA256SUMS.txt` and publishes the GitHub release.
 
-Needs Xcode and XcodeGen (`brew install xcodegen`).
+## License
 
-```sh
-SWARX_DERIVED_DATA=/path/to/DerivedData scripts/gates-macos.sh
-```
-
-The script builds the Rust bridge (`crates/swarx-ffi`), generates the Swift bindings with UniFFI into `apps/macos/Generated`, generates `apps/macos/Swarx.xcodeproj` from `apps/macos/project.yml`, checks the Swift style and runs the Swift tests.
-
-To work in Xcode, run `scripts/macos-bridge.sh` and `xcodegen generate --spec apps/macos/project.yml` first, then open `apps/macos/Swarx.xcodeproj`. Run the bridge script again after any Rust change.
-
-The macOS app has three targets:
-
-- `SwarxBridge`: the generated UniFFI bindings and the Rust static library.
-- `SwarxKit`: app logic with no interface, tested by `SwarxKitTests`.
-- `Swarx`: the menu bar app (SwiftUI and AppKit).
-
-Builds are arm64 only for now.
-
-## Build and test the Windows app
-
-Needs the .NET 10 SDK and Rust with the MSVC toolchain.
-
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\gates-windows.ps1
-```
-
-The script builds the Rust bridge (`crates/swarx-ffi`) as `swarx_ffi.dll`, generates the C# bindings with uniffi-bindgen-cs (`tools/uniffi-bindgen-cs`, its own Cargo workspace) into `apps/windows/SwarxBridge/Generated`, checks the C# whitespace, runs the C# tests and builds the app for ARM64. Run `scripts\windows-bridge.ps1` again after any Rust change.
-
-The Windows app has four projects in `apps/windows`:
-
-- `SwarxBridge`: the generated bindings and `swarx_ffi.dll`.
-- `SwarxKit`: app logic with no interface, tested by `SwarxKit.Tests` (MSTest).
-- `Swarx`: the WinUI 3 app (Windows App SDK, self-contained, not packaged). Its notification area icon comes from H.NotifyIcon.
-
-The app shows its window at start. A click on the "S" icon in the notification area shows or hides the window; its menu has "Show or Hide Details" and "Quit Swarx". Closing the window hides it. If the icon cannot be added, closing the window quits the app.
-
-UniFFI is pinned to 0.32.2, the version uniffi-bindgen-cs v0.12.1 supports.
-
-## Build packages
-
-Each script writes its package to `dist/`:
-
-- macOS: `SWARX_DERIVED_DATA=<folder> scripts/package-macos.sh` makes `Swarx-<version>-macos-arm64.zip`, a Release `Swarx.app` with the widget, signed ad hoc.
-- Linux (Debian or Ubuntu with GTK 4.10 or newer): `scripts/package-linux.sh` makes `swarx_<version>_<architecture>.deb`. Install it with `sudo apt install ./dist/swarx_<version>_<architecture>.deb`.
-- Windows: `powershell -ExecutionPolicy Bypass -File scripts\package-windows.ps1` makes `Swarx-<version>-windows-arm64.zip`, a self-contained build that needs no other install. Unzip it and run `Swarx.exe`.
-
-## Add a language
-
-Swarx ships in English and French. It follows the system language, and anything without a translation shows in English. The French text was written by Claude; a native speaker should review it.
-
-The Rust text table is `crates/swarx-core/locales/en.txt`. To add a language, copy it to `<language>.txt` (for example `de.txt`) and translate the text after each `=`. Keep the key on the left and every `{name}` value as it is. The build finds the new file by itself, and any entry you leave out shows in English.
-
-The macOS text is in `apps/macos/Sources/SwarxKit/Localizable.xcstrings`. Open it in Xcode, add the language, and fill in each entry.
-
-The Windows text is in `apps/windows/SwarxKit/Strings.resx`. Copy it to `Strings.<language>.resx` (for example `Strings.de.resx`) and translate each `<value>`.
-
-## Branches
-
-- `develop` holds finished work waiting for a release.
-- Work branches start from `develop` (`feat/<name>`, `fix/<name>`).
-- Releases go from `develop` through `release/<version>` into `main`.
+[MIT](LICENSE).

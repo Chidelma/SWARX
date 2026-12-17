@@ -2,8 +2,14 @@
 set -euo pipefail
 source "$(dirname "$0")/lib/steps.sh"
 
+UNIVERSAL_TARGETS=(aarch64-apple-darwin x86_64-apple-darwin)
+
 rust_profile() {
   echo "${SWARX_RUST_PROFILE:-debug}"
+}
+
+target_directory() {
+  echo "${CARGO_TARGET_DIR:-$(repository_root)/target}"
 }
 
 build_library() {
@@ -25,12 +31,33 @@ generate_bindings() {
   cp "${library}/libswarx_ffi.a" "${output}/lib/"
 }
 
-main() {
-  local root
-  root="$(repository_root)"
-  cd "${root}"
+build_host_bridge() {
+  local output="$1"
   build_library
-  generate_bindings "${CARGO_TARGET_DIR:-${root}/target}/$(rust_profile)" "${root}/apps/macos/Generated"
+  generate_bindings "$(target_directory)/$(rust_profile)" "${output}"
+}
+
+build_universal_bridge() {
+  local output="$1"
+  local libraries=()
+  for target in "${UNIVERSAL_TARGETS[@]}"; do
+    cargo build -p swarx-ffi --locked --release --target "${target}"
+    libraries+=("$(target_directory)/${target}/release/libswarx_ffi.a")
+  done
+  generate_bindings "$(target_directory)/${UNIVERSAL_TARGETS[0]}/release" "${output}"
+  lipo -create "${libraries[@]}" -output "${output}/lib/libswarx_ffi.a"
+  lipo -info "${output}/lib/libswarx_ffi.a"
+}
+
+main() {
+  local output
+  output="$(repository_root)/apps/macos/Generated"
+  cd "$(repository_root)"
+  if [[ "${SWARX_UNIVERSAL:-0}" == 1 ]]; then
+    build_universal_bridge "${output}"
+    return
+  fi
+  build_host_bridge "${output}"
 }
 
 main "$@"

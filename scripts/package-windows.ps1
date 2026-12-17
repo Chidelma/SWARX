@@ -1,3 +1,5 @@
+param([ValidateSet('win-x64', 'win-arm64')][string]$Runtime = 'win-arm64')
+
 $ErrorActionPreference = 'Stop'
 . "$PSScriptRoot\lib\steps.ps1"
 
@@ -7,10 +9,22 @@ function Get-TargetDirectory {
     Join-Path $Root 'target'
 }
 
-function Get-WorkspaceVersion {
+function Get-ReleaseVersion {
     param([string]$Root)
+    if ($env:SWARX_VERSION) { return $env:SWARX_VERSION }
     $line = Select-String -Path (Join-Path $Root 'Cargo.toml') -Pattern '^version = "(.+)"' | Select-Object -First 1
     $line.Matches[0].Groups[1].Value
+}
+
+function Get-NumericVersion {
+    param([string]$Version)
+    $parts = ($Version -split '-')[0] -split '\.'
+    ($parts | ForEach-Object { [int]$_ }) -join '.'
+}
+
+function Get-PlatformName {
+    param([string]$Runtime)
+    @{ 'win-x64' = 'x64'; 'win-arm64' = 'ARM64' }[$Runtime]
 }
 
 function Assert-BundledRuntime {
@@ -25,14 +39,17 @@ function Assert-BundledRuntime {
 function Invoke-WindowsPackage {
     $root = Split-Path -Parent $PSScriptRoot
     Set-Location $root
-    $version = Get-WorkspaceVersion $root
+    $version = Get-ReleaseVersion $root
+    $numeric = Get-NumericVersion $version
+    $platform = Get-PlatformName $Runtime
     $library = Join-Path (Get-TargetDirectory $root) 'release\swarx_ffi.dll'
     $publish = Join-Path $root 'dist\windows\Swarx'
-    $archive = Join-Path $root "dist\Swarx-$version-windows-arm64.zip"
+    $archive = Join-Path $root "dist\Swarx-v$version-$Runtime.zip"
     Remove-Item -Recurse -Force $publish, $archive -ErrorAction SilentlyContinue
     Invoke-Step 'release-library' { cargo build -p swarx-ffi --release --locked }
-    Invoke-Step 'publish' { dotnet publish apps\windows\Swarx\Swarx.csproj -c Release -r win-arm64 --self-contained -p:Platform=ARM64 "-p:SwarxNativeLibrary=$library" -o $publish }
+    Invoke-Step 'publish' { dotnet publish apps\windows\Swarx\Swarx.csproj -c Release -r $Runtime --self-contained "-p:Platform=$platform" "-p:SwarxNativeLibrary=$library" "-p:Version=$numeric" "-p:InformationalVersion=$version" -o $publish }
     Invoke-Step 'self-contained' { Assert-BundledRuntime $publish }
+    Invoke-Step 'license' { Copy-Item LICENSE (Join-Path $publish 'LICENSE.txt') }
     Invoke-Step 'archive' { Compress-Archive -Path "$publish\*" -DestinationPath $archive }
     Get-Item $archive | Format-List Name, Length
 }
