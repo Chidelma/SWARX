@@ -1,0 +1,69 @@
+<UserControl
+    x:Class="Swarx.DriveListSection"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:kit="using:Swarx.Kit"
+    xmlns:local="using:Swarx">
+    <Border
+        Padding="12"
+        Visibility="{x:Bind Model.Presentation.HasDrives, Mode=OneWay}"
+        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+        BorderBrush="{ThemeResource CardStrokeColorDefaultBrush}"
+        BorderThickness="1"
+        CornerRadius="8">
+        <StackPanel Spacing="10">
+            <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind kit:SwarxText.Drives}" />
+            <ItemsControl ItemsSource="{x:Bind Model.Presentation.Rows, Mode=OneWay}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Spacing="12" />
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate x:DataType="kit:DriveRow">
+                        <StackPanel Spacing="4">
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                                <TextBlock
+                                    Grid.Column="1"
+                                    Foreground="{x:Bind local:LevelBrushes.Text(Level)}"
+                                    Text="{x:Bind PercentText}" />
+                            </Grid>
+                            <ProgressBar
+                                AutomationProperties.Name="{x:Bind Name}"
+                                Foreground="{x:Bind local:LevelBrushes.Graph(Level)}"
+                                Maximum="100"
+                                Value="{x:Bind Percent}" />
+                            <Grid ColumnSpacing="12">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="*" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                    <Ellipse Width="7" Height="7" VerticalAlignment="Center" Fill="{x:Bind local:SeriesBrushes.First}" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind kit:SwarxText.Read}" />
+                                    <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind ReadText}" />
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6">
+                                    <Ellipse Width="7" Height="7" VerticalAlignment="Center" Fill="{x:Bind local:SeriesBrushes.Second}" />
+                                    <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind kit:SwarxText.Write}" />
+                                    <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind WriteText}" />
+                                </StackPanel>
+                            </Grid>
+                        </StackPanel>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <TextBlock
+                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                Style="{StaticResource CaptionTextBlockStyle}"
+                Text="{x:Bind Model.Presentation.Message, Mode=OneWay}"
+                TextWrapping="Wrap"
+                Visibility="{x:Bind Model.Presentation.ShowsMessage, Mode=OneWay}" />
+        </StackPanel>
+    </Border>
+</UserControl>

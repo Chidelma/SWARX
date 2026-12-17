@@ -1,0 +1,4 @@
+[bindings.csharp]
+namespace = "Swarx.Bridge"
+cdylib_name = "swarx_ffi"
+access_modifier = "public"

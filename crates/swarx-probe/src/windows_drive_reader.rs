@@ -1,0 +1,94 @@
+use std::ptr;
+
+use windows_sys::Win32::Storage::FileSystem::{
+    GetDriveTypeW, GetLogicalDriveStringsW, GetVolumeInformationW,
+};
+
+use crate::windows_disk_performance::WindowsDiskPerformance;
+use crate::windows_disk_reader::WindowsDiskReader;
+use crate::{DriveInfo, ProbeError};
+
+pub(crate) struct WindowsDriveReader;
+
+impl WindowsDriveReader {
+    const DRIVES_NAME: &'static str = "GetLogicalDriveStringsW";
+    const LIST_CAPACITY: usize = 512;
+    const LABEL_CAPACITY: usize = 261;
+    const REMOVABLE_DRIVE: u32 = 2;
+    const FIXED_DRIVE: u32 = 3;
+    const LETTER_LENGTH: usize = 2;
+    const FAILURE: u32 = 0;
+    const END: u16 = 0;
+
+    pub(crate) fn read() -> Result<Vec<DriveInfo>, ProbeError> {
+        let system = WindowsDiskReader::system_drive_root()?;
+        Ok(Self::drive_roots()?
+            .iter()
+            .filter(|root| Self::is_other_local_drive(root, &system))
+            .filter_map(|root| Self::drive(root))
+            .collect())
+    }
+
+    fn drive_roots() -> Result<Vec<Vec<u16>>, ProbeError> {
+        let mut buffer = [0_u16; Self::LIST_CAPACITY];
+        let length = unsafe { GetLogicalDriveStringsW(buffer.len() as u32, buffer.as_mut_ptr()) };
+        if length == Self::FAILURE {
+            return Err(ProbeError::last_system_error(Self::DRIVES_NAME));
+        }
+        Ok(buffer[..length as usize]
+            .split(|character| *character == Self::END)
+            .filter(|root| !root.is_empty())
+            .map(|root| root.iter().copied().chain([Self::END]).collect())
+            .collect())
+    }
+
+    fn is_other_local_drive(root: &[u16], system: &[u16]) -> bool {
+        let kind = unsafe { GetDriveTypeW(root.as_ptr()) };
+        let local = kind == Self::REMOVABLE_DRIVE || kind == Self::FIXED_DRIVE;
+        local
+            && !String::from_utf16_lossy(root)
+                .eq_ignore_ascii_case(&String::from_utf16_lossy(system))
+    }
+
+    fn drive(root: &[u16]) -> Option<DriveInfo> {
+        let letter = String::from_utf16_lossy(&root[..Self::LETTER_LENGTH]);
+        Some(DriveInfo::new(
+            letter.clone(),
+            Self::name(root, &letter),
+            WindowsDiskReader::space_of(root)?,
+            WindowsDiskPerformance::read(&format!("\\\\.\\{letter}")),
+        ))
+    }
+
+    fn name(root: &[u16], letter: &str) -> String {
+        let label = Self::label(root);
+        if label.is_empty() {
+            return letter.to_owned();
+        }
+        format!("{label} ({letter})")
+    }
+
+    fn label(root: &[u16]) -> String {
+        let mut buffer = [0_u16; Self::LABEL_CAPACITY];
+        let status = unsafe {
+            GetVolumeInformationW(
+                root.as_ptr(),
+                buffer.as_mut_ptr(),
+                buffer.len() as u32,
+                ptr::null_mut(),
+                ptr::null_mut(),
+                ptr::null_mut(),
+                ptr::null_mut(),
+                0,
+            )
+        };
+        if status == 0 {
+            return String::new();
+        }
+        let length = buffer
+            .iter()
+            .position(|character| *character == Self::END)
+            .unwrap_or(buffer.len());
+        String::from_utf16_lossy(&buffer[..length])
+    }
+}

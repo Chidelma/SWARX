@@ -5,3 +5,11 @@ DerivedData/
 build/
 xcuserdata/
 *.xcresult
+target/
+dist/
+apps/macos/Generated/
+apps/windows/**/bin/
+apps/windows/**/obj/
+apps/windows/SwarxBridge/Generated/
+tools/uniffi-bindgen-cs/target/
+dist/

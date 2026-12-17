@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Swarx
+Comment=Show CPU, memory, disk, network and battery use
+Exec=swarx
+Icon=com.chidelma.Swarx
+Categories=System;Monitor;
+Terminal=false
