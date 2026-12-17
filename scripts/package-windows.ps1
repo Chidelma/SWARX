@@ -46,6 +46,7 @@ function Invoke-WindowsPackage {
     $publish = Join-Path $root 'dist\windows\Swarx'
     $archive = Join-Path $root "dist\Swarx-v$version-$Runtime.zip"
     Remove-Item -Recurse -Force $publish, $archive -ErrorAction SilentlyContinue
+    Invoke-Step 'bridge' { powershell -ExecutionPolicy Bypass -File scripts\windows-bridge.ps1 }
     Invoke-Step 'release-library' { cargo build -p swarx-ffi --release --locked }
     Invoke-Step 'publish' { dotnet publish apps\windows\Swarx\Swarx.csproj -c Release -r $Runtime --self-contained "-p:Platform=$platform" "-p:SwarxNativeLibrary=$library" "-p:Version=$numeric" "-p:InformationalVersion=$version" -o $publish }
     Invoke-Step 'self-contained' { Assert-BundledRuntime $publish }
