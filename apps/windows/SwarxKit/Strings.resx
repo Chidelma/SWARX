@@ -54,6 +54,9 @@
   <data name="Upload" xml:space="preserve">
     <value>Upload</value>
   </data>
+  <data name="Drives" xml:space="preserve">
+    <value>Drives</value>
+  </data>
   <data name="Free" xml:space="preserve">
     <value>Free</value>
   </data>

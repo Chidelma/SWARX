@@ -1,0 +1,67 @@
+use crate::MountEntry;
+
+pub struct MountTableParser;
+
+impl MountTableParser {
+    const DEVICE_PREFIX: &'static str = "/dev/";
+    const LOOP_PREFIX: &'static str = "/dev/loop";
+    const DRIVE_FOLDERS: [&'static str; 3] = ["/media/", "/run/media/", "/mnt/"];
+    const ESCAPE: char = '\\';
+    const ESCAPE_LENGTH: usize = 3;
+    const OCTAL: u32 = 8;
+
+    #[must_use]
+    pub fn external_drives(text: &str) -> Vec<MountEntry> {
+        let mut drives: Vec<MountEntry> = Vec::new();
+        for entry in text.lines().filter_map(Self::parse_line) {
+            Self::add_new_drive(&mut drives, entry);
+        }
+        drives
+    }
+
+    fn parse_line(line: &str) -> Option<MountEntry> {
+        let mut fields = line.split_whitespace();
+        let device = Self::unescape(fields.next()?);
+        let mount_point = Self::unescape(fields.next()?);
+        Self::is_external(&device, &mount_point).then(|| MountEntry::new(device, mount_point))
+    }
+
+    fn add_new_drive(drives: &mut Vec<MountEntry>, entry: MountEntry) {
+        if drives.iter().any(|drive| drive.device() == entry.device()) {
+            return;
+        }
+        drives.push(entry);
+    }
+
+    fn is_external(device: &str, mount_point: &str) -> bool {
+        device.starts_with(Self::DEVICE_PREFIX)
+            && !device.starts_with(Self::LOOP_PREFIX)
+            && Self::DRIVE_FOLDERS
+                .iter()
+                .any(|folder| mount_point.starts_with(folder))
+    }
+
+    fn unescape(field: &str) -> String {
+        let mut text = String::new();
+        let mut rest = field;
+        while let Some(index) = rest.find(Self::ESCAPE) {
+            text.push_str(&rest[..index]);
+            rest = Self::push_escaped(&mut text, &rest[index + 1..]);
+        }
+        text.push_str(rest);
+        text
+    }
+
+    fn push_escaped<'a>(text: &mut String, rest: &'a str) -> &'a str {
+        let code = rest
+            .get(..Self::ESCAPE_LENGTH)
+            .and_then(|digits| u32::from_str_radix(digits, Self::OCTAL).ok())
+            .and_then(char::from_u32);
+        let Some(character) = code else {
+            text.push(Self::ESCAPE);
+            return rest;
+        };
+        text.push(character);
+        &rest[Self::ESCAPE_LENGTH..]
+    }
+}

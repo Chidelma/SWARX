@@ -1,12 +1,15 @@
 mod battery_info;
 mod battery_reader;
 mod battery_state;
+mod block_stat_parser;
 mod cpu_reader;
 mod cpu_times;
 mod disk_counters;
 mod disk_reader;
 mod disk_space;
 mod disk_stats_parser;
+mod drive_info;
+mod drive_reader;
 mod drm_gpu_parser;
 mod gpu_reader;
 mod gpu_usage;
@@ -19,6 +22,8 @@ mod linux_battery_reader;
 mod linux_cpu_reader;
 #[cfg(target_os = "linux")]
 mod linux_disk_reader;
+#[cfg(target_os = "linux")]
+mod linux_drive_reader;
 #[cfg(target_os = "linux")]
 mod linux_gpu_reader;
 #[cfg(target_os = "linux")]
@@ -33,6 +38,8 @@ mod macos_battery_reader;
 mod macos_cpu_reader;
 #[cfg(target_os = "macos")]
 mod macos_disk_reader;
+#[cfg(target_os = "macos")]
+mod macos_drive_reader;
 #[cfg(target_os = "macos")]
 mod macos_gpu_reader;
 #[cfg(target_os = "macos")]
@@ -49,6 +56,8 @@ mod meminfo_parser;
 mod memory_info;
 mod memory_pressure;
 mod memory_reader;
+mod mount_entry;
+mod mount_table_parser;
 mod net_dev_parser;
 mod network_counters;
 mod network_reader;
@@ -62,7 +71,11 @@ mod windows_battery_reader;
 #[cfg(target_os = "windows")]
 mod windows_cpu_reader;
 #[cfg(target_os = "windows")]
+mod windows_disk_performance;
+#[cfg(target_os = "windows")]
 mod windows_disk_reader;
+#[cfg(target_os = "windows")]
+mod windows_drive_reader;
 #[cfg(target_os = "windows")]
 mod windows_gpu_query;
 #[cfg(target_os = "windows")]
@@ -79,12 +92,15 @@ mod windows_network_reader;
 pub use battery_info::BatteryInfo;
 pub use battery_reader::BatteryReader;
 pub use battery_state::BatteryState;
+pub use block_stat_parser::BlockStatParser;
 pub use cpu_reader::CpuReader;
 pub use cpu_times::CpuTimes;
 pub use disk_counters::DiskCounters;
 pub use disk_reader::DiskReader;
 pub use disk_space::DiskSpace;
 pub use disk_stats_parser::DiskStatsParser;
+pub use drive_info::DriveInfo;
+pub use drive_reader::DriveReader;
 pub use drm_gpu_parser::DrmGpuParser;
 pub use gpu_reader::GpuReader;
 pub use gpu_usage::GpuUsage;
@@ -95,6 +111,8 @@ pub use meminfo_parser::MeminfoParser;
 pub use memory_info::MemoryInfo;
 pub use memory_pressure::MemoryPressure;
 pub use memory_reader::MemoryReader;
+pub use mount_entry::MountEntry;
+pub use mount_table_parser::MountTableParser;
 pub use net_dev_parser::NetDevParser;
 pub use network_counters::NetworkCounters;
 pub use network_reader::NetworkReader;

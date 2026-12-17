@@ -19,6 +19,8 @@ public static class SwarxText
 
     public static string Disk => Text(nameof(Disk));
 
+    public static string Drives => Text(nameof(Drives));
+
     public static string Battery => Text(nameof(Battery));
 
     public static string User => Text(nameof(User));

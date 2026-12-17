@@ -145,3 +145,17 @@ extension GpuLoad: MeterReading {
         LevelScale.level(for: fraction)
     }
 }
+
+extension DriveList: MeterReading {
+    public var headlineText: String {
+        ""
+    }
+
+    public var fraction: Double {
+        0
+    }
+
+    public var detailValues: [String] {
+        items.map { "\($0.name) \($0.percentText)" }
+    }
+}

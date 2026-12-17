@@ -1,3 +1,4 @@
+import SwarxBridge
 import SwarxKit
 import SwiftUI
 
@@ -35,7 +36,17 @@ struct OverviewView: View {
                     MeterCardView(
                         title: SwarxText.disk, icon: MeterIconImage.view(MeterIcon.disk, description: SwarxText.disk),
                         detailNames: [SwarxText.read, SwarxText.write, SwarxText.free], model: meters.disk)
-                    batteryCard
+                    if meters.hasBattery {
+                        batteryCard
+                    } else {
+                        drivesCard
+                    }
+                }
+                if meters.hasBattery, driveList != nil {
+                    GridRow {
+                        drivesCard
+                        Color.clear
+                    }
                 }
             }
             footer
@@ -44,15 +55,26 @@ struct OverviewView: View {
         .frame(width: Self.width)
     }
 
-    @ViewBuilder
     private var batteryCard: some View {
-        if meters.hasBattery {
-            MeterCardView(
-                title: SwarxText.battery, icon: Image(systemName: MeterSymbol.battery),
-                detailNames: [SwarxText.state, SwarxText.timeRemaining], model: meters.battery)
+        MeterCardView(
+            title: SwarxText.battery, icon: Image(systemName: MeterSymbol.battery),
+            detailNames: [SwarxText.state, SwarxText.timeRemaining], model: meters.battery)
+    }
+
+    @ViewBuilder
+    private var drivesCard: some View {
+        if let list = driveList {
+            DriveListCardView(list: list)
         } else {
             Color.clear
         }
+    }
+
+    private var driveList: DriveList? {
+        guard case .loaded(let list) = meters.drives.state, !list.items.isEmpty else {
+            return nil
+        }
+        return list
     }
 
     private var footer: some View {

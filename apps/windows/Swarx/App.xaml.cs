@@ -37,11 +37,13 @@ public partial class App : Application
         var traySetting = new TraySetting(new SettingsStore(SettingsPath()), meters);
         traySetting.Apply();
         var settings = new SettingsWindow(meters, traySetting);
-        window = new OverviewWindow(new OverviewLoader(service).Load(), meters, settings.ShowSettings);
+        var driveMonitor = new DriveMonitor();
+        var drives = new DriveListModel(() => DriveListPresentation.FromList(driveMonitor.ReadList()));
+        window = new OverviewWindow(new OverviewLoader(service).Load(), meters, drives, settings.ShowSettings);
         Strip = new TaskbarStrip(window.Toggle);
         Tray = Strip.CanShow() ? null : StartTray(window, meters);
         settings.UseTray(Tray is not null);
-        var refresh = new BackgroundRefresh(meters, () => ShowReadings(meters, traySetting));
+        var refresh = new BackgroundRefresh(meters, drives, () => ShowReadings(meters, traySetting));
         Timer = new MeterRefreshTimer(refresh.Tick);
         Timer.Start();
         ShowAtStart(window, !Strip.CanShow() && Tray is null);

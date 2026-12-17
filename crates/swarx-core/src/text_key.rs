@@ -37,6 +37,7 @@ pub enum TextKey {
     MeterBattery,
     MeterCpu,
     MeterDisk,
+    MeterDrives,
     MeterGpu,
     MeterMemory,
     MeterNetwork,
@@ -57,7 +58,7 @@ pub enum TextKey {
 }
 
 impl TextKey {
-    pub const ALL: [Self; 54] = [
+    pub const ALL: [Self; 55] = [
         Self::AppQuit,
         Self::BatteryCharging,
         Self::BatteryDischarging,
@@ -95,6 +96,7 @@ impl TextKey {
         Self::MeterBattery,
         Self::MeterCpu,
         Self::MeterDisk,
+        Self::MeterDrives,
         Self::MeterGpu,
         Self::MeterMemory,
         Self::MeterNetwork,
@@ -154,6 +156,7 @@ impl TextKey {
             Self::MeterBattery => "meter.battery",
             Self::MeterCpu => "meter.cpu",
             Self::MeterDisk => "meter.disk",
+            Self::MeterDrives => "meter.drives",
             Self::MeterGpu => "meter.gpu",
             Self::MeterMemory => "meter.memory",
             Self::MeterNetwork => "meter.network",

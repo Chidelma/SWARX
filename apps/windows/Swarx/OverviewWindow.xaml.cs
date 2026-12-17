@@ -24,20 +24,27 @@ public sealed partial class OverviewWindow : Window
     private bool pinned;
     private readonly FocusWatch focusWatch;
     private readonly Action openSettings;
+    private readonly DriveListModel drives;
+    private readonly int meterCount;
+    private bool showsDrives;
     private const string IconFile = @"Assets\swarx.ico";
 
-    public OverviewWindow(OverviewPresentation presentation, MeterList meters, Action openSettings)
+    public OverviewWindow(OverviewPresentation presentation, MeterList meters, DriveListModel drives, Action openSettings)
     {
         Presentation = presentation;
         this.openSettings = openSettings;
+        this.drives = drives;
+        meterCount = meters.Meters.Count;
         InitializeComponent();
         AddSections(meters);
+        Place(new DriveListSection(drives), meterCount);
+        drives.PropertyChanged += (_, _) => ResizeWhenDrivesChange();
         AppWindow.Closing += HideInsteadOfClosing;
         focusWatch = new FocusWatch(WindowNative.GetWindowHandle(this), HideAfterLeaving);
         AppWindow.IsShownInSwitchers = false;
         AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, IconFile));
         ConfigurePresenter();
-        ResizeForDisplay(meters.Meters.Count);
+        ResizeForDisplay(SectionCount());
     }
 
     public OverviewPresentation Presentation { get; }
@@ -130,17 +137,34 @@ public sealed partial class OverviewWindow : Window
     {
         for (var index = 0; index < meters.Meters.Count; index++)
         {
-            MetersHost.Children.Add(PlacedSection(meters.Meters[index], index));
+            Place(Section(meters.Meters[index]), index);
         }
     }
 
-    private MeterSection PlacedSection(MeterDefinition meter, int index)
+    private static MeterSection Section(MeterDefinition meter) =>
+        new(meter.Title, [meter.FirstDetailName, meter.SecondDetailName, meter.ThirdDetailName], meter.Model);
+
+    private void Place(FrameworkElement section, int index)
     {
-        var section = new MeterSection(meter.Title, [meter.FirstDetailName, meter.SecondDetailName, meter.ThirdDetailName], meter.Model);
         AddRowFor(index);
         Grid.SetRow(section, index / ColumnCount);
         Grid.SetColumn(section, index % ColumnCount);
-        return section;
+        MetersHost.Children.Add(section);
+    }
+
+    private int SectionCount() => meterCount + DriveSectionCount();
+
+    private int DriveSectionCount() => drives.Presentation.HasDrives ? 1 : 0;
+
+    private void ResizeWhenDrivesChange()
+    {
+        if (drives.Presentation.HasDrives == showsDrives)
+        {
+            return;
+        }
+        showsDrives = drives.Presentation.HasDrives;
+        ResizeForDisplay(SectionCount());
+        PlaceAboveTaskbar();
     }
 
     private void AddRowFor(int index)

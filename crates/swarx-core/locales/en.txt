@@ -35,6 +35,7 @@ memory.pressure.warning = Warning
 meter.battery = Battery
 meter.cpu = CPU
 meter.disk = Disk
+meter.drives = Drives
 meter.gpu = GPU
 meter.memory = Memory
 meter.network = Network

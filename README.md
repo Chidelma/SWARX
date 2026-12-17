@@ -17,7 +17,7 @@
 
 ---
 
-Swarx shows **CPU, GPU, memory, network, disk and battery** use at a glance, refreshed every second. Click a number to open a window with one card per meter: a graph of the last minute, the details behind the number, and a forecast of when the battery will be empty or full.
+Swarx shows **CPU, GPU, memory, network, disk and battery** use at a glance, plus your **external drives**, refreshed every second. Click a number to open a window with one card per meter: a graph of the last minute, the details behind the number, and a forecast of when the battery will be empty or full.
 
 One Rust core reads the system and holds the shared logic. Each system gets its own native app: **SwiftUI** on macOS, **WinUI 3** on Windows and **GTK 4** on Linux. Swarx needs no account, sends nothing over the network and uses about 3 ms of CPU time per second.
 
@@ -48,6 +48,7 @@ The packages are not signed yet:
 | Memory | Percent used and memory in use | Used memory, memory pressure (Normal, Warning or Critical), graph |
 | Network | Download and upload in MB/s | Download (blue) and upload (purple) graph, the main interface |
 | Disk | Percent of the main disk used, and read and write speed | Read (blue) and write (purple) graph, free space |
+| Drives | — | One row per external drive or other volume: percent used, read speed (blue) and write speed (purple). The card shows only while such a drive is connected |
 | Battery | — | Charge, charging state, time remaining, and a graph down to empty (on battery) or up to full (charging) with the clock time it will happen |
 
 Percentages turn **yellow from 75%** and **red from 90%**. With **Flash on big jumps** on, a meter flashes orange when CPU, GPU or memory use jumps by a quarter or more. Swarx speaks English and French and follows the system language.

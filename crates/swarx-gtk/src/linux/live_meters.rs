@@ -1,5 +1,6 @@
 use swarx_core::{
-    BatteryMeter, CpuMeter, DiskMeter, GpuMeter, MemoryMeter, MemorySummary, NetworkMeter,
+    BatteryMeter, CpuMeter, DiskMeter, DriveMeter, GpuMeter, MemoryMeter, MemorySummary,
+    NetworkMeter,
 };
 use swarx_probe::ProbeError;
 
@@ -11,6 +12,7 @@ pub struct LiveMeters {
     gpu: GpuMeter,
     network: NetworkMeter,
     disk: DiskMeter,
+    drives: DriveMeter,
 }
 
 impl LiveMeters {
@@ -21,6 +23,7 @@ impl LiveMeters {
             gpu: GpuMeter::start(),
             network: NetworkMeter::start(),
             disk: DiskMeter::start(),
+            drives: DriveMeter::new(),
         }
     }
 
@@ -32,6 +35,7 @@ impl LiveMeters {
             network: ReadingState::from_result(self.network.read()),
             disk: ReadingState::from_result(self.disk.read()),
             battery: ReadingState::from_result(BatteryMeter.read()),
+            drives: ReadingState::from_result(self.drives.read()),
         }
     }
 

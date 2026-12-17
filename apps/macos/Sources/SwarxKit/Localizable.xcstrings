@@ -137,6 +137,23 @@
         }
       }
     },
+    "Drives": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Drives"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lecteurs"
+          }
+        }
+      }
+    },
     "Empty at %@": {
       "extractionState": "manual",
       "localizations": {

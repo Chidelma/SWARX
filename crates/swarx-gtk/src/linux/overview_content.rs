@@ -1,3 +1,5 @@
+use std::rc::Rc;
+
 use gtk::prelude::*;
 use gtk::{
     Align, Button, Grid, Image, Label, Orientation, PolicyType, ScrolledWindow, Separator, Widget,
@@ -64,16 +66,38 @@ impl OverviewContent {
             .column_spacing(Self::SPACING)
             .column_homogeneous(true)
             .build();
-        for (index, meter) in (0..).zip(meters.all()) {
-            grid.attach(
-                meter.widget(),
-                index % Self::COLUMNS,
-                index / Self::COLUMNS,
-                1,
-                1,
-            );
+        let cards = Rc::new(meters.cards());
+        for card in cards.iter() {
+            grid.attach(card, 0, 0, 1, 1);
+            Self::follow_visibility(&grid, card, &cards);
         }
+        Self::place_cards(&grid, &cards);
         grid
+    }
+
+    fn follow_visibility(grid: &Grid, card: &Widget, cards: &Rc<Vec<Widget>>) {
+        let grid = grid.clone();
+        let cards = Rc::clone(cards);
+        card.connect_visible_notify(move |_| Self::place_cards(&grid, &cards));
+    }
+
+    fn place_cards(grid: &Grid, cards: &[Widget]) {
+        let shown = cards.iter().filter(|card| card.is_visible());
+        let hidden = cards.iter().filter(|card| !card.is_visible());
+        for (index, card) in (0..).zip(shown.chain(hidden)) {
+            Self::place_card(grid, card, index);
+        }
+    }
+
+    fn place_card(grid: &Grid, card: &Widget, index: i32) {
+        let Some(layout) = grid.layout_manager() else {
+            return;
+        };
+        let Ok(position) = layout.layout_child(card).downcast::<gtk::GridLayoutChild>() else {
+            return;
+        };
+        position.set_column(index % Self::COLUMNS);
+        position.set_row(index / Self::COLUMNS);
     }
 
     fn state_view(state: &OverviewState) -> Widget {

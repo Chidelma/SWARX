@@ -1,5 +1,6 @@
 mod autostart_entry;
 mod card_style;
+mod drive_list_view;
 mod failure_view;
 mod flash_setting;
 mod forecast_row;
@@ -27,6 +28,7 @@ mod tray_rows;
 
 pub use autostart_entry::AutostartEntry;
 pub use card_style::CardStyle;
+pub use drive_list_view::DriveListView;
 pub use failure_view::FailureView;
 pub use flash_setting::FlashSetting;
 pub use forecast_row::ForecastRow;

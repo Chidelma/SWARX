@@ -17,6 +17,8 @@ impl CardStyle {
         .swarx-detail { font-size: 0.9em; }
         .swarx-high { color: @warning_color; }
         .swarx-critical { color: @error_color; }
+        progressbar.swarx-high > trough > progress { background-color: @warning_color; }
+        progressbar.swarx-critical > trough > progress { background-color: @error_color; }
         .swarx-download { color: #0078d4; }
         .swarx-upload { color: #881798; }
     ";

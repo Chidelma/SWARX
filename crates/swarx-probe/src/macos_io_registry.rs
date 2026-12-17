@@ -22,6 +22,14 @@ unsafe extern "C" {
         iterator: *mut u32,
     ) -> i32;
     fn IOIteratorNext(iterator: u32) -> u32;
+    fn IOBSDNameMatching(
+        main_port: u32,
+        options: u32,
+        bsd_name: *const c_char,
+    ) -> CFMutableDictionaryRef;
+    fn IOServiceGetMatchingService(main_port: u32, matching: CFDictionaryRef) -> u32;
+    fn IORegistryEntryGetParentEntry(entry: u32, plane: *const c_char, parent: *mut u32) -> i32;
+    fn IOObjectConformsTo(object: u32, class_name: *const c_char) -> i32;
     fn IOObjectRelease(object: u32) -> i32;
     fn IORegistryEntryCreateCFProperty(
         entry: u32,
@@ -38,6 +46,8 @@ impl MacosIoRegistry {
     const NO_OBJECT: u32 = 0;
     const NO_OPTIONS: u32 = 0;
     const SUCCESS: i32 = 0;
+    const SERVICE_PLANE: &'static CStr = c"IOService";
+    const FALSE: i32 = 0;
 
     pub(crate) fn matching_services(class: &CStr) -> Result<u32, ProbeError> {
         let mut iterator = Self::NO_OBJECT;
@@ -52,6 +62,27 @@ impl MacosIoRegistry {
     pub(crate) fn next_service(iterator: u32) -> Option<u32> {
         let service = unsafe { IOIteratorNext(iterator) };
         (service != Self::NO_OBJECT).then_some(service)
+    }
+
+    pub(crate) fn bsd_service(name: &CStr) -> Option<u32> {
+        let service = unsafe {
+            let matching =
+                IOBSDNameMatching(Self::DEFAULT_MAIN_PORT, Self::NO_OPTIONS, name.as_ptr());
+            IOServiceGetMatchingService(Self::DEFAULT_MAIN_PORT, matching)
+        };
+        (service != Self::NO_OBJECT).then_some(service)
+    }
+
+    pub(crate) fn parent(entry: u32) -> Option<u32> {
+        let mut parent = Self::NO_OBJECT;
+        let status = unsafe {
+            IORegistryEntryGetParentEntry(entry, Self::SERVICE_PLANE.as_ptr(), &raw mut parent)
+        };
+        (status == Self::SUCCESS).then_some(parent)
+    }
+
+    pub(crate) fn conforms_to(entry: u32, class: &CStr) -> bool {
+        unsafe { IOObjectConformsTo(entry, class.as_ptr()) != Self::FALSE }
     }
 
     pub(crate) fn release(object: u32) {

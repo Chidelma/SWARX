@@ -12,6 +12,7 @@ struct SwarxTextTests {
         "Memory",
         "Network",
         "Disk",
+        "Drives",
         "Battery",
         "User",
         "System",

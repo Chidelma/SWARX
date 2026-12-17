@@ -1,7 +1,7 @@
 use gtk::prelude::*;
 use swarx_core::{BatterySummary, TextKey, UiText};
 
-use crate::linux::{MeterReadings, MeterView, ReadingState};
+use crate::linux::{DriveListView, MeterReadings, MeterView, ReadingState};
 
 #[derive(Clone, Debug)]
 pub struct MeterViews {
@@ -11,6 +11,7 @@ pub struct MeterViews {
     network: MeterView,
     disk: MeterView,
     battery: MeterView,
+    drives: DriveListView,
 }
 
 impl MeterViews {
@@ -46,6 +47,7 @@ impl MeterViews {
             network: Self::meter(Self::NETWORK_TITLE, Self::NETWORK_DETAILS),
             disk: Self::meter(Self::DISK_TITLE, Self::DISK_DETAILS),
             battery: Self::meter(Self::BATTERY_TITLE, Self::BATTERY_DETAILS),
+            drives: DriveListView::new(),
         }
     }
 
@@ -61,6 +63,15 @@ impl MeterViews {
         ]
     }
 
+    #[must_use]
+    pub fn cards(&self) -> Vec<gtk::Widget> {
+        self.all()
+            .iter()
+            .map(|meter| meter.widget().clone().upcast())
+            .chain([self.drives.widget().clone().upcast()])
+            .collect()
+    }
+
     pub fn update(&self, readings: &MeterReadings) {
         self.cpu.update(&readings.cpu);
         self.gpu.update(&readings.gpu);
@@ -69,6 +80,7 @@ impl MeterViews {
         self.disk.update(&readings.disk);
         self.battery.update(&readings.battery);
         self.show_battery(&readings.battery);
+        self.drives.update(&readings.drives);
     }
 
     fn show_battery(&self, battery: &ReadingState<BatterySummary>) {

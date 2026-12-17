@@ -7,7 +7,7 @@ using Swarx.Kit;
 
 namespace Swarx;
 
-public sealed class BackgroundRefresh(MeterList meters, Action shown)
+public sealed class BackgroundRefresh(MeterList meters, DriveListModel drives, Action shown)
 {
     private readonly DispatcherQueue queue = DispatcherQueue.GetForCurrentThread();
     private int reading;
@@ -28,7 +28,8 @@ public sealed class BackgroundRefresh(MeterList meters, Action shown)
         try
         {
             var readings = meters.ReadAll();
-            queue.TryEnqueue(() => Show(readings));
+            var driveList = drives.ReadNext();
+            queue.TryEnqueue(() => Show(readings, driveList));
         }
         finally
         {
@@ -36,9 +37,10 @@ public sealed class BackgroundRefresh(MeterList meters, Action shown)
         }
     }
 
-    private void Show(IReadOnlyList<MeterPresentation> readings)
+    private void Show(IReadOnlyList<MeterPresentation> readings, DriveListPresentation driveList)
     {
         meters.ShowAll(readings);
+        drives.Show(driveList);
         shown();
     }
 }

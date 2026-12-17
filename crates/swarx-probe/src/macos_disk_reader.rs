@@ -11,7 +11,7 @@ pub(crate) struct MacosDiskReader;
 impl MacosDiskReader {
     const ROOT: &'static CStr = c"/";
     const ROOT_NAME: &'static str = "statfs /";
-    const DRIVER_CLASS: &'static CStr = c"IOBlockStorageDriver";
+    pub(crate) const DRIVER_CLASS: &'static CStr = c"IOBlockStorageDriver";
     const STATISTICS_KEY: &'static CStr = c"Statistics";
     const READ_KEY: &'static CStr = c"Bytes (Read)";
     const WRITE_KEY: &'static CStr = c"Bytes (Write)";
@@ -52,7 +52,7 @@ impl MacosDiskReader {
         total
     }
 
-    fn driver_counters(driver: u32) -> DiskCounters {
+    pub(crate) fn driver_counters(driver: u32) -> DiskCounters {
         let statistics = MacosIoRegistry::copy_property(driver, Self::STATISTICS_KEY);
         let counters = Self::read_statistics(statistics.cast());
         MacosIoRegistry::release_value(statistics);
