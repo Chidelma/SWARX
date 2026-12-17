@@ -60,7 +60,7 @@ public partial class App : Application
         var networkMonitor = new NetworkMonitor();
         var diskMonitor = new DiskMonitor();
         var batteryMonitor = new BatteryMonitor();
-        return new MeterList(
+        List<MeterDefinition> meters =
         [
             new(SwarxText.Cpu, SwarxText.User, SwarxText.System, new ReadingModel(() => MeterPresentation.FromCpu(cpuMonitor.ReadLoad()))) { Icon = MeterIcon.Cpu },
             new(SwarxText.Gpu, SwarxText.MemoryInUse, SwarxText.HighestThisSession, new ReadingModel(() => MeterPresentation.FromGpu(gpuMonitor.ReadLoad()))) { Icon = MeterIcon.Gpu },
@@ -68,7 +68,8 @@ public partial class App : Application
             new(SwarxText.Network, SwarxText.Download, SwarxText.Upload, new ReadingModel(() => MeterPresentation.FromNetwork(networkMonitor.ReadLoad()))) { ThirdDetailName = SwarxText.Interface, Icon = MeterIcon.Network },
             new(SwarxText.Disk, SwarxText.Read, SwarxText.Write, new ReadingModel(() => MeterPresentation.FromDisk(diskMonitor.ReadLoad()))) { ThirdDetailName = SwarxText.Free, Icon = MeterIcon.Disk },
             .. BatteryMeters(batteryMonitor, HasBattery(batteryMonitor)),
-        ]);
+        ];
+        return new MeterList(meters);
     }
 
     private static List<MeterDefinition> BatteryMeters(BatteryMonitor monitor, bool present)
