@@ -48,6 +48,15 @@ public sealed class TaskbarStripTextTests
     }
 
     [TestMethod]
+    public void DiskColorsItsReadAndWriteMarks()
+    {
+        var column = TaskbarStripText.For(List(Disk()), _ => true)[0];
+        CollectionAssert.AreEqual(
+            new List<StripSegment> { new("R:", StripTone.Download), new("1.00 ", StripTone.Normal), new("W:", StripTone.Upload), new("0.50 MB/s", StripTone.Normal) },
+            (System.Collections.ICollection)column.Bottom);
+    }
+
+    [TestMethod]
     public void EachShownMeterGetsOneColumn()
     {
         Assert.AreEqual(2, TaskbarStripText.For(List(Cpu(0.12), Network()), _ => true).Count);
@@ -82,6 +91,9 @@ public sealed class TaskbarStripTextTests
 
     private static MeterDefinition Battery() =>
         new("Battery", "State", "Time", new ReadingModel(() => MeterPresentation.FromBattery(new BatteryLoad("80%", "Charging", "1:00", 0.8, null)))) { ShowsOnBar = false };
+
+    private static MeterDefinition Disk() =>
+        new("Disk", "Read", "Write", new ReadingModel(() => MeterPresentation.FromDisk(new DiskLoad("40%", "1 GB", "R:1.00 W:0.50 MB/s", "R:", "W:", "", "1.0 MB/s", "512 KB/s", 0.4, 1, 0.5)))) { Icon = MeterIcon.Disk };
 
     private static MeterDefinition Network() =>
         new("Network", "Download", "Upload", new ReadingModel(() => MeterPresentation.FromNetwork(new NetworkLoad("↓0.25 ↑0.03 MB/s", "0.25 MB/s", "0.03 MB/s", "", "Ethernet", 0.1, 0.1, 0.01)))) { Icon = MeterIcon.Network };

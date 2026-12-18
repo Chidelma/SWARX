@@ -2,6 +2,12 @@
 
 ## [Unreleased]
 
+### Added
+- Network drives in the Drives card, with their storage used and, where the system counts it, their read and write speed
+
+### Changed
+- Disk speeds are labelled `R:` (read) and `W:` (write) instead of arrows, in the menu bar, the taskbar strip and the Drives card
+
 ## [26.51.04] - 2026-12-17
 
 First release.
