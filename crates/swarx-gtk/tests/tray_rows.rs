@@ -19,7 +19,7 @@ fn the_disk_shows_its_percentage_over_its_read_and_write_speeds() {
     );
     let rows = TrayRows::from_state(&ReadingState::Loaded(summary));
     assert_eq!(rows.top, "75%");
-    assert_eq!(rows.bottom, "\u{2193}0.00 \u{2191}0.00");
+    assert_eq!(rows.bottom, "R:0.00 W:0.00");
 }
 
 #[test]
