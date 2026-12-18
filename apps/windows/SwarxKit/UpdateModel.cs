@@ -96,11 +96,11 @@ public sealed class UpdateModel(IUpdateNetwork network, string currentVersion, s
 
     private async Task<string> VerifiedPackageAsync(AvailableUpdate offer)
     {
-        var checksums = await network.TextAsync(new Uri(offer.checksumsUrl));
+        var checksums = await network.TextAsync(new Uri(offer.ChecksumsUrl));
         Directory.CreateDirectory(folder);
-        var package = Path.Combine(folder, offer.packageName);
-        await network.DownloadAsync(new Uri(offer.packageUrl), package);
-        RequireMatch(service.PackageMatches(package, checksums, offer.packageName), package);
+        var package = Path.Combine(folder, offer.PackageName);
+        await network.DownloadAsync(new Uri(offer.PackageUrl), package);
+        RequireMatch(service.PackageMatches(package, checksums, offer.PackageName), package);
         return package;
     }
 

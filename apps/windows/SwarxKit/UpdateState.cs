@@ -17,7 +17,7 @@ public sealed record UpdateState(UpdateStage Stage, string Text, AvailableUpdate
     public static UpdateState Failed(string message) => new(UpdateStage.Failed, message, null);
 
     internal static UpdateState From(AvailableUpdate offer) =>
-        offer.isNewer
-            ? new(UpdateStage.Available, SwarxText.UpdateAvailable(offer.latestText), offer)
-            : new(UpdateStage.Current, SwarxText.UpdateCurrent(offer.latestText), null);
+        offer.IsNewer
+            ? new(UpdateStage.Available, SwarxText.UpdateAvailable(offer.LatestText), offer)
+            : new(UpdateStage.Current, SwarxText.UpdateCurrent(offer.LatestText), null);
 }

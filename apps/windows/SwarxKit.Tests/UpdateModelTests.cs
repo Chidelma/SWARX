@@ -38,7 +38,7 @@ public sealed class UpdateModelTests
         await model.CheckAsync();
         await model.InstallAsync();
         Assert.AreEqual(UpdateStage.InstallerStarted, model.State.Stage);
-        Assert.AreEqual(Path.Combine(folder, model.State.Offer!.packageName), installed);
+        Assert.AreEqual(Path.Combine(folder, model.State.Offer!.PackageName), installed);
         Directory.Delete(folder, true);
     }
 

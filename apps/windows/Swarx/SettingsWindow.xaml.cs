@@ -139,7 +139,7 @@ public sealed partial class SettingsWindow : Window
         UpdateStatus.Visibility = VisibleWhen(state.Text.Length > 0);
         CheckButton.IsEnabled = !state.IsBusy;
         InstallButton.Visibility = VisibleWhen(state.Offer is not null);
-        InstallButton.Content = SwarxText.UpdateTo(state.Offer?.latestText ?? string.Empty);
+        InstallButton.Content = SwarxText.UpdateTo(state.Offer?.LatestText ?? string.Empty);
     }
 
     private void ResizeToCenter()
