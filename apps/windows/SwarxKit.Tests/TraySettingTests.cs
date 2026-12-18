@@ -100,4 +100,18 @@ public sealed class TraySettingTests
         meters.Refresh();
         Assert.IsTrue(meters.TrayJumped);
     }
+
+    [TestMethod]
+    public void RemembersTheUpdateChoice()
+    {
+        var path = TemporaryPath();
+        using (var store = new SettingsStore(path))
+        {
+            var setting = new TraySetting(store, Meters());
+            Assert.IsTrue(setting.CheckUpdates);
+            setting.SetCheckUpdates(false);
+        }
+        using var reloaded = new SettingsStore(path);
+        Assert.IsFalse(new TraySetting(reloaded, Meters()).CheckUpdates);
+    }
 }

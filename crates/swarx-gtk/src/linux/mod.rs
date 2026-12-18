@@ -25,6 +25,10 @@ mod tray_event;
 mod tray_event_loop;
 mod tray_meter;
 mod tray_rows;
+mod update_flow;
+mod update_setting;
+mod updates_section;
+mod web_fetch;
 
 pub use autostart_entry::AutostartEntry;
 pub use card_style::CardStyle;
@@ -53,3 +57,7 @@ pub use tray_event::TrayEvent;
 pub use tray_event_loop::TrayEventLoop;
 pub use tray_meter::TrayMeter;
 pub use tray_rows::TrayRows;
+pub use update_flow::UpdateFlow;
+pub use update_setting::UpdateSetting;
+pub use updates_section::UpdatesSection;
+pub use web_fetch::WebFetch;

@@ -19,7 +19,7 @@
 
 Swarx shows **CPU, GPU, memory, network, disk and battery** use at a glance, plus your **external drives**, refreshed every second. Click a number to open a window with one card per meter: a graph of the last minute, the details behind the number, and a forecast of when the battery will be empty or full.
 
-One Rust core reads the system and holds the shared logic. Each system gets its own native app: **SwiftUI** on macOS, **WinUI 3** on Windows and **GTK 4** on Linux. Swarx needs no account, sends nothing over the network and uses about 3 ms of CPU time per second.
+One Rust core reads the system and holds the shared logic. Each system gets its own native app: **SwiftUI** on macOS, **WinUI 3** on Windows and **GTK 4** on Linux. Swarx needs no account, sends no telemetry (its only network request is a daily update check you can turn off) and uses about 3 ms of CPU time per second.
 
 ## Download
 
@@ -55,23 +55,27 @@ Percentages turn **yellow from 75%** and **red from 90%**. With **Flash on big j
 
 ## macOS
 
-Each meter is a menu bar item, in the form `<icon> 65% 10.4 GB`. Click any item for the window. **Settings** (in the window) chooses which meters show in the menu bar, whether they show icons, launch at login, and flashing. Swarx also adds a small and a medium desktop widget with CPU, memory, disk, battery and GPU use.
+Each meter is a menu bar item, in the form `<icon> 65% 10.4 GB`. Click any item for the window. **Settings** (in the window) chooses which meters show in the menu bar, whether they show icons, launch at login, flashing, and updates. Swarx also adds a small and a medium desktop widget with CPU, memory, disk, battery and GPU use.
 
 ## Windows
 
 Swarx draws a strip on the taskbar, between the app buttons and the notification area: each meter has its icon on the left, its percentage on top and the amount in use below. If the taskbar has no room, Swarx narrows the gaps first, then drops meters from the right. Click the strip for the window; it closes when you click elsewhere.
 
-The window's **Settings** button chooses which meters show on the taskbar and turns on launch at login. When the strip cannot be shown, Swarx falls back to a notification-area icon, and Settings then also chooses which meter that icon shows.
+The window's **Settings** button chooses which meters show on the taskbar, turns on launch at login, and checks for updates. When the strip cannot be shown, Swarx falls back to a notification-area icon, and Settings then also chooses which meter that icon shows.
 
 If Swarx ever closes by itself, the reason is in `%LOCALAPPDATA%\Swarx\crash.log`. Please attach it to an issue.
 
 ## Linux
 
-Swarx adds one tray badge per meter through the StatusNotifierItem protocol: KDE Plasma, Xfce, Cinnamon, and GNOME with the AppIndicator extension. Click a badge for the window. Without a tray host, Swarx shows its window, and closing it quits the app. **Settings** in the window turns on launch at login (`~/.config/autostart`) and flashing.
+Swarx adds one tray badge per meter through the StatusNotifierItem protocol: KDE Plasma, Xfce, Cinnamon, and GNOME with the AppIndicator extension. Click a badge for the window. Without a tray host, Swarx shows its window, and closing it quits the app. **Settings** in the window turns on launch at login (`~/.config/autostart`) and flashing, and checks for updates. The .deb needs `curl` and `xdg-utils` for updates.
 
 ## Privacy
 
-Swarx reads only counters that the system already keeps: processor and memory statistics, network and disk byte counts, battery state. It opens no network connection and has no telemetry. The only file it writes is its settings file:
+Swarx reads only counters that the system already keeps: processor and memory statistics, network and disk byte counts, battery state. It has no telemetry.
+
+Swarx makes one kind of network request: it asks GitHub for the newest Swarx release, once a day and when you press **Check now** in Settings. The request goes to `api.github.com` and sends nothing about your computer. Turn off **Check for updates once a day** in Settings to stop the daily request. When you press **Update to …**, Swarx downloads the package for your system from the Swarx release on GitHub, checks its SHA-256 against the release's `SHA256SUMS.txt`, and only then opens it: the Installer on macOS, the software installer on Linux. On Windows it replaces its own files and restarts. Downloads are kept in the cache folder (`~/Library/Caches/com.chidelma.Swarx/Updates`, `%LOCALAPPDATA%\Swarx\Updates`, `~/.cache/swarx/updates`).
+
+The only other file it writes is its settings file:
 
 | System | Settings file |
 |---|---|

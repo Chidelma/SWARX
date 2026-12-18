@@ -47,6 +47,18 @@ struct SwarxTextTests {
         "Now",
         "Empty at %@",
         "Full at %@",
+        "Updates",
+        "Check for updates once a day",
+        "Check now",
+        "Checking for updates…",
+        "Downloading and checking the package…",
+        "The installer is open. Follow its steps to finish.",
+        "The download does not match its checksum. Swarx deleted it.",
+        "Update to %@",
+        "Swarx is up to date. The newest version is %@.",
+        "Version %@ is ready to install.",
+        "GitHub answered with status %@.",
+        "This address is not valid: %@",
     ]
 
     @Test(arguments: keys)

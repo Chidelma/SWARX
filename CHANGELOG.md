@@ -4,6 +4,7 @@
 
 ### Added
 - Network drives in the Drives card, with their storage used and, where the system counts it, their read and write speed
+- Updates in Settings: a daily check for a newer release (can be turned off), a **Check now** button, and an **Update to** button that downloads the package, checks its SHA-256 and installs it
 
 ### Changed
 - Disk speeds are labelled `R:` (read) and `W:` (write) instead of arrows, in the menu bar, the taskbar strip and the Drives card

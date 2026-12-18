@@ -9,6 +9,7 @@ fn saves_and_loads_settings_through_the_bridge() {
         tray_meter: MeterChoice::Disk,
         show_icons: false,
         flash_on_jump: true,
+        check_updates: false,
     };
     store
         .save(settings.clone())

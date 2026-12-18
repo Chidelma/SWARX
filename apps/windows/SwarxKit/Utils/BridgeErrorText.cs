@@ -10,6 +10,7 @@ public static class BridgeErrorText
         error switch
         {
             BridgeException.Probe probe => probe.message,
+            BridgeException.Update update => update.message,
             _ => error.Message,
         };
 }

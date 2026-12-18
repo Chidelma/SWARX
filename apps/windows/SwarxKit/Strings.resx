@@ -117,4 +117,34 @@
   <data name="CoreCount" xml:space="preserve">
     <value>{0} cores</value>
   </data>
+  <data name="Updates" xml:space="preserve">
+    <value>Updates</value>
+  </data>
+  <data name="CheckDaily" xml:space="preserve">
+    <value>Check for updates once a day</value>
+  </data>
+  <data name="CheckNow" xml:space="preserve">
+    <value>Check now</value>
+  </data>
+  <data name="UpdateChecking" xml:space="preserve">
+    <value>Checking for updates…</value>
+  </data>
+  <data name="UpdateDownloading" xml:space="preserve">
+    <value>Downloading and checking the package…</value>
+  </data>
+  <data name="UpdateRestarting" xml:space="preserve">
+    <value>Installing. Swarx will restart in a moment.</value>
+  </data>
+  <data name="UpdateChecksumMismatch" xml:space="preserve">
+    <value>The download does not match its checksum. Swarx deleted it.</value>
+  </data>
+  <data name="UpdateTo" xml:space="preserve">
+    <value>Update to {0}</value>
+  </data>
+  <data name="UpdateCurrent" xml:space="preserve">
+    <value>Swarx is up to date. The newest version is {0}.</value>
+  </data>
+  <data name="UpdateAvailable" xml:space="preserve">
+    <value>Version {0} is ready to install.</value>
+  </data>
 </root>

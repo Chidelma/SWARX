@@ -7,6 +7,7 @@ fn starts_with_every_meter_shown_and_the_cpu_in_the_tray() {
     assert_eq!(settings.tray_meter(), MeterKind::Cpu);
     assert!(settings.show_icons());
     assert!(settings.flash_on_jump());
+    assert!(settings.check_updates());
 }
 
 #[test]
@@ -16,7 +17,8 @@ fn reads_back_the_text_it_writes() {
         MeterKind::Memory,
         false,
         false,
-    );
+    )
+    .with_check_updates(false);
     assert_eq!(SwarxSettings::from_text(&settings.to_text()), settings);
 }
 

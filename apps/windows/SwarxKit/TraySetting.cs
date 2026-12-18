@@ -13,6 +13,8 @@ public sealed class TraySetting(SettingsStore store, MeterList meters)
 
     public bool FlashOnJump => settings.FlashOnJump;
 
+    public bool CheckUpdates => settings.CheckUpdates;
+
     public void Apply() => meters.TrayIndex = SelectedIndex;
 
     public bool IsShown(int index) => !settings.HiddenMeters.Contains((MeterChoice)index);
@@ -39,6 +41,12 @@ public sealed class TraySetting(SettingsStore store, MeterList meters)
     public void SetFlashOnJump(bool flashOnJump)
     {
         settings = settings with { FlashOnJump = flashOnJump };
+        Save();
+    }
+
+    public void SetCheckUpdates(bool checkUpdates)
+    {
+        settings = settings with { CheckUpdates = checkUpdates };
         Save();
     }
 

@@ -2,7 +2,7 @@ use gtk::prelude::*;
 use gtk::{Align, Label, Orientation, Switch, Window};
 use swarx_core::{TextKey, UiText};
 
-use crate::linux::{AutostartEntry, FlashSetting};
+use crate::linux::{AutostartEntry, FlashSetting, UpdateSetting, UpdatesSection};
 
 pub struct SettingsWindow;
 
@@ -14,6 +14,7 @@ impl SettingsWindow {
     const TITLE: TextKey = TextKey::SettingsTitle;
     const LAUNCH_LABEL: TextKey = TextKey::SettingsLaunchAtLogin;
     const FLASH_LABEL: TextKey = TextKey::SettingsFlashTray;
+    const DAILY_LABEL: TextKey = TextKey::SettingsCheckDaily;
     const HEADING_STYLE: &'static str = "title-3";
 
     #[must_use]
@@ -40,6 +41,7 @@ impl SettingsWindow {
         content.append(&Self::heading());
         content.append(&Self::launch_row(AutostartEntry::for_user()));
         content.append(&Self::flash_row(flash));
+        content.append(&Self::updates(&UpdateSetting::for_user()));
         content
     }
 
@@ -62,6 +64,22 @@ impl SettingsWindow {
         let (row, switch) = Self::switch_row(UiText::get(Self::FLASH_LABEL), flash.is_enabled());
         switch.connect_active_notify(move |switch| flash.set_enabled(switch.is_active()));
         row
+    }
+
+    fn updates(setting: &UpdateSetting) -> gtk::Box {
+        let (content, section) = UpdatesSection::build(setting);
+        let (row, switch) = Self::switch_row(UiText::get(Self::DAILY_LABEL), setting.is_enabled());
+        let setting = setting.clone();
+        switch.connect_active_notify(move |switch| Self::apply_daily(&setting, &section, switch));
+        content.insert_child_after(&row, content.first_child().as_ref());
+        content
+    }
+
+    fn apply_daily(setting: &UpdateSetting, section: &UpdatesSection, switch: &Switch) {
+        setting.set_enabled(switch.is_active());
+        if switch.is_active() {
+            section.check_now();
+        }
     }
 
     fn switch_row(text: &str, active: bool) -> (gtk::Box, Switch) {

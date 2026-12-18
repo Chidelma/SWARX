@@ -6,6 +6,7 @@ struct SettingsView: View {
     private static var width: CGFloat { 360 }
     let settings: SettingsModel
     let launchAtLogin: LaunchAtLogin
+    let updates: UpdateModel
 
     var body: some View {
         Form {
@@ -24,6 +25,15 @@ struct SettingsView: View {
                     .foregroundStyle(.secondary)
                 note(settings.saveError)
             }
+            Section(SwarxText.updates) {
+                Toggle(SwarxText.checkDaily, isOn: dailyBinding)
+                note(updates.state.text.isEmpty ? nil : updates.state.text)
+                HStack {
+                    Button(SwarxText.checkNow) { Task { await updates.check() } }
+                    installButton
+                }
+                .disabled(updates.state.isBusy)
+            }
         }
         .formStyle(.grouped)
         .frame(width: Self.width)
@@ -39,6 +49,23 @@ struct SettingsView: View {
 
     private var flashBinding: Binding<Bool> {
         Binding(get: { settings.settings.flashOnJump }, set: { settings.setFlashOnJump($0) })
+    }
+
+    private var dailyBinding: Binding<Bool> {
+        Binding(
+            get: { settings.settings.checkUpdates },
+            set: {
+                settings.setCheckUpdates($0)
+                updates.setDaily($0)
+            })
+    }
+
+    @ViewBuilder
+    private var installButton: some View {
+        if let offer = updates.state.offer {
+            Button(SwarxText.updateTo(offer.latestText)) { Task { await updates.install() } }
+                .buttonStyle(.borderedProminent)
+        }
     }
 
     private func shownBinding(_ meter: MeterChoice) -> Binding<Bool> {

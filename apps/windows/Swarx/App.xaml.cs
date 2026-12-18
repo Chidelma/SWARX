@@ -7,6 +7,7 @@ using Microsoft.UI.Xaml;
 using Swarx.Bridge;
 using Swarx.Kit;
 using Swarx.Taskbar;
+using Swarx.Utils;
 
 namespace Swarx;
 
@@ -36,7 +37,8 @@ public partial class App : Application
         var meters = CreateMeters();
         var traySetting = new TraySetting(new SettingsStore(SettingsPath()), meters);
         traySetting.Apply();
-        var settings = new SettingsWindow(meters, traySetting);
+        var updates = new UpdateModel(new WebUpdateNetwork(), AppVersion.Current, AppVersion.UpdateFolder, ZipUpdateInstaller.Start);
+        var settings = new SettingsWindow(meters, traySetting, updates);
         var driveMonitor = new DriveMonitor();
         var drives = new DriveListModel(() => DriveListPresentation.FromList(driveMonitor.ReadList()));
         window = new OverviewWindow(new OverviewLoader(service).Load(), meters, drives, settings.ShowSettings);
@@ -46,6 +48,7 @@ public partial class App : Application
         var refresh = new BackgroundRefresh(meters, drives, () => ShowReadings(meters, traySetting));
         Timer = new MeterRefreshTimer(refresh.Tick);
         Timer.Start();
+        updates.SetDaily(traySetting.CheckUpdates);
         ShowAtStart(window, !Strip.CanShow() && Tray is null);
     }
 
