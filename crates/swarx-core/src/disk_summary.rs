@@ -22,7 +22,7 @@ impl DiskSummary {
         Self {
             percent_text: PercentFormatter::percent(fraction),
             free_text: ByteFormatter::gigabytes(space.available_bytes()),
-            rates_text: RateFormatter::arrow_pair(
+            rates_text: RateFormatter::marked_pair(
                 rates.read_bytes_per_second(),
                 rates.write_bytes_per_second(),
             ),

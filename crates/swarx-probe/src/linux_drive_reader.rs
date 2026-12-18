@@ -4,7 +4,8 @@ use std::mem::MaybeUninit;
 use std::path::Path;
 
 use crate::{
-    BlockStatParser, DiskCounters, DiskSpace, DriveInfo, MountEntry, MountTableParser, ProbeError,
+    BlockStatParser, BoundedCall, CifsStatsParser, DiskCounters, DiskSpace, DriveInfo, MountEntry,
+    MountTableParser, NfsMountStatsParser, ProbeError,
 };
 
 pub(crate) struct LinuxDriveReader;
@@ -13,6 +14,8 @@ impl LinuxDriveReader {
     const MOUNTS_PATH: &'static str = "/proc/self/mounts";
     const BLOCK_PATH: &'static str = "/sys/class/block";
     const STAT_FILE: &'static str = "stat";
+    const NFS_STATS_PATH: &'static str = "/proc/self/mountstats";
+    const CIFS_STATS_PATH: &'static str = "/proc/fs/cifs/Stats";
     const SUCCESS: i32 = 0;
 
     pub(crate) fn read() -> Result<Vec<DriveInfo>, ProbeError> {
@@ -25,12 +28,34 @@ impl LinuxDriveReader {
     }
 
     fn drive(entry: &MountEntry) -> Option<DriveInfo> {
+        if entry.is_network() {
+            return Self::network_drive(entry);
+        }
         Some(DriveInfo::new(
             entry.device().to_owned(),
             entry.name().to_owned(),
             Self::space(entry.mount_point())?,
             Self::counters(entry.device()),
         ))
+    }
+
+    fn network_drive(entry: &MountEntry) -> Option<DriveInfo> {
+        let mount_point = entry.mount_point().to_owned();
+        let space = BoundedCall::run(entry.mount_point(), move || Self::space(&mount_point))?;
+        Some(DriveInfo::new(
+            entry.device().to_owned(),
+            entry.name().to_owned(),
+            space,
+            Self::network_counters(entry),
+        ))
+    }
+
+    fn network_counters(entry: &MountEntry) -> Option<DiskCounters> {
+        let nfs = fs::read_to_string(Self::NFS_STATS_PATH).unwrap_or_default();
+        NfsMountStatsParser::counters(&nfs, entry.mount_point()).or_else(|| {
+            let cifs = fs::read_to_string(Self::CIFS_STATS_PATH).ok()?;
+            CifsStatsParser::counters(&cifs, entry.device())
+        })
     }
 
     fn space(mount_point: &str) -> Option<DiskSpace> {

@@ -6,6 +6,7 @@ impl MountTableParser {
     const DEVICE_PREFIX: &'static str = "/dev/";
     const LOOP_PREFIX: &'static str = "/dev/loop";
     const DRIVE_FOLDERS: [&'static str; 3] = ["/media/", "/run/media/", "/mnt/"];
+    const NETWORK_TYPES: [&'static str; 5] = ["nfs", "nfs4", "cifs", "smb3", "smbfs"];
     const ESCAPE: char = '\\';
     const ESCAPE_LENGTH: usize = 3;
     const OCTAL: u32 = 8;
@@ -23,6 +24,10 @@ impl MountTableParser {
         let mut fields = line.split_whitespace();
         let device = Self::unescape(fields.next()?);
         let mount_point = Self::unescape(fields.next()?);
+        let file_system = fields.next()?;
+        if Self::NETWORK_TYPES.contains(&file_system) {
+            return Some(MountEntry::network_share(device, mount_point));
+        }
         Self::is_external(&device, &mount_point).then(|| MountEntry::new(device, mount_point))
     }
 
@@ -41,7 +46,8 @@ impl MountTableParser {
                 .any(|folder| mount_point.starts_with(folder))
     }
 
-    fn unescape(field: &str) -> String {
+    #[must_use]
+    pub fn unescape(field: &str) -> String {
         let mut text = String::new();
         let mut rest = field;
         while let Some(index) = rest.find(Self::ESCAPE) {

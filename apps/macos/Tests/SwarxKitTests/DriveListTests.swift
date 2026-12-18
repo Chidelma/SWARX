@@ -14,9 +14,20 @@ struct DriveListTests {
         name: "Photos", percentText: "34%", readText: "0 B/s", writeText: "3.1 MB/s", fraction: 0.34)
 
     @Test func describesEachDriveWithItsUse() {
-        let list = DriveList(items: [Self.backup])
+        let list = DriveList(items: [Self.backup], readMark: "R:", writeMark: "W:")
         #expect(list.detailValues == ["Backup 81%"])
         #expect(list.fraction == 0)
+    }
+
+    @Test func labelsReadAndWriteWithShortMarks() {
+        let monitor = DriveMonitor()
+        let model = ReadingModel(read: monitor.readList)
+        model.refresh()
+        guard case .loaded(let list) = model.state else {
+            Issue.record("the drives should be readable")
+            return
+        }
+        #expect([list.readMark, list.writeMark] == ["R:", "W:"])
     }
 
     @Test func listsTheDrivesOfThisComputer() {
@@ -31,7 +42,8 @@ struct DriveListTests {
     }
 
     @Test func rendersOneRowPerDrive() throws {
-        let view = DriveListCardView(list: DriveList(items: [Self.backup, Self.photos]))
+        let list = DriveList(items: [Self.backup, Self.photos], readMark: "R:", writeMark: "W:")
+        let view = DriveListCardView(list: list)
             .padding()
             .frame(width: Self.width)
         let renderer = ImageRenderer(content: view)

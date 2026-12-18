@@ -103,7 +103,7 @@ final class StatusItemController: NSObject {
 
     private func show<Value: MeterReading>(_ model: ReadingModel<Value>, in item: NSStatusItem, title: String) {
         let text = model.statusBarText
-        item.button?.attributedTitle = MenuBarTitle.text(text, level: model.level)
+        item.button?.attributedTitle = MenuBarTitle.text(text, level: model.level, marks: model.rateMarks)
         StatusItemWidth.grow(item)
         item.button?.setAccessibilityValue("\(title) \(text)")
     }

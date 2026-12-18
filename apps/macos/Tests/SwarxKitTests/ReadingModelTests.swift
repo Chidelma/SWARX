@@ -112,13 +112,14 @@ struct ReadingModelTests {
 
     @Test func listsDiskDetailsAsReadThenWriteThenFree() {
         let load = DiskLoad(
-            percentText: "75%", freeText: "1 GB", ratesText: "\u{2193}0.00 \u{2191}0.00 MB/s",
+            percentText: "75%", freeText: "1 GB", ratesText: "R:0.00 W:0.00 MB/s", readMark: "R:", writeMark: "W:",
             activityText: "0 B/s / 2.0 KB/s", readText: "0 B/s",
             writeText: "2.0 KB/s", fraction: 0.75, readFraction: 0, writeFraction: 1)
         #expect(load.detailValues == ["0 B/s", "2.0 KB/s", "1 GB"])
         #expect(load.historyFraction == 0)
         #expect(load.secondHistoryFraction == 1)
         #expect(load.headlineText == "75%")
+        #expect(load.rateMarks == ["R:", "W:"])
     }
 
     @Test func listsNetworkDetailsAsDownloadThenUpload() {

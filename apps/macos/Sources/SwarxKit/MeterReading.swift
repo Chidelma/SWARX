@@ -10,11 +10,16 @@ public protocol MeterReading: Equatable, Sendable {
     var historyFraction: Double { get }
     var secondHistoryFraction: Double? { get }
     var forecast: ChargeForecast? { get }
+    var rateMarks: [String] { get }
 }
 
 extension MeterReading {
     public var barText: String {
         headlineText
+    }
+
+    public var rateMarks: [String] {
+        ["\u{2193}", "\u{2191}"]
     }
 
     public var barFractions: [Double] {
@@ -99,6 +104,10 @@ extension DiskLoad: MeterReading {
 
     public var barText: String {
         "\(percentText) \(ratesText)"
+    }
+
+    public var rateMarks: [String] {
+        [readMark, writeMark]
     }
 
     public var detailValues: [String] {

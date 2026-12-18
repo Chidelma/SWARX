@@ -42,5 +42,5 @@ fn shows_read_and_write_speeds_with_arrows() {
         &DiskSpace::new(100 * 1_073_741_824, 25 * 1_073_741_824),
         DiskRates::new(2_097_152.0, 524_288.0).with_peak(4_194_304.0),
     );
-    assert_eq!(summary.rates_text(), "\u{2193}2.00 \u{2191}0.50 MB/s");
+    assert_eq!(summary.rates_text(), "R:2.00 W:0.50 MB/s");
 }

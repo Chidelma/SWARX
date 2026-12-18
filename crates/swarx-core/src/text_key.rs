@@ -43,6 +43,8 @@ pub enum TextKey {
     MeterNetwork,
     MeterUseLabel,
     NumberDecimalSeparator,
+    RateReadMark,
+    RateWriteMark,
     ReadingUnavailable,
     SettingsFlashTray,
     SettingsLaunchAtLogin,
@@ -58,7 +60,7 @@ pub enum TextKey {
 }
 
 impl TextKey {
-    pub const ALL: [Self; 55] = [
+    pub const ALL: [Self; 57] = [
         Self::AppQuit,
         Self::BatteryCharging,
         Self::BatteryDischarging,
@@ -102,6 +104,8 @@ impl TextKey {
         Self::MeterNetwork,
         Self::MeterUseLabel,
         Self::NumberDecimalSeparator,
+        Self::RateReadMark,
+        Self::RateWriteMark,
         Self::ReadingUnavailable,
         Self::SettingsFlashTray,
         Self::SettingsLaunchAtLogin,
@@ -162,6 +166,8 @@ impl TextKey {
             Self::MeterNetwork => "meter.network",
             Self::MeterUseLabel => "meter.use_label",
             Self::NumberDecimalSeparator => "number.decimal_separator",
+            Self::RateReadMark => "rate.read_mark",
+            Self::RateWriteMark => "rate.write_mark",
             Self::ReadingUnavailable => "reading.unavailable",
             Self::SettingsFlashTray => "settings.flash_tray",
             Self::SettingsLaunchAtLogin => "settings.launch_at_login",

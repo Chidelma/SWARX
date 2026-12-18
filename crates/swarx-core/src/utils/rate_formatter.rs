@@ -68,6 +68,28 @@ impl RateFormatter {
     }
 
     #[must_use]
+    pub fn read_mark() -> &'static str {
+        UiText::get(TextKey::RateReadMark)
+    }
+
+    #[must_use]
+    pub fn write_mark() -> &'static str {
+        UiText::get(TextKey::RateWriteMark)
+    }
+
+    #[must_use]
+    pub fn marked_pair(read_bytes_per_second: f64, write_bytes_per_second: f64) -> String {
+        format!(
+            "{}{} {}{} {}",
+            Self::read_mark(),
+            Self::megabyte_number(read_bytes_per_second),
+            Self::write_mark(),
+            Self::megabyte_number(write_bytes_per_second),
+            Self::megabyte_unit()
+        )
+    }
+
+    #[must_use]
     pub fn arrow_pair(down_bytes_per_second: f64, up_bytes_per_second: f64) -> String {
         format!(
             "{}{} {}{} {}",
