@@ -8,7 +8,7 @@ use windows_sys::Win32::Storage::FileSystem::{
 use crate::windows_disk_performance::WindowsDiskPerformance;
 use crate::windows_disk_reader::WindowsDiskReader;
 use crate::windows_share_counters::WindowsShareCounters;
-use crate::{BoundedCall, DriveInfo, ProbeError};
+use crate::{BoundedCall, DiskSpace, DriveInfo, ProbeError};
 
 pub(crate) struct WindowsDriveReader;
 
@@ -67,21 +67,30 @@ impl WindowsDriveReader {
         if !Self::is_network(root) {
             return Self::drive(root);
         }
-        let owned = root.to_vec();
-        BoundedCall::run(&String::from_utf16_lossy(root), move || {
-            Self::network_drive(&owned)
-        })
+        Self::network_drive(root)
     }
 
     fn network_drive(root: &[u16]) -> Option<DriveInfo> {
         let letter = String::from_utf16_lossy(&root[..Self::LETTER_LENGTH]);
         let share = Self::share(&letter);
+        let (space, name) = Self::bounded_space_and_name(root, &letter)?;
         Some(DriveInfo::new(
             share.clone().unwrap_or_else(|| letter.clone()),
-            Self::name(root, &letter),
-            WindowsDiskReader::space_of(root)?,
+            name,
+            space,
             share.as_deref().and_then(WindowsShareCounters::read),
         ))
+    }
+
+    fn bounded_space_and_name(root: &[u16], letter: &str) -> Option<(DiskSpace, String)> {
+        let owned_root = root.to_vec();
+        let owned_letter = letter.to_owned();
+        BoundedCall::run(letter, move || {
+            Some((
+                WindowsDiskReader::space_of(&owned_root)?,
+                Self::name(&owned_root, &owned_letter),
+            ))
+        })
     }
 
     fn share(letter: &str) -> Option<String> {
