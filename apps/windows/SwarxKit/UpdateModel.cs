@@ -115,7 +115,7 @@ public sealed class UpdateModel(IUpdateNetwork network, string currentVersion, s
     }
 
     private static bool IsUpdateFailure(Exception error) =>
-        error is UniffiException or HttpRequestException or IOException or UriFormatException or UnauthorizedAccessException or TaskCanceledException;
+        error is UniffiException or HttpRequestException or IOException or InvalidDataException or UriFormatException or UnauthorizedAccessException or TaskCanceledException;
 
     private static string MessageOf(Exception error) =>
         error switch
