@@ -8,6 +8,7 @@ pub struct DriveRow {
     percent_text: String,
     read_text: String,
     write_text: String,
+    has_speed: bool,
     fraction: f64,
 }
 
@@ -22,6 +23,7 @@ impl DriveRow {
             percent_text: PercentFormatter::percent(fraction),
             read_text: Self::rate_text(rates.map(|(read, _)| read)),
             write_text: Self::rate_text(rates.map(|(_, write)| write)),
+            has_speed: drive.counters().is_some(),
             fraction,
         }
     }
@@ -44,6 +46,11 @@ impl DriveRow {
     #[must_use]
     pub fn write_text(&self) -> &str {
         &self.write_text
+    }
+
+    #[must_use]
+    pub const fn has_speed(&self) -> bool {
+        self.has_speed
     }
 
     #[must_use]

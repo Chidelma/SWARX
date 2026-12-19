@@ -4,8 +4,8 @@ use std::mem::MaybeUninit;
 use std::path::Path;
 
 use crate::{
-    BlockStatParser, BoundedCall, CifsStatsParser, DiskCounters, DiskSpace, DriveInfo, MountEntry,
-    MountTableParser, NfsMountStatsParser, ProbeError,
+    BlockStatParser, BoundedCall, DiskCounters, DiskSpace, DriveInfo, MountEntry, MountTableParser,
+    ProbeError,
 };
 
 pub(crate) struct LinuxDriveReader;
@@ -14,8 +14,6 @@ impl LinuxDriveReader {
     const MOUNTS_PATH: &'static str = "/proc/self/mounts";
     const BLOCK_PATH: &'static str = "/sys/class/block";
     const STAT_FILE: &'static str = "stat";
-    const NFS_STATS_PATH: &'static str = "/proc/self/mountstats";
-    const CIFS_STATS_PATH: &'static str = "/proc/fs/cifs/Stats";
     const SUCCESS: i32 = 0;
 
     pub(crate) fn read() -> Result<Vec<DriveInfo>, ProbeError> {
@@ -46,16 +44,8 @@ impl LinuxDriveReader {
             entry.device().to_owned(),
             entry.name().to_owned(),
             space,
-            Self::network_counters(entry),
+            None,
         ))
-    }
-
-    fn network_counters(entry: &MountEntry) -> Option<DiskCounters> {
-        let nfs = fs::read_to_string(Self::NFS_STATS_PATH).unwrap_or_default();
-        NfsMountStatsParser::counters(&nfs, entry.mount_point()).or_else(|| {
-            let cifs = fs::read_to_string(Self::CIFS_STATS_PATH).ok()?;
-            CifsStatsParser::counters(&cifs, entry.device())
-        })
     }
 
     fn space(mount_point: &str) -> Option<DiskSpace> {
