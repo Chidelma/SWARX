@@ -66,8 +66,14 @@ impl DriveListView {
         let line = gtk::Box::new(Orientation::Vertical, Self::LINE_SPACING);
         line.append(&Self::title_line(row, level));
         line.append(&Self::bar(row, level));
-        line.append(&Self::speed_line(row));
+        Self::add_speed_line(&line, row);
         line
+    }
+
+    fn add_speed_line(line: &gtk::Box, row: &DriveRow) {
+        if row.has_speed() {
+            line.append(&Self::speed_line(row));
+        }
     }
 
     fn title_line(row: &DriveRow, level: LoadLevel) -> gtk::Box {

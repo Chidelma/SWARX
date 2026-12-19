@@ -7,7 +7,6 @@ use windows_sys::Win32::Storage::FileSystem::{
 
 use crate::windows_disk_performance::WindowsDiskPerformance;
 use crate::windows_disk_reader::WindowsDiskReader;
-use crate::windows_share_counters::WindowsShareCounters;
 use crate::{BoundedCall, DiskSpace, DriveInfo, ProbeError};
 
 pub(crate) struct WindowsDriveReader;
@@ -75,10 +74,10 @@ impl WindowsDriveReader {
         let share = Self::share(&letter);
         let (space, name) = Self::bounded_space_and_name(root, &letter)?;
         Some(DriveInfo::new(
-            share.clone().unwrap_or_else(|| letter.clone()),
+            share.unwrap_or_else(|| letter.clone()),
             name,
             space,
-            share.as_deref().and_then(WindowsShareCounters::read),
+            None,
         ))
     }
 

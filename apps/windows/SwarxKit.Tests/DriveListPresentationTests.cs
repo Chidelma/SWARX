@@ -9,16 +9,23 @@ public sealed class DriveListPresentationTests
     [TestMethod]
     public void ListsEachDriveWithItsUseAndSpeeds()
     {
-        var list = new DriveList([new DriveItem("Backup", "80%", "1.0 MB/s", "0 B/s", 0.8)], "R:", "W:");
+        var list = new DriveList([new DriveItem("Backup", "80%", "1.0 MB/s", "0 B/s", true, 0.8)], "R:", "W:");
         var row = DriveListPresentation.FromList(list).Rows[0];
-        Assert.AreEqual(new DriveRow("Backup", "80%", "1.0 MB/s", "0 B/s", 0.8, MeterLevel.High) { ReadMark = "R:", WriteMark = "W:" }, row);
+        Assert.AreEqual(new DriveRow("Backup", "80%", "1.0 MB/s", "0 B/s", true, 0.8, MeterLevel.High) { ReadMark = "R:", WriteMark = "W:" }, row);
         Assert.AreEqual(80, row.Percent, 1e-9);
+    }
+
+    [TestMethod]
+    public void ANetworkDriveShowsNoSpeed()
+    {
+        var list = new DriveList([new DriveItem("Share", "40%", "--", "--", false, 0.4)], "R:", "W:");
+        Assert.IsFalse(DriveListPresentation.FromList(list).Rows[0].HasSpeed);
     }
 
     [TestMethod]
     public void AListWithDrivesIsShown()
     {
-        var list = new DriveList([new DriveItem("Backup", "10%", "--", "--", 0.1)], "R:", "W:");
+        var list = new DriveList([new DriveItem("Backup", "10%", "--", "--", true, 0.1)], "R:", "W:");
         Assert.IsTrue(DriveListPresentation.FromList(list).HasDrives);
     }
 
@@ -31,8 +38,8 @@ public sealed class DriveListPresentationTests
     [TestMethod]
     public void TwoReadingsOfTheSameDrivesAreEqual()
     {
-        var first = DriveListPresentation.FromList(new DriveList([new DriveItem("Backup", "10%", "--", "--", 0.1)], "R:", "W:"));
-        var second = DriveListPresentation.FromList(new DriveList([new DriveItem("Backup", "10%", "--", "--", 0.1)], "R:", "W:"));
+        var first = DriveListPresentation.FromList(new DriveList([new DriveItem("Backup", "10%", "--", "--", true, 0.1)], "R:", "W:"));
+        var second = DriveListPresentation.FromList(new DriveList([new DriveItem("Backup", "10%", "--", "--", true, 0.1)], "R:", "W:"));
         Assert.AreEqual(first, second);
     }
 

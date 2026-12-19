@@ -41,12 +41,14 @@ public struct DriveListCardView: View {
             }
             .font(.callout)
             bar(item)
-            HStack {
-                speed(list.readMark, value: item.readText, color: SeriesColor.first)
-                Spacer()
-                speed(list.writeMark, value: item.writeText, color: SeriesColor.second)
+            if item.hasSpeed {
+                HStack {
+                    speed(list.readMark, value: item.readText, color: SeriesColor.first)
+                    Spacer()
+                    speed(list.writeMark, value: item.writeText, color: SeriesColor.second)
+                }
+                .font(.caption)
             }
-            .font(.caption)
         }
         .accessibilityElement(children: .combine)
     }

@@ -9,9 +9,9 @@ import Testing
 struct DriveListTests {
     private static let width: CGFloat = 288
     private static let backup = DriveItem(
-        name: "Backup", percentText: "81%", readText: "12.4 MB/s", writeText: "0 B/s", fraction: 0.81)
+        name: "Backup", percentText: "81%", readText: "12.4 MB/s", writeText: "0 B/s", hasSpeed: true, fraction: 0.81)
     private static let photos = DriveItem(
-        name: "Photos", percentText: "34%", readText: "0 B/s", writeText: "3.1 MB/s", fraction: 0.34)
+        name: "Photos", percentText: "34%", readText: "0 B/s", writeText: "3.1 MB/s", hasSpeed: true, fraction: 0.34)
 
     @Test func describesEachDriveWithItsUse() {
         let list = DriveList(items: [Self.backup], readMark: "R:", writeMark: "W:")
