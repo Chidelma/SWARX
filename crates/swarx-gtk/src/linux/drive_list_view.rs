@@ -1,6 +1,6 @@
 use gtk::prelude::*;
 use gtk::{Align, Label, Orientation, ProgressBar};
-use swarx_core::{DriveRow, DriveSummary, LoadLevel, TextKey, UiText};
+use swarx_core::{DriveRow, DriveSummary, LoadLevel, RateFormatter, TextKey, UiText};
 
 use crate::linux::{CardStyle, ReadingState};
 
@@ -12,14 +12,13 @@ pub struct DriveListView {
 
 impl DriveListView {
     const TITLE: TextKey = TextKey::MeterDrives;
-    const READ: TextKey = TextKey::DetailDiskRead;
-    const WRITE: TextKey = TextKey::DetailDiskWrite;
     const SPACING: i32 = 8;
     const ROW_SPACING: i32 = 12;
     const LINE_SPACING: i32 = 4;
     const NAME_STYLE: &'static str = "dim-label";
     const NUMBER_STYLE: &'static str = "numeric";
-    const DOT: &'static str = "●";
+    const MARK_SPACING: i32 = 2;
+    const MARK_STYLE: &'static str = "heading";
 
     #[must_use]
     pub fn new() -> Self {
@@ -67,8 +66,14 @@ impl DriveListView {
         let line = gtk::Box::new(Orientation::Vertical, Self::LINE_SPACING);
         line.append(&Self::title_line(row, level));
         line.append(&Self::bar(row, level));
-        line.append(&Self::speed_line(row));
+        Self::add_speed_line(&line, row);
         line
+    }
+
+    fn add_speed_line(line: &gtk::Box, row: &DriveRow) {
+        if row.has_speed() {
+            line.append(&Self::speed_line(row));
+        }
     }
 
     fn title_line(row: &DriveRow, level: LoadLevel) -> gtk::Box {
@@ -101,27 +106,29 @@ impl DriveListView {
     fn speed_line(row: &DriveRow) -> gtk::Box {
         let line = gtk::Box::new(Orientation::Horizontal, Self::SPACING);
         line.add_css_class(CardStyle::DETAIL);
-        let read = Self::speed(CardStyle::DOWNLOAD, Self::READ, row.read_text());
+        let read = Self::speed(
+            CardStyle::DOWNLOAD,
+            RateFormatter::read_mark(),
+            row.read_text(),
+        );
         read.set_hexpand(true);
         line.append(&read);
         line.append(&Self::speed(
             CardStyle::UPLOAD,
-            Self::WRITE,
+            RateFormatter::write_mark(),
             row.write_text(),
         ));
         line
     }
 
-    fn speed(color: &str, name: TextKey, value: &str) -> gtk::Box {
-        let speed = gtk::Box::new(Orientation::Horizontal, Self::LINE_SPACING);
-        let dot = Label::new(Some(Self::DOT));
-        dot.add_css_class(color);
-        let title = Label::new(Some(UiText::get(name)));
-        title.add_css_class(Self::NAME_STYLE);
+    fn speed(color: &str, mark: &str, value: &str) -> gtk::Box {
+        let speed = gtk::Box::new(Orientation::Horizontal, Self::MARK_SPACING);
+        let label = Label::new(Some(mark));
+        label.add_css_class(color);
+        label.add_css_class(Self::MARK_STYLE);
         let number = Label::new(Some(value));
         number.add_css_class(Self::NUMBER_STYLE);
-        speed.append(&dot);
-        speed.append(&title);
+        speed.append(&label);
         speed.append(&number);
         speed
     }

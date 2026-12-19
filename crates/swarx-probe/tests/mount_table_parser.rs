@@ -10,6 +10,8 @@ tmpfs /run tmpfs rw 0 0
 /dev/mapper/vault /mnt/vault ext4 rw 0 0
 /dev/sdb1 /media/sam/again exfat rw 0 0
 server:/share /mnt/share nfs4 rw 0 0
+//nas/media /home/sam/media cifs rw 0 0
+proc /proc proc rw 0 0
 ";
 
 #[test]
@@ -18,7 +20,25 @@ fn lists_only_drives_mounted_for_people() {
         .iter()
         .map(|entry| entry.device().to_owned())
         .collect();
-    assert_eq!(devices, ["/dev/sdb1", "/dev/sdc1", "/dev/mapper/vault"]);
+    assert_eq!(
+        devices,
+        [
+            "/dev/sdb1",
+            "/dev/sdc1",
+            "/dev/mapper/vault",
+            "server:/share",
+            "//nas/media"
+        ]
+    );
+}
+
+#[test]
+fn marks_network_shares() {
+    let network: Vec<bool> = MountTableParser::external_drives(MOUNTS)
+        .iter()
+        .map(MountEntry::is_network)
+        .collect();
+    assert_eq!(network, [false, false, false, true, true]);
 }
 
 #[test]

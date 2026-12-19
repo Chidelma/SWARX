@@ -1,4 +1,5 @@
 mod app_settings;
+mod available_update;
 mod battery_load;
 mod battery_monitor;
 mod bridge_error;
@@ -25,8 +26,10 @@ mod meter_level;
 mod network_load;
 mod network_monitor;
 mod settings_store;
+mod update_service;
 
 pub use app_settings::AppSettings;
+pub use available_update::AvailableUpdate;
 pub use battery_load::BatteryLoad;
 pub use battery_monitor::BatteryMonitor;
 pub use bridge_error::BridgeError;
@@ -53,5 +56,6 @@ pub use meter_level::MeterLevel;
 pub use network_load::NetworkLoad;
 pub use network_monitor::NetworkMonitor;
 pub use settings_store::SettingsStore;
+pub use update_service::UpdateService;
 
 uniffi::setup_scaffolding!();

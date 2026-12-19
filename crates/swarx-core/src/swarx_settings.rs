@@ -6,6 +6,7 @@ pub struct SwarxSettings {
     tray_meter: MeterKind,
     show_icons: bool,
     flash_on_jump: bool,
+    check_updates: bool,
 }
 
 impl SwarxSettings {
@@ -13,6 +14,7 @@ impl SwarxSettings {
     const TRAY_KEY: &'static str = "tray_meter";
     const ICONS_KEY: &'static str = "show_icons";
     const FLASH_KEY: &'static str = "flash_on_jump";
+    const UPDATES_KEY: &'static str = "check_updates";
     const LIST_SEPARATOR: char = ',';
     const VALUE_SEPARATOR: char = '=';
 
@@ -28,6 +30,15 @@ impl SwarxSettings {
             tray_meter,
             show_icons,
             flash_on_jump,
+            check_updates: true,
+        }
+    }
+
+    #[must_use]
+    pub fn with_check_updates(self, check_updates: bool) -> Self {
+        Self {
+            check_updates,
+            ..self
         }
     }
 
@@ -44,7 +55,7 @@ impl SwarxSettings {
     pub fn to_text(&self) -> String {
         let hidden: Vec<&str> = self.hidden_meters.iter().map(|kind| kind.key()).collect();
         format!(
-            "{}={}\n{}={}\n{}={}\n{}={}\n",
+            "{}={}\n{}={}\n{}={}\n{}={}\n{}={}\n",
             Self::HIDDEN_KEY,
             hidden.join(","),
             Self::TRAY_KEY,
@@ -52,7 +63,9 @@ impl SwarxSettings {
             Self::ICONS_KEY,
             self.show_icons,
             Self::FLASH_KEY,
-            self.flash_on_jump
+            self.flash_on_jump,
+            Self::UPDATES_KEY,
+            self.check_updates
         )
     }
 
@@ -76,6 +89,11 @@ impl SwarxSettings {
         self.flash_on_jump
     }
 
+    #[must_use]
+    pub const fn check_updates(&self) -> bool {
+        self.check_updates
+    }
+
     fn apply(self, key: &str, value: &str) -> Self {
         match key {
             Self::HIDDEN_KEY => Self {
@@ -92,6 +110,10 @@ impl SwarxSettings {
             },
             Self::FLASH_KEY => Self {
                 flash_on_jump: value.parse().unwrap_or(self.flash_on_jump),
+                ..self
+            },
+            Self::UPDATES_KEY => Self {
+                check_updates: value.parse().unwrap_or(self.check_updates),
                 ..self
             },
             _ => self,

@@ -6,7 +6,9 @@ struct SwarxApp: App {
 
     var body: some Scene {
         Settings {
-            SettingsView(settings: appDelegate.settings, launchAtLogin: appDelegate.launchAtLogin)
+            SettingsView(
+                settings: appDelegate.settings, launchAtLogin: appDelegate.launchAtLogin,
+                updates: appDelegate.updates)
         }
     }
 }

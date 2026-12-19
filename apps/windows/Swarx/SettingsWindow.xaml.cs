@@ -13,16 +13,18 @@ namespace Swarx;
 public sealed partial class SettingsWindow : Window
 {
     private const double WidthInPixels = 420;
-    private const double HeightInPixels = 560;
+    private const double HeightInPixels = 720;
     private const string IconFile = @"Assets\swarx.ico";
     private readonly MeterList meters;
     private readonly TraySetting traySetting;
+    private readonly UpdateModel updates;
     private readonly List<ToggleSwitch> taskbarSwitches = [];
 
-    public SettingsWindow(MeterList meters, TraySetting traySetting)
+    public SettingsWindow(MeterList meters, TraySetting traySetting, UpdateModel updates)
     {
         this.meters = meters;
         this.traySetting = traySetting;
+        this.updates = updates;
         InitializeComponent();
         AppWindow.SetIcon(System.IO.Path.Combine(AppContext.BaseDirectory, IconFile));
         AppWindow.Closing += HideInsteadOfClosing;
@@ -30,6 +32,7 @@ public sealed partial class SettingsWindow : Window
         ConnectLaunchSwitch();
         AddTaskbarSwitches();
         ConnectTrayChoice();
+        ConnectUpdates();
     }
 
     public void ShowSettings()
@@ -112,6 +115,31 @@ public sealed partial class SettingsWindow : Window
         TrayChoice.SelectionChanged += (_, _) => traySetting.Choose(TrayChoice.SelectedIndex);
         FlashSwitch.IsOn = traySetting.FlashOnJump;
         FlashSwitch.Toggled += (_, _) => traySetting.SetFlashOnJump(FlashSwitch.IsOn);
+    }
+
+    private void ConnectUpdates()
+    {
+        UpdateSwitch.IsOn = traySetting.CheckUpdates;
+        UpdateSwitch.Toggled += (_, _) => CheckDaily(UpdateSwitch.IsOn);
+        CheckButton.Click += async (_, _) => await updates.CheckAsync();
+        InstallButton.Click += async (_, _) => await updates.InstallAsync();
+        updates.Changed += (_, _) => ShowUpdateState(updates.State);
+        ShowUpdateState(updates.State);
+    }
+
+    private void CheckDaily(bool enabled)
+    {
+        traySetting.SetCheckUpdates(enabled);
+        updates.SetDaily(enabled);
+    }
+
+    private void ShowUpdateState(UpdateState state)
+    {
+        UpdateStatus.Text = state.Text;
+        UpdateStatus.Visibility = VisibleWhen(state.Text.Length > 0);
+        CheckButton.IsEnabled = !state.IsBusy;
+        InstallButton.Visibility = VisibleWhen(state.Offer is not null);
+        InstallButton.Content = SwarxText.UpdateTo(state.Offer?.LatestText ?? string.Empty);
     }
 
     private void ResizeToCenter()

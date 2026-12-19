@@ -19,6 +19,18 @@
                     Header="{x:Bind kit:SwarxText.TrayIconShows}" />
                 <ToggleSwitch x:Name="FlashSwitch" Header="{x:Bind kit:SwarxText.FlashTray}" />
             </StackPanel>
+            <StackPanel Spacing="8">
+                <TextBlock Style="{StaticResource BodyStrongTextBlockStyle}" Text="{x:Bind kit:SwarxText.Updates}" />
+                <ToggleSwitch x:Name="UpdateSwitch" Header="{x:Bind kit:SwarxText.CheckDaily}" />
+                <TextBlock
+                    x:Name="UpdateStatus"
+                    Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                    TextWrapping="Wrap" />
+                <StackPanel Orientation="Horizontal" Spacing="8">
+                    <Button x:Name="CheckButton" Content="{x:Bind kit:SwarxText.CheckNow}" />
+                    <Button x:Name="InstallButton" Style="{StaticResource AccentButtonStyle}" Visibility="Collapsed" />
+                </StackPanel>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
 </Window>

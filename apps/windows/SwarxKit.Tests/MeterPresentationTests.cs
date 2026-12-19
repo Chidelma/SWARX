@@ -72,8 +72,8 @@ public sealed class MeterPresentationTests
     [TestMethod]
     public void DiskDetailsAreReadThenWriteThenFree()
     {
-        var presentation = MeterPresentation.FromDisk(new DiskLoad("75%", "1 GB", "↓0.00 ↑0.00 MB/s", "0 B/s / 2.0 KB/s", "0 B/s", "2.0 KB/s", 0.75, 0, 1));
-        Assert.AreEqual(new MeterPresentation("75%", "0 B/s", "2.0 KB/s", 0.75, string.Empty) { ThirdDetail = "1 GB", Level = MeterLevel.High, FirstFraction = 0, SecondFraction = 1, BarDetail = "↓0.00 ↑0.00 MB/s" }, presentation);
+        var presentation = MeterPresentation.FromDisk(new DiskLoad("75%", "1 GB", "R:0.00 W:0.00 MB/s", "R:", "W:", "0 B/s / 2.0 KB/s", "0 B/s", "2.0 KB/s", 0.75, 0, 1));
+        Assert.AreEqual(new MeterPresentation("75%", "0 B/s", "2.0 KB/s", 0.75, string.Empty) { ThirdDetail = "1 GB", Level = MeterLevel.High, FirstFraction = 0, SecondFraction = 1, BarDetail = "R:0.00 W:0.00 MB/s", FirstMark = "R:", SecondMark = "W:" }, presentation);
     }
 
     [TestMethod]
@@ -103,7 +103,7 @@ public sealed class MeterPresentationTests
 
     [TestMethod]
     public void ANearlyFullDiskIsCritical() =>
-        Assert.AreEqual(MeterLevel.Critical, MeterPresentation.FromDisk(new DiskLoad("95%", "5 GB", "95 GB", "0 B/s", "0 B/s", "0 B/s", 0.95, 0, 0)).Level);
+        Assert.AreEqual(MeterLevel.Critical, MeterPresentation.FromDisk(new DiskLoad("95%", "5 GB", "95 GB", "R:", "W:", "0 B/s", "0 B/s", "0 B/s", 0.95, 0, 0)).Level);
 
     [TestMethod]
     public void AFullBatteryStaysNormal() =>

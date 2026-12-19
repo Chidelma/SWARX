@@ -43,7 +43,8 @@ impl FlashSetting {
             settings.tray_meter(),
             settings.show_icons(),
             enabled,
-        );
+        )
+        .with_check_updates(settings.check_updates());
         if let Err(error) = self.file.save(&updated) {
             eprintln!("Swarx could not save its settings: {error}");
         }

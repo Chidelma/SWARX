@@ -4,7 +4,8 @@ use std::mem::MaybeUninit;
 use std::path::Path;
 
 use crate::{
-    BlockStatParser, DiskCounters, DiskSpace, DriveInfo, MountEntry, MountTableParser, ProbeError,
+    BlockStatParser, BoundedCall, DiskCounters, DiskSpace, DriveInfo, MountEntry, MountTableParser,
+    ProbeError,
 };
 
 pub(crate) struct LinuxDriveReader;
@@ -25,11 +26,25 @@ impl LinuxDriveReader {
     }
 
     fn drive(entry: &MountEntry) -> Option<DriveInfo> {
+        if entry.is_network() {
+            return Self::network_drive(entry);
+        }
         Some(DriveInfo::new(
             entry.device().to_owned(),
             entry.name().to_owned(),
             Self::space(entry.mount_point())?,
             Self::counters(entry.device()),
+        ))
+    }
+
+    fn network_drive(entry: &MountEntry) -> Option<DriveInfo> {
+        let mount_point = entry.mount_point().to_owned();
+        let space = BoundedCall::run(entry.mount_point(), move || Self::space(&mount_point))?;
+        Some(DriveInfo::new(
+            entry.device().to_owned(),
+            entry.name().to_owned(),
+            space,
+            None,
         ))
     }
 

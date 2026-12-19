@@ -2,6 +2,7 @@
 pub struct MountEntry {
     device: String,
     mount_point: String,
+    network: bool,
 }
 
 impl MountEntry {
@@ -12,6 +13,16 @@ impl MountEntry {
         Self {
             device,
             mount_point,
+            network: false,
+        }
+    }
+
+    #[must_use]
+    pub const fn network_share(device: String, mount_point: String) -> Self {
+        Self {
+            device,
+            mount_point,
+            network: true,
         }
     }
 
@@ -23,6 +34,11 @@ impl MountEntry {
     #[must_use]
     pub fn mount_point(&self) -> &str {
         &self.mount_point
+    }
+
+    #[must_use]
+    pub const fn is_network(&self) -> bool {
+        self.network
     }
 
     #[must_use]

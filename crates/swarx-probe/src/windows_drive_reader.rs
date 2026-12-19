@@ -1,12 +1,13 @@
 use std::ptr;
 
+use windows_sys::Win32::NetworkManagement::WNet::WNetGetConnectionW;
 use windows_sys::Win32::Storage::FileSystem::{
     GetDriveTypeW, GetLogicalDriveStringsW, GetVolumeInformationW,
 };
 
 use crate::windows_disk_performance::WindowsDiskPerformance;
 use crate::windows_disk_reader::WindowsDiskReader;
-use crate::{DriveInfo, ProbeError};
+use crate::{BoundedCall, DiskSpace, DriveInfo, ProbeError};
 
 pub(crate) struct WindowsDriveReader;
 
@@ -16,6 +17,9 @@ impl WindowsDriveReader {
     const LABEL_CAPACITY: usize = 261;
     const REMOVABLE_DRIVE: u32 = 2;
     const FIXED_DRIVE: u32 = 3;
+    const NETWORK_DRIVE: u32 = 4;
+    const SHARE_CAPACITY: usize = 1024;
+    const NO_ERROR: u32 = 0;
     const LETTER_LENGTH: usize = 2;
     const FAILURE: u32 = 0;
     const END: u16 = 0;
@@ -24,8 +28,8 @@ impl WindowsDriveReader {
         let system = WindowsDiskReader::system_drive_root()?;
         Ok(Self::drive_roots()?
             .iter()
-            .filter(|root| Self::is_other_local_drive(root, &system))
-            .filter_map(|root| Self::drive(root))
+            .filter(|root| Self::is_other_drive(root, &system))
+            .filter_map(|root| Self::any_drive(root))
             .collect())
     }
 
@@ -42,12 +46,67 @@ impl WindowsDriveReader {
             .collect())
     }
 
-    fn is_other_local_drive(root: &[u16], system: &[u16]) -> bool {
-        let kind = unsafe { GetDriveTypeW(root.as_ptr()) };
-        let local = kind == Self::REMOVABLE_DRIVE || kind == Self::FIXED_DRIVE;
-        local
+    fn is_other_drive(root: &[u16], system: &[u16]) -> bool {
+        let shown = Self::is_local(root) || Self::is_network(root);
+        shown
             && !String::from_utf16_lossy(root)
                 .eq_ignore_ascii_case(&String::from_utf16_lossy(system))
+    }
+
+    fn is_local(root: &[u16]) -> bool {
+        let kind = unsafe { GetDriveTypeW(root.as_ptr()) };
+        kind == Self::REMOVABLE_DRIVE || kind == Self::FIXED_DRIVE
+    }
+
+    fn is_network(root: &[u16]) -> bool {
+        unsafe { GetDriveTypeW(root.as_ptr()) == Self::NETWORK_DRIVE }
+    }
+
+    fn any_drive(root: &[u16]) -> Option<DriveInfo> {
+        if !Self::is_network(root) {
+            return Self::drive(root);
+        }
+        Self::network_drive(root)
+    }
+
+    fn network_drive(root: &[u16]) -> Option<DriveInfo> {
+        let letter = String::from_utf16_lossy(&root[..Self::LETTER_LENGTH]);
+        let share = Self::share(&letter);
+        let (space, name) = Self::bounded_space_and_name(root, &letter)?;
+        Some(DriveInfo::new(
+            share.unwrap_or_else(|| letter.clone()),
+            name,
+            space,
+            None,
+        ))
+    }
+
+    fn bounded_space_and_name(root: &[u16], letter: &str) -> Option<(DiskSpace, String)> {
+        let owned_root = root.to_vec();
+        let owned_letter = letter.to_owned();
+        BoundedCall::run(letter, move || {
+            Some((
+                WindowsDiskReader::space_of(&owned_root)?,
+                Self::name(&owned_root, &owned_letter),
+            ))
+        })
+    }
+
+    fn share(letter: &str) -> Option<String> {
+        let local: Vec<u16> = letter.encode_utf16().chain([Self::END]).collect();
+        let mut buffer = [0_u16; Self::SHARE_CAPACITY];
+        let mut length = buffer.len() as u32;
+        let status =
+            unsafe { WNetGetConnectionW(local.as_ptr(), buffer.as_mut_ptr(), &raw mut length) };
+        (status == Self::NO_ERROR).then(|| Self::text(&buffer))
+    }
+
+    fn text(buffer: &[u16]) -> String {
+        let length = buffer
+            .iter()
+            .position(|character| *character == Self::END)
+            .unwrap_or(buffer.len());
+        String::from_utf16_lossy(&buffer[..length])
     }
 
     fn drive(root: &[u16]) -> Option<DriveInfo> {
@@ -85,10 +144,6 @@ impl WindowsDriveReader {
         if status == 0 {
             return String::new();
         }
-        let length = buffer
-            .iter()
-            .position(|character| *character == Self::END)
-            .unwrap_or(buffer.len());
-        String::from_utf16_lossy(&buffer[..length])
+        Self::text(&buffer)
     }
 }

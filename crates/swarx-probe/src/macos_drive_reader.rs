@@ -13,6 +13,7 @@ impl MacosDriveReader {
     const VOLUMES_FOLDER: &'static str = "/Volumes/";
     const DEVICE_PREFIX: &'static str = "/dev/";
     const NO_FLAGS: u32 = 0;
+    const NETWORK_TYPES: [&'static str; 4] = ["nfs", "smbfs", "afpfs", "webdav"];
 
     pub(crate) fn read() -> Result<Vec<DriveInfo>, ProbeError> {
         Ok(Self::mounts()?
@@ -33,16 +34,30 @@ impl MacosDriveReader {
     }
 
     fn is_external(info: &libc::statfs) -> bool {
-        let local = info.f_flags & libc::MNT_LOCAL as u32 != Self::NO_FLAGS;
         let hidden = info.f_flags & libc::MNT_DONTBROWSE as u32 != Self::NO_FLAGS;
-        local && !hidden && Self::text(&info.f_mntonname).starts_with(Self::VOLUMES_FOLDER)
+        let shown = Self::is_local(info) || Self::is_network(info);
+        shown && !hidden && Self::text(&info.f_mntonname).starts_with(Self::VOLUMES_FOLDER)
+    }
+
+    fn is_local(info: &libc::statfs) -> bool {
+        info.f_flags & libc::MNT_LOCAL as u32 != Self::NO_FLAGS
+    }
+
+    fn is_network(info: &libc::statfs) -> bool {
+        Self::NETWORK_TYPES.contains(&Self::text(&info.f_fstypename).as_str())
+    }
+
+    fn entry(info: &libc::statfs) -> MountEntry {
+        let device = Self::text(&info.f_mntfromname);
+        let mount_point = Self::text(&info.f_mntonname);
+        if Self::is_local(info) {
+            return MountEntry::new(device, mount_point);
+        }
+        MountEntry::network_share(device, mount_point)
     }
 
     fn drive(info: &libc::statfs) -> DriveInfo {
-        let entry = MountEntry::new(
-            Self::text(&info.f_mntfromname),
-            Self::text(&info.f_mntonname),
-        );
+        let entry = Self::entry(info);
         let block_size = u64::from(info.f_bsize);
         DriveInfo::new(
             entry.device().to_owned(),
@@ -51,7 +66,7 @@ impl MacosDriveReader {
                 info.f_blocks.saturating_mul(block_size),
                 info.f_bavail.saturating_mul(block_size),
             ),
-            Self::counters(entry.device()),
+            Self::counters(&entry),
         )
     }
 
@@ -61,8 +76,11 @@ impl MacosDriveReader {
             .into_owned()
     }
 
-    fn counters(device: &str) -> Option<DiskCounters> {
-        let name = CString::new(device.strip_prefix(Self::DEVICE_PREFIX)?).ok()?;
+    fn counters(entry: &MountEntry) -> Option<DiskCounters> {
+        if entry.is_network() {
+            return None;
+        }
+        let name = CString::new(entry.device().strip_prefix(Self::DEVICE_PREFIX)?).ok()?;
         let driver = Self::storage_driver(MacosIoRegistry::bsd_service(&name)?)?;
         let counters = MacosDiskReader::driver_counters(driver);
         MacosIoRegistry::release(driver);

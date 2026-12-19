@@ -40,10 +40,11 @@ fn shows_read_and_write_speed_since_the_last_reading() {
     );
     assert_eq!(summary.rows()[0].read_text(), "1.0 MB/s");
     assert_eq!(summary.rows()[0].write_text(), "2.0 MB/s");
+    assert!(summary.rows()[0].has_speed());
 }
 
 #[test]
-fn shows_dashes_when_a_drive_reports_no_activity() {
+fn has_no_speed_when_a_drive_reports_no_counts() {
     let silent = DriveInfo::new(
         "E:".to_owned(),
         "Card".to_owned(),
@@ -51,7 +52,7 @@ fn shows_dashes_when_a_drive_reports_no_activity() {
         None,
     );
     let summary = DriveMeter::new().next(&[silent], Instant::now());
-    assert_eq!(summary.rows()[0].read_text(), "--");
+    assert!(!summary.rows()[0].has_speed());
     assert_eq!(summary.rows()[0].percent_text(), "0%");
 }
 

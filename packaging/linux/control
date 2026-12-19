@@ -2,7 +2,7 @@ Package: swarx
 Version: @VERSION@
 Architecture: @ARCHITECTURE@
 Maintainer: Chidelma
-Depends: libgtk-4-1 (>= 4.10)
+Depends: libgtk-4-1 (>= 4.10), curl, xdg-utils
 Section: utils
 Priority: optional
 Homepage: https://github.com/Chidelma/SWARX

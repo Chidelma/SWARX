@@ -32,6 +32,11 @@ public final class SettingsModel {
         save()
     }
 
+    public func setCheckUpdates(_ checkUpdates: Bool) {
+        settings.checkUpdates = checkUpdates
+        save()
+    }
+
     private func save() {
         do {
             try store.save(settings: settings)

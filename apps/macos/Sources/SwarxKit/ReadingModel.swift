@@ -29,6 +29,11 @@ public final class ReadingModel<Value: MeterReading> {
         Self.level(for: state)
     }
 
+    public var rateMarks: [String] {
+        guard case .loaded(let value) = state else { return [] }
+        return value.rateMarks
+    }
+
     public func refresh() {
         state = readState()
         recordHistory()

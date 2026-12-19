@@ -6,7 +6,7 @@ public struct DriveListCardView: View {
     private static var rowSpacing: CGFloat { 12 }
     private static var lineSpacing: CGFloat { 4 }
     private static var barHeight: CGFloat { 5 }
-    private static var dotSize: CGFloat { 7 }
+    private static var markGap: CGFloat { 2 }
     private let list: DriveList
 
     public init(list: DriveList) {
@@ -41,12 +41,14 @@ public struct DriveListCardView: View {
             }
             .font(.callout)
             bar(item)
-            HStack {
-                speed(SwarxText.read, value: item.readText, color: SeriesColor.first)
-                Spacer()
-                speed(SwarxText.write, value: item.writeText, color: SeriesColor.second)
+            if item.hasSpeed {
+                HStack {
+                    speed(list.readMark, value: item.readText, color: SeriesColor.first)
+                    Spacer()
+                    speed(list.writeMark, value: item.writeText, color: SeriesColor.second)
+                }
+                .font(.caption)
             }
-            .font(.caption)
         }
         .accessibilityElement(children: .combine)
     }
@@ -64,13 +66,11 @@ public struct DriveListCardView: View {
             }
     }
 
-    private func speed(_ name: String, value: String, color: Color) -> some View {
-        HStack(spacing: Self.lineSpacing) {
-            Circle()
-                .fill(color)
-                .frame(width: Self.dotSize, height: Self.dotSize)
-            Text(name)
-                .foregroundStyle(.secondary)
+    private func speed(_ mark: String, value: String, color: Color) -> some View {
+        HStack(spacing: Self.markGap) {
+            Text(mark)
+                .fontWeight(.semibold)
+                .foregroundStyle(color)
             Text(value)
                 .monospacedDigit()
         }

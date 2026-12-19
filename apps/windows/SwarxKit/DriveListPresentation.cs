@@ -13,7 +13,7 @@ public sealed record DriveListPresentation(IReadOnlyList<DriveRow> Rows, string 
     public bool ShowsMessage => Message.Length > 0;
 
     public static DriveListPresentation FromList(DriveList list) =>
-        new(list.Items.Select(DriveRow.FromItem).ToList(), string.Empty);
+        new(list.Items.Select(item => DriveRow.FromItem(item, list)).ToList(), string.Empty);
 
     public static DriveListPresentation FromFailure(string message) => new([], message);
 
