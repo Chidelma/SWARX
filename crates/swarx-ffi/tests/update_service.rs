@@ -11,7 +11,7 @@ fn asks_the_swarx_releases_on_github() {
 #[test]
 fn explains_an_answer_it_cannot_read() {
     let error = UpdateService::new()
-        .offer("not json".to_owned(), "26.51.4".to_owned())
+        .offer("not json".to_owned(), "26.12.3.7".to_owned())
         .expect_err("an unreadable answer");
     assert!(matches!(error, BridgeError::Update { .. }));
 }

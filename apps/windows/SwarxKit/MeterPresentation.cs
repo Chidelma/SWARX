@@ -24,6 +24,8 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
 
     public string BarDetail { get; init; } = string.Empty;
 
+    public string BarIconValue { get; init; } = string.Empty;
+
     public string FirstMark { get; init; } = DownArrow;
 
     public string SecondMark { get; init; } = UpArrow;
@@ -62,7 +64,7 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
         new(load.HeadlineText, load.DownloadText, load.UploadText, load.Fraction, string.Empty) { ThirdDetail = load.InterfaceText, FirstFraction = load.DownloadFraction, SecondFraction = load.UploadFraction, BarValue = DownArrow + load.DownloadText, BarDetail = UpArrow + load.UploadText };
 
     public static MeterPresentation FromDisk(DiskLoad load) =>
-        new(load.PercentText, load.ReadText, load.WriteText, load.Fraction, string.Empty) { ThirdDetail = load.FreeText, Level = LevelScale.Of(load.Fraction), FirstFraction = load.ReadFraction, SecondFraction = load.WriteFraction, BarDetail = load.RatesText, FirstMark = load.ReadMark, SecondMark = load.WriteMark };
+        new(load.PercentText, load.ReadText, load.WriteText, load.Fraction, string.Empty) { ThirdDetail = load.FreeText, Level = LevelScale.Of(load.Fraction), FirstFraction = load.ReadFraction, SecondFraction = load.WriteFraction, BarValue = load.ReadMark + load.ReadText, BarDetail = load.WriteMark + load.WriteText, BarIconValue = load.PercentText, FirstMark = load.ReadMark, SecondMark = load.WriteMark };
 
     public static MeterPresentation FromBattery(BatteryLoad load) =>
         new(load.PercentText, load.StateText, load.TimeText, load.Fraction, string.Empty) { Forecast = load.Forecast, ForecastEnd = ForecastLabel.EndText(load.Forecast, DateTime.Now) };
@@ -83,6 +85,7 @@ public sealed record MeterPresentation(string HeadlineText, string FirstDetail, 
         && ThirdDetail == other.ThirdDetail
         && BarValue == other.BarValue
         && BarDetail == other.BarDetail
+        && BarIconValue == other.BarIconValue
         && FirstMark == other.FirstMark
         && SecondMark == other.SecondMark
         && FirstFraction == other.FirstFraction

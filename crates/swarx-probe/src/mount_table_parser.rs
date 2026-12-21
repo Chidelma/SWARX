@@ -6,13 +6,14 @@ impl MountTableParser {
     const DEVICE_PREFIX: &'static str = "/dev/";
     const LOOP_PREFIX: &'static str = "/dev/loop";
     const DRIVE_FOLDERS: [&'static str; 3] = ["/media/", "/run/media/", "/mnt/"];
+    const ROOT_FOLDER: &'static str = "/";
     const NETWORK_TYPES: [&'static str; 5] = ["nfs", "nfs4", "cifs", "smb3", "smbfs"];
     const ESCAPE: char = '\\';
     const ESCAPE_LENGTH: usize = 3;
     const OCTAL: u32 = 8;
 
     #[must_use]
-    pub fn external_drives(text: &str) -> Vec<MountEntry> {
+    pub fn listed_drives(text: &str) -> Vec<MountEntry> {
         let mut drives: Vec<MountEntry> = Vec::new();
         for entry in text.lines().filter_map(Self::parse_line) {
             Self::add_new_drive(&mut drives, entry);
@@ -28,7 +29,7 @@ impl MountTableParser {
         if Self::NETWORK_TYPES.contains(&file_system) {
             return Some(MountEntry::network_share(device, mount_point));
         }
-        Self::is_external(&device, &mount_point).then(|| MountEntry::new(device, mount_point))
+        Self::is_listed(&device, &mount_point).then(|| MountEntry::new(device, mount_point))
     }
 
     fn add_new_drive(drives: &mut Vec<MountEntry>, entry: MountEntry) {
@@ -38,10 +39,15 @@ impl MountTableParser {
         drives.push(entry);
     }
 
-    fn is_external(device: &str, mount_point: &str) -> bool {
+    fn is_listed(device: &str, mount_point: &str) -> bool {
         device.starts_with(Self::DEVICE_PREFIX)
             && !device.starts_with(Self::LOOP_PREFIX)
-            && Self::DRIVE_FOLDERS
+            && Self::is_drive_folder(mount_point)
+    }
+
+    fn is_drive_folder(mount_point: &str) -> bool {
+        mount_point == Self::ROOT_FOLDER
+            || Self::DRIVE_FOLDERS
                 .iter()
                 .any(|folder| mount_point.starts_with(folder))
     }

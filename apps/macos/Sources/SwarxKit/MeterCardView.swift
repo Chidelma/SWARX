@@ -5,25 +5,44 @@ public struct MeterCardView<Value: MeterReading>: View {
     private static var spacing: CGFloat { 8 }
     private static var detailSpacing: CGFloat { 4 }
     private static var dotSize: CGFloat { 7 }
+    private static var wideSpacing: CGFloat { 16 }
+    private static var wideDetailWidth: CGFloat { 200 }
     private let title: String
     private let icon: Image
     private let detailNames: [String]
     private let model: ReadingModel<Value>
+    private let isWide: Bool
 
-    public init(title: String, icon: Image, detailNames: [String], model: ReadingModel<Value>) {
+    public init(
+        title: String, icon: Image, detailNames: [String], model: ReadingModel<Value>, isWide: Bool = false
+    ) {
         self.title = title
         self.icon = icon
         self.detailNames = detailNames
         self.model = model
+        self.isWide = isWide
     }
 
     public var body: some View {
         VStack(alignment: .leading, spacing: Self.spacing) {
             header
+            readings
+        }
+        .cardBackground()
+    }
+
+    @ViewBuilder
+    private var readings: some View {
+        if isWide {
+            HStack(alignment: .top, spacing: Self.wideSpacing) {
+                graph
+                content
+                    .frame(width: Self.wideDetailWidth)
+            }
+        } else {
             graph
             content
         }
-        .cardBackground()
     }
 
     private var header: some View {

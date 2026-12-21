@@ -7,6 +7,8 @@ public final class SwarxText {
     public static var network: String { text("Network") }
     public static var disk: String { text("Disk") }
     public static var drives: String { text("Drives") }
+    public static var internalDrives: String { text("Internal") }
+    public static var externalDrives: String { text("External") }
     public static var battery: String { text("Battery") }
     public static var user: String { text("User") }
     public static var system: String { text("System") }

@@ -36,7 +36,25 @@ test('a same-day release number is accepted', () => {
 });
 
 test('a heading that is not a date version is refused', () => {
-  assert.throws(() => new ReleaseChangelog('## [1.2.3]\n- Old style'), /YY\.WW\.DD/);
+  assert.throws(() => new ReleaseChangelog('## [1.2.3]\n- Old style'), /YY\.MM\.WW\.DD/);
+});
+
+test('a version with the month and the week of the month is accepted', () => {
+  assert.equal(new ReleaseChangelog('## [26.12.04.01] - 2026-12-21\n- Groups').latest().version, '26.12.04.01');
+});
+
+test('a same-day release in the month form is accepted', () => {
+  assert.equal(new ReleaseChangelog('## [26.12.04.01-1] - 2026-12-21\n- Fix').latest().version, '26.12.04.01-1');
+});
+
+test('a month version that does not match its date is refused', () => {
+  assert.throws(() => new ReleaseChangelog('## [26.12.04.02] - 2026-12-21\n- Wrong'), /that date is 26\.12\.04\.01/);
+});
+
+test('the week of the month starts on the Monday that holds the first day', () => {
+  assert.equal(ReleaseChangelog.dateVersion('2026-12-20'), '26.12.03.07');
+  assert.equal(ReleaseChangelog.dateVersion('2026-11-30'), '26.11.06.01');
+  assert.equal(ReleaseChangelog.dateVersion('2027-02-01'), '27.02.01.01');
 });
 
 test('a changelog with no release is refused', () => {

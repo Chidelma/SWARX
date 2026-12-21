@@ -14,16 +14,16 @@ public sealed class UpdateModelTests
     [TestMethod]
     public async Task OffersANewerVersion()
     {
-        var model = new UpdateModel(new FakeUpdateNetwork(), "26.51.04+d539257", Folder(), _ => { });
+        var model = new UpdateModel(new FakeUpdateNetwork(), "26.12.03.07+d539257", Folder(), _ => { });
         await model.CheckAsync();
         Assert.AreEqual(UpdateStage.Available, model.State.Stage);
-        Assert.AreEqual("Version 26.52.01 is ready to install.", model.State.Text);
+        Assert.AreEqual("Version 26.12.04.01 is ready to install.", model.State.Text);
     }
 
     [TestMethod]
     public async Task SaysTheAppIsUpToDate()
     {
-        var model = new UpdateModel(new FakeUpdateNetwork(), "26.52.01", Folder(), _ => { });
+        var model = new UpdateModel(new FakeUpdateNetwork(), "26.12.04.01", Folder(), _ => { });
         await model.CheckAsync();
         Assert.AreEqual(UpdateStage.Current, model.State.Stage);
         Assert.IsNull(model.State.Offer);
@@ -34,7 +34,7 @@ public sealed class UpdateModelTests
     {
         var folder = Folder();
         string? installed = null;
-        var model = new UpdateModel(new FakeUpdateNetwork(), "26.51.04", folder, package => installed = package);
+        var model = new UpdateModel(new FakeUpdateNetwork(), "26.12.03.07", folder, package => installed = package);
         await model.CheckAsync();
         await model.InstallAsync();
         Assert.AreEqual(UpdateStage.InstallerStarted, model.State.Stage);
@@ -47,7 +47,7 @@ public sealed class UpdateModelTests
     {
         var folder = Folder();
         string? installed = null;
-        var model = new UpdateModel(new FakeUpdateNetwork("abcd"), "26.51.04", folder, package => installed = package);
+        var model = new UpdateModel(new FakeUpdateNetwork("abcd"), "26.12.03.07", folder, package => installed = package);
         await model.CheckAsync();
         await model.InstallAsync();
         Assert.AreEqual(UpdateStage.Failed, model.State.Stage);
@@ -59,7 +59,7 @@ public sealed class UpdateModelTests
     [TestMethod]
     public async Task ExplainsAFailedCheck()
     {
-        var model = new UpdateModel(new FakeUpdateNetwork(fails: true), "26.51.04", Folder(), _ => { });
+        var model = new UpdateModel(new FakeUpdateNetwork(fails: true), "26.12.03.07", Folder(), _ => { });
         await model.CheckAsync();
         Assert.AreEqual(UpdateStage.Failed, model.State.Stage);
         Assert.AreEqual("offline", model.State.Text);
@@ -69,7 +69,7 @@ public sealed class UpdateModelTests
     [TestMethod]
     public async Task DoesNothingWithoutAnOffer()
     {
-        var model = new UpdateModel(new FakeUpdateNetwork(), "26.51.04", Folder(), _ => { });
+        var model = new UpdateModel(new FakeUpdateNetwork(), "26.12.03.07", Folder(), _ => { });
         await model.InstallAsync();
         Assert.AreEqual(UpdateStage.Idle, model.State.Stage);
     }
@@ -77,7 +77,7 @@ public sealed class UpdateModelTests
     [TestMethod]
     public async Task TellsTheWindowWhenTheStateChanges()
     {
-        var model = new UpdateModel(new FakeUpdateNetwork(), "26.51.04", Folder(), _ => { });
+        var model = new UpdateModel(new FakeUpdateNetwork(), "26.12.03.07", Folder(), _ => { });
         var changes = 0;
         model.Changed += (_, _) => changes++;
         await model.CheckAsync();

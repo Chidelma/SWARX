@@ -1,4 +1,4 @@
-use swarx_probe::DriveInfo;
+use swarx_probe::{DriveInfo, DriveKind};
 
 use crate::{PercentFormatter, RateFormatter};
 
@@ -10,6 +10,7 @@ pub struct DriveRow {
     write_text: String,
     has_speed: bool,
     fraction: f64,
+    kind: DriveKind,
 }
 
 impl DriveRow {
@@ -25,6 +26,7 @@ impl DriveRow {
             write_text: Self::rate_text(rates.map(|(_, write)| write)),
             has_speed: drive.counters().is_some(),
             fraction,
+            kind: drive.kind(),
         }
     }
 
@@ -56,6 +58,11 @@ impl DriveRow {
     #[must_use]
     pub const fn fraction(&self) -> f64 {
         self.fraction
+    }
+
+    #[must_use]
+    pub const fn kind(&self) -> DriveKind {
+        self.kind
     }
 
     fn used_fraction(drive: &DriveInfo) -> f64 {

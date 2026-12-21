@@ -1,4 +1,4 @@
-use crate::{DiskCounters, DiskSpace};
+use crate::{DiskCounters, DiskSpace, DriveKind};
 
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct DriveInfo {
@@ -6,6 +6,7 @@ pub struct DriveInfo {
     name: String,
     space: DiskSpace,
     counters: Option<DiskCounters>,
+    kind: DriveKind,
 }
 
 impl DriveInfo {
@@ -21,7 +22,14 @@ impl DriveInfo {
             name,
             space,
             counters,
+            kind: DriveKind::External,
         }
+    }
+
+    #[must_use]
+    pub const fn with_kind(mut self, kind: DriveKind) -> Self {
+        self.kind = kind;
+        self
     }
 
     #[must_use]
@@ -42,5 +50,10 @@ impl DriveInfo {
     #[must_use]
     pub const fn counters(&self) -> Option<DiskCounters> {
         self.counters
+    }
+
+    #[must_use]
+    pub const fn kind(&self) -> DriveKind {
+        self.kind
     }
 }

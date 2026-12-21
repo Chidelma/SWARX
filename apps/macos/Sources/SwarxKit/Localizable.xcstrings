@@ -239,6 +239,23 @@
         }
       }
     },
+    "External": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "External"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Externes"
+          }
+        }
+      }
+    },
     "Flash CPU, GPU and Memory when they jump": {
       "extractionState": "manual",
       "localizations": {
@@ -371,6 +388,23 @@
           "stringUnit": {
             "state": "translated",
             "value": "Interface"
+          }
+        }
+      }
+    },
+    "Internal": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Internal"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Internes"
           }
         }
       }

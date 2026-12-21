@@ -1,7 +1,7 @@
 use std::time::{Duration, Instant};
 
-use swarx_core::DriveMeter;
-use swarx_probe::{DiskCounters, DiskSpace, DriveInfo};
+use swarx_core::{DriveGroup, DriveMeter, DriveRow, TextKey, UiText};
+use swarx_probe::{DiskCounters, DiskSpace, DriveInfo, DriveKind};
 
 const GIGABYTE: u64 = 1_000_000_000;
 const MEGABYTE: u64 = 1_048_576;
@@ -72,4 +72,54 @@ fn an_empty_list_has_no_rows() {
             .rows()
             .is_empty()
     );
+}
+
+#[test]
+fn groups_internal_then_external_then_network_drives() {
+    let drives = [
+        drive("Share", 0, 0).with_kind(DriveKind::Network),
+        drive("Photos", 0, 0),
+        drive("System", 0, 0).with_kind(DriveKind::Internal),
+        drive("Backup", 0, 0),
+    ];
+    let groups = DriveMeter::new().next(&drives, Instant::now()).groups();
+    let kinds: Vec<DriveKind> = groups.iter().map(DriveGroup::kind).collect();
+    let external: Vec<&str> = groups[1].rows().iter().map(DriveRow::name).collect();
+    assert_eq!(
+        kinds,
+        [DriveKind::Internal, DriveKind::External, DriveKind::Network]
+    );
+    assert_eq!(external, ["Backup", "Photos"]);
+}
+
+#[test]
+fn leaves_out_a_group_with_no_drives() {
+    let groups = DriveMeter::new()
+        .next(&[drive("Backup", 0, 0)], Instant::now())
+        .groups();
+    assert_eq!(groups.len(), 1);
+    assert_eq!(groups[0].kind(), DriveKind::External);
+}
+
+#[test]
+fn names_each_group() {
+    let drives = [
+        drive("System", 0, 0).with_kind(DriveKind::Internal),
+        drive("Backup", 0, 0),
+        drive("Share", 0, 0).with_kind(DriveKind::Network),
+    ];
+    let groups = DriveMeter::new().next(&drives, Instant::now()).groups();
+    let titles: Vec<&str> = groups
+        .iter()
+        .map(|group| UiText::get(group.title_key()))
+        .collect();
+    assert_eq!(
+        titles,
+        [
+            UiText::get(TextKey::DriveInternal),
+            UiText::get(TextKey::DriveExternal),
+            UiText::get(TextKey::DriveNetwork)
+        ]
+    );
+    assert_eq!(UiText::get(TextKey::DriveInternal), "Internal");
 }

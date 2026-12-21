@@ -134,7 +134,10 @@ public sealed class TaskbarStrip
         StripFit.For(columns.Select(column => ColumnWidth(context, column)).ToList(), new StripGaps(Scaled(ColumnGap), Scaled(SmallestGap)), room - (Scaled(Margin) * 2));
 
     private int ColumnWidth(nint context, StripColumn column) =>
-        Scaled(IconSize) + Scaled(IconGap) + ValuesWidth(context, column);
+        LeadWidth(context, column) + Scaled(IconGap) + ValuesWidth(context, column);
+
+    private int LeadWidth(nint context, StripColumn column) =>
+        Math.Max(Scaled(IconSize), RowWidth(context, column.UnderIcon));
 
     private int ValuesWidth(nint context, StripColumn column) =>
         Math.Max(RowWidth(context, column.Top), RowWidth(context, column.Bottom));
@@ -181,14 +184,33 @@ public sealed class TaskbarStrip
 
     private void DrawColumn(nint context, StripColumn column, int x, int height)
     {
-        var size = Scaled(IconSize);
-        IconPainter.Draw(context, column.Icon, new IconPlacement(x, (height - size) / 2, size / MeterIcon.GridSize), palette.ColorOf(StripTone.Label));
-        DrawValues(context, column, x + size + Scaled(IconGap), height);
+        DrawLead(context, column, x, height);
+        DrawValues(context, column, x + LeadWidth(context, column) + Scaled(IconGap), height);
     }
+
+    private void DrawLead(nint context, StripColumn column, int x, int height)
+    {
+        if (column.UnderIcon.Count == 0)
+        {
+            DrawIcon(context, column.Icon, new NativeRect { Left = x, Top = (height - Scaled(IconSize)) / 2, Right = x + Scaled(IconSize) });
+            return;
+        }
+        var lead = LeadWidth(context, column);
+        var size = RowHeight(context);
+        var top = (height - (size * 2) - Scaled(RowGap)) / 2;
+        var left = x + ((lead - size) / 2);
+        DrawIcon(context, column.Icon, new NativeRect { Left = left, Top = top, Right = left + size });
+        DrawRow(context, column.UnderIcon, x + ((lead - RowWidth(context, column.UnderIcon)) / 2), top + size + Scaled(RowGap));
+    }
+
+    private void DrawIcon(nint context, IReadOnlyList<IconShape> icon, NativeRect area) =>
+        IconPainter.Draw(context, icon, new IconPlacement(area.Left, area.Top, (double)(area.Right - area.Left) / MeterIcon.GridSize), palette.ColorOf(StripTone.Label));
+
+    private int RowHeight(nint context) => Measure(context, font, FontName).Height;
 
     private void DrawValues(nint context, StripColumn column, int x, int height)
     {
-        var rowHeight = Measure(context, font, FontName).Height;
+        var rowHeight = RowHeight(context);
         if (column.Bottom.Count == 0)
         {
             DrawRow(context, column.Top, x, (height - rowHeight) / 2);

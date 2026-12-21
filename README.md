@@ -48,7 +48,7 @@ The packages are not signed yet:
 | Memory | Percent used and memory in use | Used memory, memory pressure (Normal, Warning or Critical), graph |
 | Network | Download and upload in MB/s | Download (blue) and upload (purple) graph, the main interface |
 | Disk | Percent of the main disk used, and read and write speed | Read (blue) and write (purple) graph, free space |
-| Drives | — | One row per external drive, other volume or network drive: percent used, plus `R:` read speed (blue) and `W:` write speed (purple) for drives attached to the computer. Network drives show only their storage used. The card shows only while such a drive is connected |
+| Drives | — | Every drive, in three groups: **Internal** (the startup or system drive and other drives inside the computer), **External** (USB, Thunderbolt and SD card drives) and **Network** (shared folders from other computers). Each row shows the percent used, plus `R:` read speed (blue) and `W:` write speed (purple) for drives attached to the computer. Network drives show only their storage used. A group with no drives is left out |
 | Battery | — | Charge, charging state, time remaining, and a graph down to empty (on battery) or up to full (charging) with the clock time it will happen |
 
 Percentages turn **yellow from 75%** and **red from 90%**. With **Flash on big jumps** on, a meter flashes orange when CPU, GPU or memory use jumps by a quarter or more. Swarx speaks English and French and follows the system language.
@@ -115,7 +115,7 @@ cargo run --bin swarx
 
 ### Releases
 
-Releases follow the date: `YY.WW.DD` is the year, the ISO week and the day of the week (Monday is `01`), in UTC; a second release on the same day adds `-1`. To release, add a section to [CHANGELOG.md](CHANGELOG.md) and merge to `main`. The release workflow builds every package, writes `SHA256SUMS.txt` and publishes the GitHub release.
+Releases follow the date in UTC: `YY.MM.WW.DD` is the year, the month, the week of the month and the day of the week. Weeks start on Monday, week `01` is the week that holds the 1st of the month, and Monday is day `01`. A second release on the same day adds `-1`. The macOS app, which takes only three numbers, shows the same date as `YY.MM.WWDD` (for example `26.12.401` for `26.12.04.01`). Releases before December 2026 used `YY.WW.DD` (the ISO week of the year). To release, add a section to [CHANGELOG.md](CHANGELOG.md) and merge to `main`. The release workflow builds every package, writes `SHA256SUMS.txt` and publishes the GitHub release.
 
 ## License
 

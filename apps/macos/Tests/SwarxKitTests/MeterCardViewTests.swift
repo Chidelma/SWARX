@@ -51,4 +51,23 @@ struct MeterCardViewTests {
         try data.write(to: FileManager.default.temporaryDirectory.appending(path: "swarx-cards.png"))
         #expect(image.width == Int(Self.width * 2))
     }
+
+    @Test func aWideCardIsShorterThanANormalCard() throws {
+        let model = ReadingModel { Self.memory }
+        model.refresh()
+        let normal = try height(of: model, isWide: false)
+        let wide = try height(of: model, isWide: true)
+        #expect(wide < normal)
+    }
+
+    private func height(of model: ReadingModel<MemoryLoad>, isWide: Bool) throws -> Int {
+        let view = MeterCardView(
+            title: "Disk", icon: MeterIconImage.view(MeterIcon.disk, description: "Disk"),
+            detailNames: ["Used", "Pressure"], model: model, isWide: isWide
+        )
+        .frame(width: Self.width)
+        .fixedSize(horizontal: false, vertical: true)
+        let image = try #require(ImageRenderer(content: view).cgImage)
+        return image.height
+    }
 }

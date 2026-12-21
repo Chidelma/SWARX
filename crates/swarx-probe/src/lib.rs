@@ -10,6 +10,7 @@ mod disk_reader;
 mod disk_space;
 mod disk_stats_parser;
 mod drive_info;
+mod drive_kind;
 mod drive_reader;
 mod drm_gpu_parser;
 mod gpu_reader;
@@ -53,6 +54,8 @@ mod macos_memory_reader;
 mod macos_network_reader;
 #[cfg(target_os = "macos")]
 mod macos_sysctl;
+#[cfg(target_os = "macos")]
+mod macos_volume_name;
 mod meminfo_parser;
 mod memory_info;
 mod memory_pressure;
@@ -75,6 +78,8 @@ mod windows_cpu_reader;
 mod windows_disk_performance;
 #[cfg(target_os = "windows")]
 mod windows_disk_reader;
+#[cfg(target_os = "windows")]
+mod windows_drive_bus;
 #[cfg(target_os = "windows")]
 mod windows_drive_reader;
 #[cfg(target_os = "windows")]
@@ -102,6 +107,7 @@ pub use disk_reader::DiskReader;
 pub use disk_space::DiskSpace;
 pub use disk_stats_parser::DiskStatsParser;
 pub use drive_info::DriveInfo;
+pub use drive_kind::DriveKind;
 pub use drive_reader::DriveReader;
 pub use drm_gpu_parser::DrmGpuParser;
 pub use gpu_reader::GpuReader;

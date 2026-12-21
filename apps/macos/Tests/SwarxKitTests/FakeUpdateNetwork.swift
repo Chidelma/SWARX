@@ -2,9 +2,9 @@ import Foundation
 import SwarxKit
 
 struct FakeUpdateNetwork: UpdateNetwork {
-    static let download = "https://github.com/Chidelma/SWARX/releases/download/v26.52.01/"
+    static let download = "https://github.com/Chidelma/SWARX/releases/download/v26.12.04.01/"
     static let abcHash = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
-    static let packageName = "Swarx-v26.52.01-macos-universal.pkg"
+    static let packageName = "Swarx-v26.12.04.01-macos-universal.pkg"
 
     let packageText: String
     let fails: Bool
@@ -38,7 +38,7 @@ struct FakeUpdateNetwork: UpdateNetwork {
 
     private static var answer: String {
         """
-        {"tag_name": "v26.52.01", "html_url": "https://github.com/Chidelma/SWARX/releases/tag/v26.52.01",
+        {"tag_name": "v26.12.04.01", "html_url": "https://github.com/Chidelma/SWARX/releases/tag/v26.12.04.01",
          "assets": [
            {"name": "\(packageName)", "browser_download_url": "\(download)\(packageName)"},
            {"name": "SHA256SUMS.txt", "browser_download_url": "\(download)SHA256SUMS.txt"}

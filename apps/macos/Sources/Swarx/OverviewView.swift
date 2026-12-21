@@ -5,6 +5,7 @@ import SwiftUI
 struct OverviewView: View {
     private static let width: CGFloat = 600
     private static let spacing: CGFloat = 12
+    private static let columnCount = 2
     private static let settingsSymbol = "gearshape"
     private static let warningSymbol = "exclamationmark.triangle"
     let state: OverviewState
@@ -35,17 +36,18 @@ struct OverviewView: View {
                 GridRow {
                     MeterCardView(
                         title: SwarxText.disk, icon: MeterIconImage.view(MeterIcon.disk, description: SwarxText.disk),
-                        detailNames: [SwarxText.read, SwarxText.write, SwarxText.free], model: meters.disk)
+                        detailNames: [SwarxText.read, SwarxText.write, SwarxText.free], model: meters.disk,
+                        isWide: !meters.hasBattery
+                    )
+                    .gridCellColumns(diskColumns)
                     if meters.hasBattery {
                         batteryCard
-                    } else {
-                        drivesCard
                     }
                 }
-                if meters.hasBattery, driveList != nil {
+                if let list = driveList {
                     GridRow {
-                        drivesCard
-                        Color.clear
+                        DriveListCardView(list: list)
+                            .gridCellColumns(Self.columnCount)
                     }
                 }
             }
@@ -61,13 +63,8 @@ struct OverviewView: View {
             detailNames: [SwarxText.state, SwarxText.timeRemaining], model: meters.battery)
     }
 
-    @ViewBuilder
-    private var drivesCard: some View {
-        if let list = driveList {
-            DriveListCardView(list: list)
-        } else {
-            Color.clear
-        }
+    private var diskColumns: Int {
+        meters.hasBattery ? 1 : Self.columnCount
     }
 
     private var driveList: DriveList? {
