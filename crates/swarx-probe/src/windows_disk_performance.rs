@@ -22,7 +22,7 @@ impl WindowsDiskPerformance {
         counters
     }
 
-    fn open(path: &str) -> Option<HANDLE> {
+    pub(crate) fn open(path: &str) -> Option<HANDLE> {
         let wide: Vec<u16> = path.encode_utf16().chain([0]).collect();
         let handle = unsafe {
             CreateFileW(

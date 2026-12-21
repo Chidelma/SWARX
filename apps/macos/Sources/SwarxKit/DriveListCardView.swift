@@ -21,24 +21,37 @@ public struct DriveListCardView: View {
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
             Grid(alignment: .topLeading, horizontalSpacing: Self.columnSpacing, verticalSpacing: Self.rowSpacing) {
-                ForEach(rowStarts, id: \.self) { start in
-                    GridRow {
-                        ForEach(list.items[start..<rowEnd(start)], id: \.name) { item in
-                            row(item)
-                        }
-                    }
+                ForEach(list.groups, id: \.kind) { group in
+                    section(group)
                 }
             }
         }
         .cardBackground()
     }
 
-    private var rowStarts: [Int] {
-        Array(stride(from: 0, to: list.items.count, by: Self.columnCount))
+    @ViewBuilder
+    private func section(_ group: DriveGroup) -> some View {
+        GridRow {
+            Text(DriveGroupTitle.text(for: group.kind))
+                .font(.caption.weight(.semibold))
+                .foregroundStyle(.secondary)
+                .gridCellColumns(Self.columnCount)
+        }
+        ForEach(rowStarts(group.items), id: \.self) { start in
+            GridRow {
+                ForEach(group.items[start..<rowEnd(start, items: group.items)], id: \.name) { item in
+                    row(item)
+                }
+            }
+        }
     }
 
-    private func rowEnd(_ start: Int) -> Int {
-        min(start + Self.columnCount, list.items.count)
+    private func rowStarts(_ items: [DriveItem]) -> [Int] {
+        Array(stride(from: 0, to: items.count, by: Self.columnCount))
+    }
+
+    private func rowEnd(_ start: Int, items: [DriveItem]) -> Int {
+        min(start + Self.columnCount, items.count)
     }
 
     private func row(_ item: DriveItem) -> some View {

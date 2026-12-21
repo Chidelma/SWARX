@@ -57,6 +57,12 @@
   <data name="Drives" xml:space="preserve">
     <value>Lecteurs</value>
   </data>
+  <data name="InternalDrives" xml:space="preserve">
+    <value>Internes</value>
+  </data>
+  <data name="ExternalDrives" xml:space="preserve">
+    <value>Externes</value>
+  </data>
   <data name="Free" xml:space="preserve">
     <value>Libre</value>
   </data>

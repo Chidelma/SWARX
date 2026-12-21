@@ -4,7 +4,8 @@ use std::slice;
 
 use crate::macos_disk_reader::MacosDiskReader;
 use crate::macos_io_registry::MacosIoRegistry;
-use crate::{DiskCounters, DiskSpace, DriveInfo, MountEntry, ProbeError};
+use crate::macos_volume_name::MacosVolumeName;
+use crate::{DiskCounters, DiskSpace, DriveInfo, DriveKind, MountEntry, ProbeError};
 
 pub(crate) struct MacosDriveReader;
 
@@ -14,11 +15,15 @@ impl MacosDriveReader {
     const DEVICE_PREFIX: &'static str = "/dev/";
     const NO_FLAGS: u32 = 0;
     const NETWORK_TYPES: [&'static str; 4] = ["nfs", "smbfs", "afpfs", "webdav"];
+    const ROOT_FOLDER: &'static str = "/";
+    const PROTOCOL_KEY: &'static CStr = c"Protocol Characteristics";
+    const LOCATION_KEY: &'static CStr = c"Physical Interconnect Location";
+    const INTERNAL_LOCATION: &'static CStr = c"Internal";
 
     pub(crate) fn read() -> Result<Vec<DriveInfo>, ProbeError> {
         Ok(Self::mounts()?
             .iter()
-            .filter(|info| Self::is_external(info))
+            .filter(|info| Self::is_shown(info))
             .map(Self::drive)
             .collect())
     }
@@ -33,10 +38,14 @@ impl MacosDriveReader {
         Ok(unsafe { slice::from_raw_parts(list, length) })
     }
 
-    fn is_external(info: &libc::statfs) -> bool {
+    fn is_shown(info: &libc::statfs) -> bool {
         let hidden = info.f_flags & libc::MNT_DONTBROWSE as u32 != Self::NO_FLAGS;
         let shown = Self::is_local(info) || Self::is_network(info);
-        shown && !hidden && Self::text(&info.f_mntonname).starts_with(Self::VOLUMES_FOLDER)
+        shown && !hidden && Self::is_drive_folder(&Self::text(&info.f_mntonname))
+    }
+
+    fn is_drive_folder(mount_point: &str) -> bool {
+        mount_point == Self::ROOT_FOLDER || mount_point.starts_with(Self::VOLUMES_FOLDER)
     }
 
     fn is_local(info: &libc::statfs) -> bool {
@@ -61,13 +70,45 @@ impl MacosDriveReader {
         let block_size = u64::from(info.f_bsize);
         DriveInfo::new(
             entry.device().to_owned(),
-            entry.name().to_owned(),
+            Self::name(&entry),
             DiskSpace::new(
                 info.f_blocks.saturating_mul(block_size),
                 info.f_bavail.saturating_mul(block_size),
             ),
             Self::counters(&entry),
         )
+        .with_kind(Self::kind(&entry))
+    }
+
+    fn name(entry: &MountEntry) -> String {
+        if entry.mount_point() != Self::ROOT_FOLDER {
+            return entry.name().to_owned();
+        }
+        MacosVolumeName::read(entry.mount_point()).unwrap_or_else(|| Self::ROOT_FOLDER.to_owned())
+    }
+
+    fn kind(entry: &MountEntry) -> DriveKind {
+        if entry.is_network() {
+            return DriveKind::Network;
+        }
+        Self::local_kind(entry).unwrap_or(DriveKind::External)
+    }
+
+    fn local_kind(entry: &MountEntry) -> Option<DriveKind> {
+        let name = CString::new(entry.device().strip_prefix(Self::DEVICE_PREFIX)?).ok()?;
+        let service = MacosIoRegistry::bsd_service(&name)?;
+        let internal = MacosIoRegistry::parent_dictionary_has_text(
+            service,
+            Self::PROTOCOL_KEY,
+            Self::LOCATION_KEY,
+            Self::INTERNAL_LOCATION,
+        );
+        MacosIoRegistry::release(service);
+        Some(if internal {
+            DriveKind::Internal
+        } else {
+            DriveKind::External
+        })
     }
 
     fn text(characters: &[c_char]) -> String {

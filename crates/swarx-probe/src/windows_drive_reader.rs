@@ -7,7 +7,8 @@ use windows_sys::Win32::Storage::FileSystem::{
 
 use crate::windows_disk_performance::WindowsDiskPerformance;
 use crate::windows_disk_reader::WindowsDiskReader;
-use crate::{BoundedCall, DiskSpace, DriveInfo, ProbeError};
+use crate::windows_drive_bus::WindowsDriveBus;
+use crate::{BoundedCall, DiskSpace, DriveInfo, DriveKind, ProbeError};
 
 pub(crate) struct WindowsDriveReader;
 
@@ -28,8 +29,8 @@ impl WindowsDriveReader {
         let system = WindowsDiskReader::system_drive_root()?;
         Ok(Self::drive_roots()?
             .iter()
-            .filter(|root| Self::is_other_drive(root, &system))
-            .filter_map(|root| Self::any_drive(root))
+            .filter(|root| Self::is_shown(root))
+            .filter_map(|root| Self::any_drive(root, &system))
             .collect())
     }
 
@@ -46,11 +47,26 @@ impl WindowsDriveReader {
             .collect())
     }
 
-    fn is_other_drive(root: &[u16], system: &[u16]) -> bool {
-        let shown = Self::is_local(root) || Self::is_network(root);
-        shown
-            && !String::from_utf16_lossy(root)
-                .eq_ignore_ascii_case(&String::from_utf16_lossy(system))
+    fn is_shown(root: &[u16]) -> bool {
+        Self::is_local(root) || Self::is_network(root)
+    }
+
+    fn is_system(root: &[u16], system: &[u16]) -> bool {
+        String::from_utf16_lossy(root).eq_ignore_ascii_case(&String::from_utf16_lossy(system))
+    }
+
+    fn is_removable(root: &[u16]) -> bool {
+        unsafe { GetDriveTypeW(root.as_ptr()) == Self::REMOVABLE_DRIVE }
+    }
+
+    fn local_kind(root: &[u16], system: &[u16], device: &str) -> DriveKind {
+        if Self::is_system(root, system) {
+            return DriveKind::Internal;
+        }
+        if Self::is_removable(root) || WindowsDriveBus::is_external(device) {
+            return DriveKind::External;
+        }
+        DriveKind::Internal
     }
 
     fn is_local(root: &[u16]) -> bool {
@@ -62,9 +78,9 @@ impl WindowsDriveReader {
         unsafe { GetDriveTypeW(root.as_ptr()) == Self::NETWORK_DRIVE }
     }
 
-    fn any_drive(root: &[u16]) -> Option<DriveInfo> {
+    fn any_drive(root: &[u16], system: &[u16]) -> Option<DriveInfo> {
         if !Self::is_network(root) {
-            return Self::drive(root);
+            return Self::drive(root, system);
         }
         Self::network_drive(root)
     }
@@ -73,12 +89,10 @@ impl WindowsDriveReader {
         let letter = String::from_utf16_lossy(&root[..Self::LETTER_LENGTH]);
         let share = Self::share(&letter);
         let (space, name) = Self::bounded_space_and_name(root, &letter)?;
-        Some(DriveInfo::new(
-            share.unwrap_or_else(|| letter.clone()),
-            name,
-            space,
-            None,
-        ))
+        Some(
+            DriveInfo::new(share.unwrap_or_else(|| letter.clone()), name, space, None)
+                .with_kind(DriveKind::Network),
+        )
     }
 
     fn bounded_space_and_name(root: &[u16], letter: &str) -> Option<(DiskSpace, String)> {
@@ -109,14 +123,18 @@ impl WindowsDriveReader {
         String::from_utf16_lossy(&buffer[..length])
     }
 
-    fn drive(root: &[u16]) -> Option<DriveInfo> {
+    fn drive(root: &[u16], system: &[u16]) -> Option<DriveInfo> {
         let letter = String::from_utf16_lossy(&root[..Self::LETTER_LENGTH]);
-        Some(DriveInfo::new(
-            letter.clone(),
-            Self::name(root, &letter),
-            WindowsDiskReader::space_of(root)?,
-            WindowsDiskPerformance::read(&format!("\\\\.\\{letter}")),
-        ))
+        let device = format!("\\\\.\\{letter}");
+        Some(
+            DriveInfo::new(
+                letter.clone(),
+                Self::name(root, &letter),
+                WindowsDiskReader::space_of(root)?,
+                WindowsDiskPerformance::read(&device),
+            )
+            .with_kind(Self::local_kind(root, system, &device)),
+        )
     }
 
     fn name(root: &[u16], letter: &str) -> String {

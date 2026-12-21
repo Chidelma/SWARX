@@ -16,13 +16,14 @@ proc /proc proc rw 0 0
 
 #[test]
 fn lists_only_drives_mounted_for_people() {
-    let devices: Vec<String> = MountTableParser::external_drives(MOUNTS)
+    let devices: Vec<String> = MountTableParser::listed_drives(MOUNTS)
         .iter()
         .map(|entry| entry.device().to_owned())
         .collect();
     assert_eq!(
         devices,
         [
+            "/dev/nvme0n1p2",
             "/dev/sdb1",
             "/dev/sdc1",
             "/dev/mapper/vault",
@@ -34,29 +35,35 @@ fn lists_only_drives_mounted_for_people() {
 
 #[test]
 fn marks_network_shares() {
-    let network: Vec<bool> = MountTableParser::external_drives(MOUNTS)
+    let network: Vec<bool> = MountTableParser::listed_drives(MOUNTS)
         .iter()
         .map(MountEntry::is_network)
         .collect();
-    assert_eq!(network, [false, false, false, true, true]);
+    assert_eq!(network, [false, false, false, false, true, true]);
 }
 
 #[test]
 fn decodes_spaces_in_mount_points() {
-    let drives = MountTableParser::external_drives(MOUNTS);
-    assert_eq!(drives[0].mount_point(), "/media/sam/My Passport");
-    assert_eq!(drives[0].name(), "My Passport");
+    let drives = MountTableParser::listed_drives(MOUNTS);
+    assert_eq!(drives[1].mount_point(), "/media/sam/My Passport");
+    assert_eq!(drives[1].name(), "My Passport");
 }
 
 #[test]
 fn keeps_a_backslash_that_is_not_an_escape() {
-    let drives = MountTableParser::external_drives("/dev/sdd1 /media/a\\b ext4 rw 0 0");
+    let drives = MountTableParser::listed_drives("/dev/sdd1 /media/a\\b ext4 rw 0 0");
     assert_eq!(drives[0].mount_point(), "/media/a\\b");
 }
 
 #[test]
-fn finds_nothing_without_external_drives() {
-    assert!(MountTableParser::external_drives("/dev/sda2 / ext4 rw 0 0").is_empty());
+fn lists_the_root_drive() {
+    let drives = MountTableParser::listed_drives("/dev/sda2 / ext4 rw 0 0");
+    assert_eq!(drives[0].mount_point(), "/");
+}
+
+#[test]
+fn finds_nothing_without_drives() {
+    assert!(MountTableParser::listed_drives("tmpfs /run tmpfs rw 0 0").is_empty());
 }
 
 #[test]

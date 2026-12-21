@@ -25,6 +25,9 @@ pub enum TextKey {
     DetailNetworkDownload,
     DetailNetworkInterface,
     DetailNetworkUpload,
+    DriveExternal,
+    DriveInternal,
+    DriveNetwork,
     DurationHours,
     DurationMinutes,
     GpuMissing,
@@ -70,7 +73,7 @@ pub enum TextKey {
 }
 
 impl TextKey {
-    pub const ALL: [Self; 67] = [
+    pub const ALL: [Self; 70] = [
         Self::AppQuit,
         Self::BatteryCharging,
         Self::BatteryDischarging,
@@ -96,6 +99,9 @@ impl TextKey {
         Self::DetailNetworkDownload,
         Self::DetailNetworkInterface,
         Self::DetailNetworkUpload,
+        Self::DriveExternal,
+        Self::DriveInternal,
+        Self::DriveNetwork,
         Self::DurationHours,
         Self::DurationMinutes,
         Self::GpuMissing,
@@ -168,6 +174,9 @@ impl TextKey {
             Self::DetailNetworkInterface => "detail.network.interface",
             Self::DetailNetworkDownload => "detail.network.download",
             Self::DetailNetworkUpload => "detail.network.upload",
+            Self::DriveExternal => "drive.external",
+            Self::DriveInternal => "drive.internal",
+            Self::DriveNetwork => "drive.network",
             Self::DurationHours => "duration.hours",
             Self::DurationMinutes => "duration.minutes",
             Self::GpuMissing => "gpu.missing",

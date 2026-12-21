@@ -13,50 +13,68 @@
         CornerRadius="8">
         <StackPanel Spacing="10">
             <TextBlock Foreground="{ThemeResource TextFillColorSecondaryBrush}" Text="{x:Bind kit:SwarxText.Drives}" />
-            <ItemsControl ItemsSource="{x:Bind Model.Presentation.Rows, Mode=OneWay}">
+            <ItemsControl ItemsSource="{x:Bind Model.Presentation.Sections, Mode=OneWay}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate>
-                        <StackPanel Spacing="12" />
+                        <StackPanel Spacing="14" />
                     </ItemsPanelTemplate>
                 </ItemsControl.ItemsPanel>
                 <ItemsControl.ItemTemplate>
-                    <DataTemplate x:DataType="kit:DriveRow">
-                        <StackPanel Spacing="4">
-                            <Grid ColumnSpacing="12">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="Auto" />
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
-                                <TextBlock
-                                    Grid.Column="1"
-                                    Foreground="{x:Bind local:LevelBrushes.Text(Level)}"
-                                    Text="{x:Bind PercentText}" />
-                            </Grid>
-                            <Grid
-                                Height="4"
-                                Background="{ThemeResource ControlStrongFillColorDisabledBrush}"
-                                CornerRadius="2">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="{x:Bind local:DriveBar.Length(UsedShare)}" />
-                                    <ColumnDefinition Width="{x:Bind local:DriveBar.Length(FreeShare)}" />
-                                </Grid.ColumnDefinitions>
-                                <Border Background="{x:Bind local:LevelBrushes.Graph(Level)}" CornerRadius="2" />
-                            </Grid>
-                            <Grid ColumnSpacing="12" Visibility="{x:Bind HasSpeed}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*" />
-                                    <ColumnDefinition Width="*" />
-                                </Grid.ColumnDefinitions>
-                                <StackPanel Orientation="Horizontal" Spacing="2">
-                                    <TextBlock FontWeight="SemiBold" Foreground="{x:Bind local:SeriesBrushes.First}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind ReadMark}" />
-                                    <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind ReadText}" />
-                                </StackPanel>
-                                <StackPanel Grid.Column="1" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="2">
-                                    <TextBlock FontWeight="SemiBold" Foreground="{x:Bind local:SeriesBrushes.Second}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind WriteMark}" />
-                                    <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind WriteText}" />
-                                </StackPanel>
-                            </Grid>
+                    <DataTemplate x:DataType="kit:DriveSection">
+                        <StackPanel Spacing="8">
+                            <TextBlock
+                                FontWeight="SemiBold"
+                                Foreground="{ThemeResource TextFillColorSecondaryBrush}"
+                                Style="{StaticResource CaptionTextBlockStyle}"
+                                Text="{x:Bind Title}" />
+                            <ItemsControl ItemsSource="{x:Bind Rows}">
+                                <ItemsControl.ItemsPanel>
+                                    <ItemsPanelTemplate>
+                                        <StackPanel Spacing="12" />
+                                    </ItemsPanelTemplate>
+                                </ItemsControl.ItemsPanel>
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate x:DataType="kit:DriveRow">
+                                        <StackPanel Spacing="4">
+                                            <Grid ColumnSpacing="12">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="Auto" />
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{x:Bind Name}" TextTrimming="CharacterEllipsis" />
+                                                <TextBlock
+                                                    Grid.Column="1"
+                                                    Foreground="{x:Bind local:LevelBrushes.Text(Level)}"
+                                                    Text="{x:Bind PercentText}" />
+                                            </Grid>
+                                            <Grid
+                                                Height="4"
+                                                Background="{ThemeResource ControlStrongFillColorDisabledBrush}"
+                                                CornerRadius="2">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="{x:Bind local:DriveBar.Length(UsedShare)}" />
+                                                    <ColumnDefinition Width="{x:Bind local:DriveBar.Length(FreeShare)}" />
+                                                </Grid.ColumnDefinitions>
+                                                <Border Background="{x:Bind local:LevelBrushes.Graph(Level)}" CornerRadius="2" />
+                                            </Grid>
+                                            <Grid ColumnSpacing="12" Visibility="{x:Bind HasSpeed}">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="*" />
+                                                    <ColumnDefinition Width="*" />
+                                                </Grid.ColumnDefinitions>
+                                                <StackPanel Orientation="Horizontal" Spacing="2">
+                                                    <TextBlock FontWeight="SemiBold" Foreground="{x:Bind local:SeriesBrushes.First}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind ReadMark}" />
+                                                    <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind ReadText}" />
+                                                </StackPanel>
+                                                <StackPanel Grid.Column="1" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="2">
+                                                    <TextBlock FontWeight="SemiBold" Foreground="{x:Bind local:SeriesBrushes.Second}" Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind WriteMark}" />
+                                                    <TextBlock Style="{StaticResource CaptionTextBlockStyle}" Text="{x:Bind WriteText}" />
+                                                </StackPanel>
+                                            </Grid>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                         </StackPanel>
                     </DataTemplate>
                 </ItemsControl.ItemTemplate>

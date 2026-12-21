@@ -1,6 +1,6 @@
 use gtk::prelude::*;
 use gtk::{Align, Label, Orientation, ProgressBar};
-use swarx_core::{DriveRow, DriveSummary, LoadLevel, RateFormatter, TextKey, UiText};
+use swarx_core::{DriveGroup, DriveRow, DriveSummary, LoadLevel, RateFormatter, TextKey, UiText};
 
 use crate::linux::{CardStyle, ReadingState};
 
@@ -19,6 +19,7 @@ impl DriveListView {
     const NUMBER_STYLE: &'static str = "numeric";
     const MARK_SPACING: i32 = 2;
     const MARK_STYLE: &'static str = "heading";
+    const GROUP_STYLE: &'static str = "caption-heading";
 
     #[must_use]
     pub fn new() -> Self {
@@ -36,16 +37,16 @@ impl DriveListView {
     }
 
     pub fn update(&self, state: &ReadingState<DriveSummary>) {
-        let rows = Self::loaded_rows(state);
+        let groups = Self::loaded_groups(state);
         self.clear_rows();
-        self.add_rows(rows);
-        self.root.set_visible(!rows.is_empty());
+        self.add_groups(&groups);
+        self.root.set_visible(!groups.is_empty());
     }
 
-    fn loaded_rows(state: &ReadingState<DriveSummary>) -> &[DriveRow] {
+    fn loaded_groups(state: &ReadingState<DriveSummary>) -> Vec<DriveGroup> {
         match state {
-            ReadingState::Loaded(summary) => summary.rows(),
-            ReadingState::Failed(_) | ReadingState::Waiting => &[],
+            ReadingState::Loaded(summary) => summary.groups(),
+            ReadingState::Failed(_) | ReadingState::Waiting => Vec::new(),
         }
     }
 
@@ -53,6 +54,24 @@ impl DriveListView {
         while let Some(child) = self.rows.first_child() {
             self.rows.remove(&child);
         }
+    }
+
+    fn add_groups(&self, groups: &[DriveGroup]) {
+        for group in groups {
+            self.rows.append(&Self::heading(group));
+            self.add_rows(group.rows());
+        }
+    }
+
+    fn heading(group: &DriveGroup) -> Label {
+        Label::builder()
+            .label(UiText::get(group.title_key()))
+            .halign(Align::Start)
+            .css_classes(vec![
+                Self::NAME_STYLE.to_owned(),
+                Self::GROUP_STYLE.to_owned(),
+            ])
+            .build()
     }
 
     fn add_rows(&self, rows: &[DriveRow]) {

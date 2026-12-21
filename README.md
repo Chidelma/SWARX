@@ -48,7 +48,7 @@ The packages are not signed yet:
 | Memory | Percent used and memory in use | Used memory, memory pressure (Normal, Warning or Critical), graph |
 | Network | Download and upload in MB/s | Download (blue) and upload (purple) graph, the main interface |
 | Disk | Percent of the main disk used, and read and write speed | Read (blue) and write (purple) graph, free space |
-| Drives | — | One row per external drive, other volume or network drive: percent used, plus `R:` read speed (blue) and `W:` write speed (purple) for drives attached to the computer. Network drives show only their storage used. The card shows only while such a drive is connected |
+| Drives | — | Every drive, in three groups: **Internal** (the startup or system drive and other drives inside the computer), **External** (USB, Thunderbolt and SD card drives) and **Network** (shared folders from other computers). Each row shows the percent used, plus `R:` read speed (blue) and `W:` write speed (purple) for drives attached to the computer. Network drives show only their storage used. A group with no drives is left out |
 | Battery | — | Charge, charging state, time remaining, and a graph down to empty (on battery) or up to full (charging) with the clock time it will happen |
 
 Percentages turn **yellow from 75%** and **red from 90%**. With **Flash on big jumps** on, a meter flashes orange when CPU, GPU or memory use jumps by a quarter or more. Swarx speaks English and French and follows the system language.

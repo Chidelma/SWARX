@@ -1,8 +1,9 @@
 use std::ffi::{CStr, c_char};
 
 use core_foundation_sys::base::{
-    CFAllocatorRef, CFGetTypeID, CFRelease, CFTypeRef, kCFAllocatorDefault,
+    CFAllocatorRef, CFEqual, CFGetTypeID, CFRelease, CFTypeRef, kCFAllocatorDefault,
 };
+use core_foundation_sys::dictionary::CFDictionaryGetTypeID;
 use core_foundation_sys::dictionary::{
     CFDictionaryGetValue, CFDictionaryRef, CFMutableDictionaryRef,
 };
@@ -31,6 +32,13 @@ unsafe extern "C" {
     fn IORegistryEntryGetParentEntry(entry: u32, plane: *const c_char, parent: *mut u32) -> i32;
     fn IOObjectConformsTo(object: u32, class_name: *const c_char) -> i32;
     fn IOObjectRelease(object: u32) -> i32;
+    fn IORegistryEntrySearchCFProperty(
+        entry: u32,
+        plane: *const c_char,
+        key: CFStringRef,
+        allocator: CFAllocatorRef,
+        options: u32,
+    ) -> CFTypeRef;
     fn IORegistryEntryCreateCFProperty(
         entry: u32,
         key: CFStringRef,
@@ -48,6 +56,7 @@ impl MacosIoRegistry {
     const SUCCESS: i32 = 0;
     const SERVICE_PLANE: &'static CStr = c"IOService";
     const FALSE: i32 = 0;
+    const SEARCH_PARENTS: u32 = 0x1 | 0x2;
 
     pub(crate) fn matching_services(class: &CStr) -> Result<u32, ProbeError> {
         let mut iterator = Self::NO_OBJECT;
@@ -96,6 +105,41 @@ impl MacosIoRegistry {
         };
         unsafe { CFRelease(name.cast()) };
         value
+    }
+
+    pub(crate) fn parent_dictionary_has_text(
+        entry: u32,
+        key: &CStr,
+        inner_key: &CStr,
+        text: &CStr,
+    ) -> bool {
+        let name = Self::create_string(key);
+        let dictionary = unsafe {
+            IORegistryEntrySearchCFProperty(
+                entry,
+                Self::SERVICE_PLANE.as_ptr(),
+                name,
+                kCFAllocatorDefault,
+                Self::SEARCH_PARENTS,
+            )
+        };
+        unsafe { CFRelease(name.cast()) };
+        let found = Self::has_type(dictionary, unsafe { CFDictionaryGetTypeID() })
+            && Self::dictionary_has_text(dictionary.cast(), inner_key, text);
+        Self::release_value(dictionary);
+        found
+    }
+
+    fn dictionary_has_text(dictionary: CFDictionaryRef, key: &CStr, text: &CStr) -> bool {
+        let name = Self::create_string(key);
+        let expected = Self::create_string(text);
+        let value = unsafe { CFDictionaryGetValue(dictionary, name.cast()) };
+        let same = !value.is_null() && unsafe { CFEqual(value, expected.cast()) } != 0;
+        unsafe {
+            CFRelease(name.cast());
+            CFRelease(expected.cast());
+        }
+        same
     }
 
     pub(crate) fn release_value(value: CFTypeRef) {
