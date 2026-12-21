@@ -73,7 +73,7 @@ public sealed class MeterPresentationTests
     public void DiskDetailsAreReadThenWriteThenFree()
     {
         var presentation = MeterPresentation.FromDisk(new DiskLoad("75%", "1 GB", "R:0.00 W:0.00 MB/s", "R:", "W:", "0 B/s / 2.0 KB/s", "0 B/s", "2.0 KB/s", 0.75, 0, 1));
-        Assert.AreEqual(new MeterPresentation("75%", "0 B/s", "2.0 KB/s", 0.75, string.Empty) { ThirdDetail = "1 GB", Level = MeterLevel.High, FirstFraction = 0, SecondFraction = 1, BarDetail = "R:0.00 W:0.00 MB/s", FirstMark = "R:", SecondMark = "W:" }, presentation);
+        Assert.AreEqual(new MeterPresentation("75%", "0 B/s", "2.0 KB/s", 0.75, string.Empty) { ThirdDetail = "1 GB", Level = MeterLevel.High, FirstFraction = 0, SecondFraction = 1, BarValue = "R:0 B/s", BarDetail = "W:2.0 KB/s", BarIconValue = "75%", FirstMark = "R:", SecondMark = "W:" }, presentation);
     }
 
     [TestMethod]

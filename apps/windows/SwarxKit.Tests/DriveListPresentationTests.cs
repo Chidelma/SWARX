@@ -12,7 +12,22 @@ public sealed class DriveListPresentationTests
         var list = new DriveList([new DriveItem("Backup", "80%", "1.0 MB/s", "0 B/s", true, 0.8)], "R:", "W:");
         var row = DriveListPresentation.FromList(list).Rows[0];
         Assert.AreEqual(new DriveRow("Backup", "80%", "1.0 MB/s", "0 B/s", true, 0.8, MeterLevel.High) { ReadMark = "R:", WriteMark = "W:" }, row);
-        Assert.AreEqual(80, row.Percent, 1e-9);
+    }
+
+    [TestMethod]
+    public void TheBarSplitsIntoUsedAndFreeSpace()
+    {
+        var row = DriveListPresentation.FromList(new DriveList([new DriveItem("Backup", "80%", "0 B/s", "0 B/s", true, 0.8)], "R:", "W:")).Rows[0];
+        Assert.AreEqual(0.8, row.UsedShare, 1e-9);
+        Assert.AreEqual(0.2, row.FreeShare, 1e-9);
+    }
+
+    [TestMethod]
+    public void TheBarNeverGoesPastFull()
+    {
+        var row = DriveListPresentation.FromList(new DriveList([new DriveItem("Backup", "100%", "0 B/s", "0 B/s", true, 1.2)], "R:", "W:")).Rows[0];
+        Assert.AreEqual(1, row.UsedShare, 1e-9);
+        Assert.AreEqual(0, row.FreeShare, 1e-9);
     }
 
     [TestMethod]

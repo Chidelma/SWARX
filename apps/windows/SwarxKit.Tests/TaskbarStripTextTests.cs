@@ -48,12 +48,36 @@ public sealed class TaskbarStripTextTests
     }
 
     [TestMethod]
-    public void DiskColorsItsReadAndWriteMarks()
+    public void DiskShowsReadAboveWrite()
     {
-        var column = TaskbarStripText.For(List(Disk()), _ => true)[0];
+        var column = TaskbarStripText.For(List(Disk(0.4)), _ => true)[0];
         CollectionAssert.AreEqual(
-            new List<StripSegment> { new("R:", StripTone.Download), new("1.00 ", StripTone.Normal), new("W:", StripTone.Upload), new("0.50 MB/s", StripTone.Normal) },
+            new List<StripSegment> { new("R:", StripTone.Download), new("1.0 MB/s", StripTone.Normal) },
+            (System.Collections.ICollection)column.Top);
+        CollectionAssert.AreEqual(
+            new List<StripSegment> { new("W:", StripTone.Upload), new("512 KB/s", StripTone.Normal) },
             (System.Collections.ICollection)column.Bottom);
+    }
+
+    [TestMethod]
+    public void DiskShowsItsSpaceUsedUnderTheIcon()
+    {
+        var column = TaskbarStripText.For(List(Disk(0.4)), _ => true)[0];
+        CollectionAssert.AreEqual(new List<StripSegment> { new("40%", StripTone.Normal) }, (System.Collections.ICollection)column.UnderIcon);
+    }
+
+    [TestMethod]
+    public void AFullDiskColorsOnlyItsSpaceUsed()
+    {
+        var column = TaskbarStripText.For(List(Disk(0.95)), _ => true)[0];
+        Assert.AreEqual(new StripSegment("95%", StripTone.Critical), column.UnderIcon[0]);
+        Assert.AreEqual(new StripSegment("1.0 MB/s", StripTone.Normal), column.Top[1]);
+    }
+
+    [TestMethod]
+    public void OtherMetersShowNothingUnderTheIcon()
+    {
+        Assert.AreEqual(0, TaskbarStripText.For(List(Cpu(0.12)), _ => true)[0].UnderIcon.Count);
     }
 
     [TestMethod]
@@ -92,8 +116,8 @@ public sealed class TaskbarStripTextTests
     private static MeterDefinition Battery() =>
         new("Battery", "State", "Time", new ReadingModel(() => MeterPresentation.FromBattery(new BatteryLoad("80%", "Charging", "1:00", 0.8, null)))) { ShowsOnBar = false };
 
-    private static MeterDefinition Disk() =>
-        new("Disk", "Read", "Write", new ReadingModel(() => MeterPresentation.FromDisk(new DiskLoad("40%", "1 GB", "R:1.00 W:0.50 MB/s", "R:", "W:", "", "1.0 MB/s", "512 KB/s", 0.4, 1, 0.5)))) { Icon = MeterIcon.Disk };
+    private static MeterDefinition Disk(double fraction) =>
+        new("Disk", "Read", "Write", new ReadingModel(() => MeterPresentation.FromDisk(new DiskLoad($"{fraction * 100:0}%", "1 GB", "R:1.00 W:0.50 MB/s", "R:", "W:", "", "1.0 MB/s", "512 KB/s", fraction, 1, 0.5)))) { Icon = MeterIcon.Disk };
 
     private static MeterDefinition Network() =>
         new("Network", "Download", "Upload", new ReadingModel(() => MeterPresentation.FromNetwork(new NetworkLoad("↓0.25 ↑0.03 MB/s", "0.25 MB/s", "0.03 MB/s", "", "Ethernet", 0.1, 0.1, 0.01)))) { Icon = MeterIcon.Network };

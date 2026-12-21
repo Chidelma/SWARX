@@ -4,6 +4,10 @@
 
 ### Changed
 - macOS: the Drives card spans the full width of the pop-up, with two drives in each row, so no card next to it stretches with empty space; without a battery, the Disk card also spans the full width, with its graph beside its values
+- Windows: the Disk item in the taskbar strip shows the space used under its icon, with `R:` read above `W:` write beside it, like the Network item
+
+### Fixed
+- Windows: the bars in the Drives card no longer spring from empty every second
 
 ## [26.51.06] - 2026-12-19
 

@@ -8,15 +8,22 @@ namespace Swarx.Kit;
 
 public static class TaskbarStripText
 {
-
     public static IReadOnlyList<StripColumn> For(MeterList meters, Func<int, bool> isShown) =>
         ShownMeters(meters, isShown).Select(Column).ToList();
 
     private static IEnumerable<MeterDefinition> ShownMeters(MeterList meters, Func<int, bool> isShown) =>
         meters.Meters.Where((meter, index) => meter.ShowsOnBar && isShown(index));
 
-    private static StripColumn Column(MeterDefinition meter) =>
-        new(meter.Icon, Segments(meter.Model.Presentation.BarTop, meter.Model.Presentation.Level, meter.Model.Presentation), Segments(meter.Model.Presentation.BarDetail, MeterLevel.Normal, meter.Model.Presentation));
+    private static StripColumn Column(MeterDefinition meter) => Column(meter.Icon, meter.Model.Presentation);
+
+    private static StripColumn Column(IReadOnlyList<IconShape> icon, MeterPresentation presentation) =>
+        new(icon, Segments(presentation.BarTop, TopLevel(presentation), presentation), Segments(presentation.BarDetail, MeterLevel.Normal, presentation))
+        {
+            UnderIcon = Segments(presentation.BarIconValue, presentation.Level, presentation),
+        };
+
+    private static MeterLevel TopLevel(MeterPresentation presentation) =>
+        presentation.BarIconValue.Length > 0 ? MeterLevel.Normal : presentation.Level;
 
     private static List<StripSegment> Segments(string text, MeterLevel level, MeterPresentation presentation) =>
         MarkPattern(presentation).Split(text)
