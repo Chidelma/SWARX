@@ -7,7 +7,7 @@ import Testing
 
 @MainActor
 struct DriveListTests {
-    private static let width: CGFloat = 288
+    private static let width: CGFloat = 600
     private static let backup = DriveItem(
         name: "Backup", percentText: "81%", readText: "12.4 MB/s", writeText: "0 B/s", hasSpeed: true, fraction: 0.81)
     private static let photos = DriveItem(
@@ -52,5 +52,26 @@ struct DriveListTests {
         let data = try #require(NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:]))
         try data.write(to: FileManager.default.temporaryDirectory.appending(path: "swarx-drives.png"))
         #expect(image.width == Int(Self.width * 2))
+    }
+
+    @Test func placesTwoDrivesInEachRow() throws {
+        let threeDrives = try height(ofDriveCount: 3)
+        let fourDrives = try height(ofDriveCount: 4)
+        let fiveDrives = try height(ofDriveCount: 5)
+        #expect(threeDrives == fourDrives)
+        #expect(fiveDrives > fourDrives)
+    }
+
+    private func height(ofDriveCount count: Int) throws -> Int {
+        let items = (0..<count).map { index in
+            DriveItem(
+                name: "Drive \(index)", percentText: "50%", readText: "0 B/s", writeText: "0 B/s", hasSpeed: true,
+                fraction: 0.5)
+        }
+        let view = DriveListCardView(list: DriveList(items: items, readMark: "R:", writeMark: "W:"))
+            .frame(width: Self.width)
+            .fixedSize(horizontal: false, vertical: true)
+        let image = try #require(ImageRenderer(content: view).cgImage)
+        return image.height
     }
 }

@@ -2,6 +2,9 @@
 
 ## [Unreleased]
 
+### Changed
+- macOS: the Drives card spans the full width of the pop-up, with two drives in each row, so no card next to it stretches with empty space; without a battery, the Disk card also spans the full width, with its graph beside its values
+
 ## [26.51.06] - 2026-12-19
 
 ### Added

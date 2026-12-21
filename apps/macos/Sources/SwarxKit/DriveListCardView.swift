@@ -4,6 +4,8 @@ import SwiftUI
 public struct DriveListCardView: View {
     private static var spacing: CGFloat { 8 }
     private static var rowSpacing: CGFloat { 12 }
+    private static var columnSpacing: CGFloat { 24 }
+    private static var columnCount: Int { 2 }
     private static var lineSpacing: CGFloat { 4 }
     private static var barHeight: CGFloat { 5 }
     private static var markGap: CGFloat { 2 }
@@ -18,13 +20,25 @@ public struct DriveListCardView: View {
             Label(SwarxText.drives, systemImage: MeterSymbol.drives)
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
-            VStack(alignment: .leading, spacing: Self.rowSpacing) {
-                ForEach(list.items, id: \.name) { item in
-                    row(item)
+            Grid(alignment: .topLeading, horizontalSpacing: Self.columnSpacing, verticalSpacing: Self.rowSpacing) {
+                ForEach(rowStarts, id: \.self) { start in
+                    GridRow {
+                        ForEach(list.items[start..<rowEnd(start)], id: \.name) { item in
+                            row(item)
+                        }
+                    }
                 }
             }
         }
         .cardBackground()
+    }
+
+    private var rowStarts: [Int] {
+        Array(stride(from: 0, to: list.items.count, by: Self.columnCount))
+    }
+
+    private func rowEnd(_ start: Int) -> Int {
+        min(start + Self.columnCount, list.items.count)
     }
 
     private func row(_ item: DriveItem) -> some View {
