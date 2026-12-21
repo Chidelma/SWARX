@@ -3,7 +3,10 @@ import { appendFileSync, readFileSync, writeFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 export class ReleaseChangelog {
-  static VERSION_HEADING = /^## \[(\d{2}\.\d{2}\.\d{2}(?:-\d+)?)\] - (\d{4}-\d{2}-\d{2})$/;
+  static VERSION_HEADING = /^## \[((\d{2}\.\d{2}\.\d{2}(?:\.\d{2})?)(?:-\d+)?)\] - (\d{4}-\d{2}-\d{2})$/;
+  static DATE_PARTS = 4;
+  static DAYS_IN_WEEK = 7;
+  static YEAR_DIGITS = 100;
   static UNRELEASED_HEADING = '## [Unreleased]';
   static SECTION_START = '## ';
 
@@ -56,9 +59,35 @@ export class ReleaseChangelog {
   static heading(line) {
     const match = ReleaseChangelog.VERSION_HEADING.exec(line);
     if (!match) {
-      throw new Error(`CHANGELOG.md heading "${line}" must look like "## [YY.WW.DD] - YYYY-MM-DD".`);
+      throw new Error(`CHANGELOG.md heading "${line}" must look like "## [YY.MM.WW.DD] - YYYY-MM-DD".`);
     }
-    return { version: match[1], date: match[2], lines: [] };
+    ReleaseChangelog.checkDate(match[2], match[3]);
+    return { version: match[1], date: match[3], lines: [] };
+  }
+
+  /** @param {string} version @param {string} date */
+  static checkDate(version, date) {
+    if (version.split('.').length !== ReleaseChangelog.DATE_PARTS) {
+      return;
+    }
+    const expected = ReleaseChangelog.dateVersion(date);
+    if (version !== expected) {
+      throw new Error(`CHANGELOG.md version ${version} does not match its date ${date}; that date is ${expected}.`);
+    }
+  }
+
+  /** @param {string} date @returns {string} */
+  static dateVersion(date) {
+    const day = new Date(`${date}T00:00:00Z`);
+    const firstOfMonth = new Date(Date.UTC(day.getUTCFullYear(), day.getUTCMonth(), 1));
+    const week = Math.floor((day.getUTCDate() - 1 + ReleaseChangelog.mondayIndex(firstOfMonth)) / ReleaseChangelog.DAYS_IN_WEEK) + 1;
+    const parts = [day.getUTCFullYear() % ReleaseChangelog.YEAR_DIGITS, day.getUTCMonth() + 1, week, ReleaseChangelog.mondayIndex(day) + 1];
+    return parts.map((part) => String(part).padStart(2, '0')).join('.');
+  }
+
+  /** @param {Date} day @returns {number} */
+  static mondayIndex(day) {
+    return (day.getUTCDay() + ReleaseChangelog.DAYS_IN_WEEK - 1) % ReleaseChangelog.DAYS_IN_WEEK;
   }
 
   /** @param {object[]} releases */

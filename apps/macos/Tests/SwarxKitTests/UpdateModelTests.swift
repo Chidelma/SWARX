@@ -9,7 +9,7 @@ struct UpdateModelTests {
     }
 
     private static func model(
-        _ network: FakeUpdateNetwork, version: String = "26.51.4", folder: URL = folder(),
+        _ network: FakeUpdateNetwork, version: String = "26.12.3.7", folder: URL = folder(),
         opened: @escaping @MainActor (URL) -> Void = { _ in }
     ) -> UpdateModel {
         UpdateModel(network: network, currentVersion: version, folder: folder, openFile: opened)
@@ -18,14 +18,14 @@ struct UpdateModelTests {
     @Test func offersANewerVersion() async {
         let model = Self.model(FakeUpdateNetwork())
         await model.check()
-        #expect(model.state.offer?.latestText == "26.52.01")
-        #expect(model.state.text == "Version 26.52.01 is ready to install.")
+        #expect(model.state.offer?.latestText == "26.12.04.01")
+        #expect(model.state.text == "Version 26.12.04.01 is ready to install.")
     }
 
     @Test func saysTheAppIsUpToDate() async {
-        let model = Self.model(FakeUpdateNetwork(), version: "26.52.1")
+        let model = Self.model(FakeUpdateNetwork(), version: "26.12.401")
         await model.check()
-        #expect(model.state == .current("26.52.01"))
+        #expect(model.state == .current("26.12.04.01"))
         #expect(model.state.offer == nil)
     }
 
@@ -35,7 +35,7 @@ struct UpdateModelTests {
         let model = Self.model(FakeUpdateNetwork(), folder: folder, opened: { opened = $0 })
         await model.check()
         await model.install()
-        #expect(model.state == .installerOpened("26.52.01"))
+        #expect(model.state == .installerOpened("26.12.04.01"))
         #expect(opened == folder.appending(path: FakeUpdateNetwork.packageName))
         try? FileManager.default.removeItem(at: folder)
     }

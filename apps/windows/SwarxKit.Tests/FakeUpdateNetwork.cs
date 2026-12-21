@@ -7,10 +7,10 @@ namespace Swarx.Kit.Tests;
 
 public sealed class FakeUpdateNetwork(string packageText = "abc", bool fails = false) : IUpdateNetwork
 {
-    private const string Download = "https://github.com/Chidelma/SWARX/releases/download/v26.52.01/";
+    private const string Download = "https://github.com/Chidelma/SWARX/releases/download/v26.12.04.01/";
     private const string AbcHash = "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad";
-    private const string ArmPackage = "Swarx-v26.52.01-win-arm64.zip";
-    private const string IntelPackage = "Swarx-v26.52.01-win-x64.zip";
+    private const string ArmPackage = "Swarx-v26.12.04.01-win-arm64.zip";
+    private const string IntelPackage = "Swarx-v26.12.04.01-win-x64.zip";
 
     public Task<string> TextAsync(Uri address) =>
         fails ? Task.FromException<string>(new System.Net.Http.HttpRequestException("offline")) : Task.FromResult(TextFor(address));
@@ -22,7 +22,7 @@ public sealed class FakeUpdateNetwork(string packageText = "abc", bool fails = f
     private static string Checksums => $"{AbcHash}  {ArmPackage}\n{AbcHash}  {IntelPackage}\n";
 
     private static string Answer => $$"""
-        {"tag_name": "v26.52.01", "html_url": "https://github.com/Chidelma/SWARX/releases/tag/v26.52.01",
+        {"tag_name": "v26.12.04.01", "html_url": "https://github.com/Chidelma/SWARX/releases/tag/v26.12.04.01",
          "assets": [
            {"name": "{{ArmPackage}}", "browser_download_url": "{{Download}}{{ArmPackage}}"},
            {"name": "{{IntelPackage}}", "browser_download_url": "{{Download}}{{IntelPackage}}"},

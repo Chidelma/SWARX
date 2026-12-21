@@ -30,6 +30,7 @@ stage_app() {
   ditto "${app}" "${work}/root/Swarx.app"
   pkgbuild --analyze --root "${work}/root" "${work}/components.plist"
   plutil -replace 0.BundleIsRelocatable -bool NO "${work}/components.plist"
+  plutil -replace 0.BundleIsVersionChecked -bool NO "${work}/components.plist"
 }
 
 build_component() {

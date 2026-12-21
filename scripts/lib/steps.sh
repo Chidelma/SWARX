@@ -21,5 +21,11 @@ release_version() {
 }
 
 numeric_version() {
+  local -a parts
+  IFS=. read -r -a parts <<< "${1%%-*}"
+  if [ "${#parts[@]}" -eq 4 ]; then
+    echo "$((10#${parts[0]})).$((10#${parts[1]})).$((10#${parts[2]} * 100 + 10#${parts[3]}))"
+    return
+  fi
   echo "${1%%-*}" | sed -E 's/(^|\.)0+([0-9])/\1\2/g'
 }

@@ -115,7 +115,7 @@ cargo run --bin swarx
 
 ### Releases
 
-Releases follow the date: `YY.WW.DD` is the year, the ISO week and the day of the week (Monday is `01`), in UTC; a second release on the same day adds `-1`. To release, add a section to [CHANGELOG.md](CHANGELOG.md) and merge to `main`. The release workflow builds every package, writes `SHA256SUMS.txt` and publishes the GitHub release.
+Releases follow the date in UTC: `YY.MM.WW.DD` is the year, the month, the week of the month and the day of the week. Weeks start on Monday, week `01` is the week that holds the 1st of the month, and Monday is day `01`. A second release on the same day adds `-1`. The macOS app, which takes only three numbers, shows the same date as `YY.MM.WWDD` (for example `26.12.401` for `26.12.04.01`). Releases before December 2026 used `YY.WW.DD` (the ISO week of the year). To release, add a section to [CHANGELOG.md](CHANGELOG.md) and merge to `main`. The release workflow builds every package, writes `SHA256SUMS.txt` and publishes the GitHub release.
 
 ## License
 
