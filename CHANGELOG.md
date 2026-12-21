@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [26.12.04.01] - 2026-12-21
+
 ### Changed
 - Version numbers follow `YY.MM.WW.DD` (year, month, week of the month, day of the week, in UTC) instead of `YY.WW.DD`; the macOS app shows the same date as `YY.MM.WWDD`. Apps on 26.51.06 or older do not see this release in their update check, so install it by hand once
 - macOS: the package replaces the installed app whatever its version, so a move to the new version numbers installs
