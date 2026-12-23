@@ -21,6 +21,8 @@ Swarx shows **CPU, GPU, memory, network, disk and battery** use at a glance, plu
 
 One Rust core reads the system and holds the shared logic. Each system gets its own native app: **SwiftUI** on macOS, **WinUI 3** on Windows and **GTK 4** on Linux. Swarx needs no account, sends no telemetry (its only network request is a daily update check you can turn off) and uses about 3 ms of CPU time per second.
 
+**Status:** released and in active development. The first release was on 17 December 2026. Get the newest one from [the latest release](https://github.com/Chidelma/SWARX/releases/latest), and see [CHANGELOG.md](CHANGELOG.md) for what changed. The packages are not signed yet.
+
 ## Download
 
 Download the file for your system and processor from [Releases](https://github.com/Chidelma/SWARX/releases). Each name starts with `Swarx-v<version>-`.
@@ -75,7 +77,7 @@ Swarx reads only counters that the system already keeps: processor and memory st
 
 Swarx makes one kind of network request: it asks GitHub for the newest Swarx release, once a day and when you press **Check now** in Settings. The request goes to `api.github.com` and sends nothing about your computer. Turn off **Check for updates once a day** in Settings to stop the daily request. When you press **Update to …**, Swarx downloads the package for your system from the Swarx release on GitHub, checks its SHA-256 against the release's `SHA256SUMS.txt`, and only then opens it: the Installer on macOS, the software installer on Linux. On Windows it replaces its own files and restarts. Downloads are kept in the cache folder (`~/Library/Caches/com.chidelma.Swarx/Updates`, `%LOCALAPPDATA%\Swarx\Updates`, `~/.cache/swarx/updates`).
 
-The only other file it writes is its settings file:
+Swarx also writes a settings file:
 
 | System | Settings file |
 |---|---|
@@ -83,39 +85,45 @@ The only other file it writes is its settings file:
 | Windows | `%APPDATA%\Swarx\settings.txt` |
 | Linux | `~/.config/swarx/settings.txt` |
 
+Launch at login adds an entry to the system's own startup list. On Windows, Swarx also writes the crash log named above if it closes by itself.
+
 ## Development
 
-Install **Rust 1.97 or later**. The Rust gates run `cargo fmt`, `cargo clippy`, `cargo nextest` and `cargo doc`:
+Install **Rust 1.97 or later** with `clippy` and `rustfmt`, and [cargo-nextest](https://nexte.st). On Linux, also install the GTK 4 development files (`libgtk-4-dev` on Debian and Ubuntu). The Rust gates check the format, run the linter and the tests, and build the docs. They run `cargo fmt`, `cargo clippy`, `cargo nextest` and `cargo doc`:
 
 ```sh
 scripts/gates.sh          # macOS and Linux
 pwsh scripts/gates.ps1    # Windows
 ```
 
-**macOS** needs Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen). `scripts/macos-bridge.sh` builds the Rust bridge and its Swift bindings, then XcodeGen makes the project:
+**macOS** needs a Mac with Apple silicon, Xcode 26 or later and [XcodeGen](https://github.com/yonaskolb/XcodeGen). The script runs `scripts/macos-bridge.sh` to build the Rust bridge and its Swift bindings, makes the project with XcodeGen, then checks the format and runs the app tests. To run the app, open the project and run the **Swarx** scheme:
 
 ```sh
 SWARX_DERIVED_DATA=build/DerivedData scripts/gates-macos.sh
 open apps/macos/Swarx.xcodeproj
 ```
 
-**Windows** needs the .NET 10 SDK. Use `win-x64` on x64 PCs:
+**Windows** needs the .NET 10 SDK. The script builds the bridge, checks the format, runs the tests and builds the app. Use `win-x64` on x64 PCs:
 
 ```powershell
 ./scripts/gates-windows.ps1 -Runtime win-arm64
 ```
 
-**Linux** needs the GTK 4 development files (`libgtk-4-dev` on Debian and Ubuntu):
+**Linux** needs only the GTK 4 files from above. This builds and starts the app:
 
 ```sh
 cargo run --bin swarx
 ```
 
-`scripts/package-macos.sh`, `scripts/package-windows.ps1 -Runtime <rid>` and `scripts/package-linux.sh` build the release files into `dist/`. See [docs/architecture.md](docs/architecture.md) for the layers.
+`scripts/package-macos.sh`, `scripts/package-windows.ps1 -Runtime <rid>` and `scripts/package-linux.sh` build the release files into `dist/`. The macOS script also needs `SWARX_DERIVED_DATA`, as above, and both Rust targets (`rustup target add aarch64-apple-darwin x86_64-apple-darwin`). See [docs/architecture.md](docs/architecture.md) for the layers.
 
 ### Releases
 
 Releases follow the date in UTC: `YY.MM.WW.DD` is the year, the month, the week of the month and the day of the week. Weeks start on Monday, week `01` is the week that holds the 1st of the month, and Monday is day `01`. A second release on the same day adds `-1`. The macOS app, which takes only three numbers, shows the same date as `YY.MM.WWDD` (for example `26.12.401` for `26.12.04.01`). Releases before December 2026 used `YY.WW.DD` (the ISO week of the year). To release, add a section to [CHANGELOG.md](CHANGELOG.md) and merge to `main`. The release workflow builds every package, writes `SHA256SUMS.txt` and publishes the GitHub release.
+
+## Contributing
+
+Bug reports and pull requests are welcome. Read [CONTRIBUTING.md](CONTRIBUTING.md) first, and follow the [code of conduct](CODE_OF_CONDUCT.md). To report a security problem, follow [SECURITY.md](SECURITY.md) and do not put the details in a public issue.
 
 ## License
 
